@@ -40,30 +40,32 @@ class GeminiService {
     if (affirmations.isEmpty) return null;
 
     try {
-      final response = await supabase.functions.invoke(
-        'gemini-affirmation',
-        body: {
-          'affirmations': affirmations
-              .map((affirmation) => {
-                    'id': affirmation.id,
-                    'text': affirmation.text,
-                  })
-              .toList(growable: false),
-          'location': location == null
-              ? null
-              : {
-                  'latitude': location.latitude,
-                  'longitude': location.longitude,
-                },
-          'weather': weather == null
-              ? null
-              : {
-                  'code': weather.weatherCode,
-                  'category': weather.category,
-                  'temperature': weather.temperature,
-                },
-        },
-      );
+      final response = await supabase.functions
+          .invoke(
+            'gemini-affirmation',
+            body: {
+              'affirmations': affirmations
+                  .map((affirmation) => {
+                        'id': affirmation.id,
+                        'text': affirmation.text,
+                      })
+                  .toList(growable: false),
+              'location': location == null
+                  ? null
+                  : {
+                      'latitude': location.latitude,
+                      'longitude': location.longitude,
+                    },
+              'weather': weather == null
+                  ? null
+                  : {
+                      'code': weather.weatherCode,
+                      'category': weather.category,
+                      'temperature': weather.temperature,
+                    },
+            },
+          )
+          .timeout(const Duration(seconds: 5));
 
       final data = response.data;
       if (data is Map && data['affirmationId'] is String) {

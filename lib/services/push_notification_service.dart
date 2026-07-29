@@ -4,7 +4,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../controllers/notification_controller.dart';
@@ -30,8 +29,6 @@ class PushNotificationService {
       PushNotificationService._internal();
 
   final DeviceTokenRepository _deviceTokenRepo = DeviceTokenRepository();
-  final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
   bool _firebaseAvailable = false;
@@ -51,8 +48,6 @@ class PushNotificationService {
       );
       return;
     }
-
-    await _setupLocalNotifications();
 
     final messaging = FirebaseMessaging.instance;
     await messaging.requestPermission(alert: true, badge: true, sound: true);
@@ -94,42 +89,11 @@ class PushNotificationService {
     }
   }
 
-  Future<void> _setupLocalNotifications() async {
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
-    const iosSettings = DarwinInitializationSettings();
-    const settings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
-
-    await _localNotifications.initialize(
-      settings,
-      onDidReceiveNotificationResponse: (_) => _openNotificationsPage(),
-    );
-  }
-
   void _handleForegroundMessage(RemoteMessage message) {
+    // TODO: re-add a visible foreground banner via flutter_local_notifications
+    // once Android's core library desugaring is enabled; for now this just
+    // refreshes the in-app notification center/badge.
     NotificationController.instance.load();
-
-    final notification = message.notification;
-    if (notification == null) return;
-
-    _localNotifications.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'mindly_default',
-          'Mindly notifications',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(),
-      ),
-    );
   }
 
   void _openNotificationsPage() {

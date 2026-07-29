@@ -9,18 +9,12 @@ import '../../widgets/gradient_background.dart';
 import '../../widgets/image_viewer.dart';
 import '../../widgets/listener_bottom_nav_bar.dart';
 import '../../widgets/notification_bell_button.dart';
+import '../../widgets/profile_menu_button.dart';
 import 'post_detail.dart';
 import 'post_create.dart';
 import 'community_activity_detail.dart';
-import 'profile.dart';
-import 'profile_post_list.dart';
-import 'activity_history.dart';
 import 'public_profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../services/auth_service.dart';
-import 'login.dart';
-import '../../repositories/user_role_repository.dart';
-import 'listener_dashboard.dart';
 
 class CommunityPage extends StatefulWidget {
   final bool useListenerBottomNav;
@@ -39,7 +33,6 @@ class _CommunityPageState extends State<CommunityPage>
   final CommunityActivityController _activityController =
       CommunityActivityController();
   final String _uid = Supabase.instance.client.auth.currentUser!.id;
-  final UserRoleRepository _roleRepo = UserRoleRepository();
   int _selectedTabIndex = 0;
 
   @override
@@ -233,157 +226,6 @@ class _CommunityPageState extends State<CommunityPage>
     }
   }
 
-  Widget _buildProfileIcon() {
-    // You'll need a patient ref here — simplest is a quick fetch
-    // or pass it in. For now use a default person icon with avatar if available.
-    return FutureBuilder(
-      future: Supabase.instance.client
-          .from('patients')
-          .select('avatar_url, name')
-          .eq('id', Supabase.instance.client.auth.currentUser!.id)
-          .maybeSingle(),
-      builder: (_, snapshot) {
-        final data = snapshot.data;
-        final avatarUrl = data?['avatar_url'];
-        final name = data?['name'] ?? 'A';
-        return CircleAvatar(
-          radius: 16,
-          backgroundColor: Colors.white24,
-          backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-          child: avatarUrl == null
-              ? Text(
-                  name[0].toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                )
-              : null,
-        );
-      },
-    );
-  }
-
-  void _showProfileMenu() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF1A2340),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (_) => FutureBuilder<String?>(
-        future: _roleRepo.getCurrentUserRole(),
-        builder: (context, snapshot) {
-          final role = snapshot.data;
-          final canUseListenerMode =
-              role == 'listener' || role == 'patient_listener';
-
-          return SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  margin: const EdgeInsets.only(top: 8, bottom: 4),
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-
-                if (canUseListenerMode)
-                  ListTile(
-                    leading: const Icon(
-                      Icons.headset_mic_outlined,
-                      color: Colors.lightBlueAccent,
-                    ),
-                    title: const Text(
-                      'Switch to Listener Mode',
-                      style: TextStyle(color: Colors.lightBlueAccent),
-                    ),
-                    onTap: () => _openMenuPage(const ListenerDashboardPage()),
-                  ),
-
-                ListTile(
-                  leading: const Icon(
-                    Icons.person_outline,
-                    color: Colors.white70,
-                  ),
-                  title: const Text(
-                    'View My Profile',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  onTap: () => _openMenuPage(
-                    ProfilePage(useListenerBottomNav: widget.useListenerBottomNav),
-                  ),
-                ),
-
-                ListTile(
-                  leading: const Icon(Icons.history, color: Colors.white70),
-                  title: const Text(
-                    'Activity History',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  onTap: () => _openMenuPage(const ActivityHistoryPage()),
-                ),
-
-                ListTile(
-                  leading: const Icon(
-                    Icons.bookmark_border,
-                    color: Colors.white70,
-                  ),
-                  title: const Text(
-                    'Saved Posts',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  onTap: () => _openMenuPage(const SavedPostsPage()),
-                ),
-
-                ListTile(
-                  leading: const Icon(
-                    Icons.archive_outlined,
-                    color: Colors.white70,
-                  ),
-                  title: const Text(
-                    'Archived Posts',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  onTap: () => _openMenuPage(const ArchivedPostsPage()),
-                ),
-
-                ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.redAccent),
-                  title: const Text(
-                    'Logout',
-                    style: TextStyle(color: Colors.redAccent),
-                  ),
-                  onTap: _logout,
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  void _openMenuPage(Widget page) {
-    Navigator.pop(context);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-  }
-
-  Future<void> _logout() async {
-    Navigator.pop(context);
-    await AuthService().signOut();
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return GradientBackground(
@@ -403,10 +245,7 @@ class _CommunityPageState extends State<CommunityPage>
             ),
             actions: [
               const NotificationBellButton(),
-              IconButton(
-                icon: _buildProfileIcon(), // 👈 profile icon top right
-                onPressed: _showProfileMenu,
-              ),
+              ProfileMenuButton(useListenerBottomNav: widget.useListenerBottomNav),
             ],
             bottom: TabBar(
               controller: _tabController,

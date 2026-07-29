@@ -6,12 +6,11 @@ import '../../models/user_daily_activity.dart';
 import '../../repositories/daily_activity_repository.dart';
 import '../../repositories/daily_mood_repository.dart';
 import '../../services/affirmation_selection_service.dart';
-import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/notification_bell_button.dart';
-import 'login.dart';
+import '../../widgets/profile_menu_button.dart';
 
 class HomePatientPage extends StatefulWidget {
   const HomePatientPage({super.key});
@@ -133,8 +132,6 @@ class _HomePatientPageState extends State<HomePatientPage> {
 
   @override
   Widget build(BuildContext context) {
-    final authService = AuthService();
-
     return GradientBackground(
       child: MainTabSwipeWrapper(
         currentIndex: 0,
@@ -149,21 +146,9 @@ class _HomePatientPageState extends State<HomePatientPage> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            actions: [
-              const NotificationBellButton(),
-              IconButton(
-                icon: const Icon(Icons.logout),
-                onPressed: () async {
-                  await authService.signOut();
-
-                  if (!context.mounted) return;
-
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const LoginPage()),
-                  );
-                },
-              ),
+            actions: const [
+              NotificationBellButton(),
+              ProfileMenuButton(),
             ],
           ),
           bottomNavigationBar: BottomNavBar(currentIndex: 0),

@@ -6,11 +6,11 @@ import '../../models/journal.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/bottom_nav_bar.dart';
+import '../../widgets/notification_bell_button.dart';
+import '../../widgets/profile_menu_button.dart';
 
-import '../../services/auth_service.dart';
 import 'journal_detail.dart';
 import 'weekly_report.dart';
-import 'login.dart';
 
 class JournalMainPage extends StatefulWidget {
   const JournalMainPage({super.key});
@@ -20,7 +20,6 @@ class JournalMainPage extends StatefulWidget {
 }
 
 class _JournalMainPageState extends State<JournalMainPage> {
-  final AuthService authService = AuthService();
   final JournalController _controller = JournalController();
 
   bool _isLoading = true;
@@ -62,17 +61,6 @@ class _JournalMainPageState extends State<JournalMainPage> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const WeeklyReportPage()),
-    );
-  }
-
-  Future<void> _logout() async {
-    await authService.signOut();
-
-    if (!mounted) return;
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => LoginPage()),
     );
   }
 
@@ -248,8 +236,10 @@ class _JournalMainPageState extends State<JournalMainPage> {
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: _confirmDeleteSelected,
                 )
-              else
-                IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
+              else ...const [
+                NotificationBellButton(),
+                ProfileMenuButton(),
+              ],
             ],
           ),
           bottomNavigationBar: BottomNavBar(currentIndex: 1),

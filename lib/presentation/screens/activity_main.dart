@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/activity_path_controller.dart';
 import '../../models/activity_path.dart';
-import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/notification_bell_button.dart';
+import '../../widgets/profile_menu_button.dart';
 import '../../widgets/rating_dialog.dart';
 import 'activity_path_reader.dart';
-import 'login.dart';
 
 class ActivityMainPage extends StatefulWidget {
   const ActivityMainPage({super.key});
@@ -103,8 +102,6 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
 
   @override
   Widget build(BuildContext context) {
-    final authService = AuthService();
-
     return DefaultTabController(
       length: 3,
       child: GradientBackground(
@@ -122,21 +119,9 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              actions: [
-                const NotificationBellButton(),
-                IconButton(
-                  icon: const Icon(Icons.logout),
-                  onPressed: () async {
-                    await authService.signOut();
-
-                    if (!context.mounted) return;
-
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginPage()),
-                    );
-                  },
-                ),
+              actions: const [
+                NotificationBellButton(),
+                ProfileMenuButton(),
               ],
             ),
             bottomNavigationBar: const BottomNavBar(currentIndex: 3),

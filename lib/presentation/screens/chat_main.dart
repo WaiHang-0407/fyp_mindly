@@ -8,6 +8,7 @@ import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../services/subscription_service.dart';
 import '../../widgets/notification_bell_button.dart';
+import '../../widgets/profile_menu_button.dart';
 import 'chat_ai.dart';
 import 'listener_chat.dart';
 import 'listener_main.dart';
@@ -447,7 +448,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            actions: const [NotificationBellButton()],
+            actions: const [NotificationBellButton(), ProfileMenuButton()],
           ),
           floatingActionButton: FloatingActionButton(
             onPressed: _showAnimalPicker,
