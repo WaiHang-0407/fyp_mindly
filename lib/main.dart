@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'services/payment_deep_link_service.dart';
+import 'services/push_notification_service.dart';
 import 'services/supabase_service.dart';
 import 'theme/app_theme.dart';
 import 'presentation/screens/splash_screen.dart';
@@ -14,6 +15,7 @@ void main() async {
 
   runApp(Mindly());
   await paymentDeepLinkService.start(navigatorKey);
+  await PushNotificationService.instance.initialize(navigatorKey);
 }
 
 class Mindly extends StatelessWidget {

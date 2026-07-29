@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/community_activity.dart';
 import 'activities_table_repository.dart';
 import 'activity_registrations_table_repository.dart';
+import 'reports_table_repository.dart';
 import 'user_activity_logs_table_repository.dart';
 
 class CommunityActivityRepository {
@@ -11,6 +12,7 @@ class CommunityActivityRepository {
   final _activitiesTable = ActivitiesTableRepository();
   final _activityRegistrationsTable = ActivityRegistrationsTableRepository();
   final _activityLogsTable = UserActivityLogsTableRepository();
+  final _reportsTable = ReportsTableRepository();
 
   String get _uid => supabase.auth.currentUser!.id;
 
@@ -38,6 +40,9 @@ class CommunityActivityRepository {
     }
 
     final registeredIds = registrations.map((r) => r['activity_id']).toSet();
+    final ownRegistrationByActivityId = <String, dynamic>{
+      for (final row in registrations) row['activity_id']: row,
+    };
     final registrationCounts = <String, int>{};
     for (final row in allRegistrations) {
       final activityId = row['activity_id'] as String?;
@@ -50,9 +55,12 @@ class CommunityActivityRepository {
         ...Map<String, dynamic>.from(a),
         'registered_count': registrationCounts[a['id']] ?? 0,
       };
+      final ownRegistration = ownRegistrationByActivityId[a['id']];
       return CommunityActivity.fromMap(
         map,
         isRegistered: registeredIds.contains(a['id']),
+        userRating: ownRegistration?['rating'] as int?,
+        userRemark: ownRegistration?['remark'] as String?,
       );
     }).toList();
   }
@@ -62,12 +70,20 @@ class CommunityActivityRepository {
     if (row == null) return null;
 
     bool isRegistered = false;
+    int? userRating;
+    String? userRemark;
     var registeredCount = 0;
 
     try {
       final registrations = await _activityRegistrationsTable
           .findActiveRegistrations(_uid, [activityId]);
-      isRegistered = registrations.any((r) => r['activity_id'] == activityId);
+      final ownRegistration = registrations.firstWhere(
+        (r) => r['activity_id'] == activityId,
+        orElse: () => null,
+      );
+      isRegistered = ownRegistration != null;
+      userRating = ownRegistration?['rating'] as int?;
+      userRemark = ownRegistration?['remark'] as String?;
     } catch (_) {
       isRegistered = false;
     }
@@ -85,7 +101,23 @@ class CommunityActivityRepository {
     return CommunityActivity.fromMap(
       {...row, 'registered_count': registeredCount},
       isRegistered: isRegistered,
+      userRating: userRating,
+      userRemark: userRemark,
     );
+  }
+
+  Future<void> rateActivity(
+    String activityId, {
+    required int rating,
+    String? remark,
+  }) async {
+    await _activityRegistrationsTable.rate(
+      activityId: activityId,
+      patientId: _uid,
+      rating: rating,
+      remark: remark,
+    );
+    await _log('activity_rated', targetId: activityId);
   }
 
   Future<void> register(String activityId) async {
@@ -96,6 +128,15 @@ class CommunityActivityRepository {
   Future<void> cancelRegistration(String activityId) async {
     await _activityRegistrationsTable.cancel(activityId, _uid);
     await _log('activity_cancelled', targetId: activityId);
+  }
+
+  Future<void> reportActivity(String activityId, String reason) async {
+    await _reportsTable.insertActivityReport(
+      reporterId: _uid,
+      activityId: activityId,
+      reason: reason,
+    );
+    await _log('activity_reported', targetId: activityId);
   }
 
   Future<void> _log(String action, {String? targetId}) async {

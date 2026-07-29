@@ -8,7 +8,10 @@ import '../../models/sponsorship_product.dart';
 import '../../repositories/patient_table_repository.dart';
 import '../../repositories/sponsorship_products_table_repository.dart';
 import '../../repositories/sponsorships_table_repository.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/rating_dialog.dart';
+import '../../widgets/report_dialog.dart';
 
 class CommunityActivityDetailPage extends StatefulWidget {
   final CommunityActivity activity;
@@ -35,14 +38,18 @@ class _CommunityActivityDetailPageState
 
   bool _isLoadingSponsors = true;
   bool _isSubmittingRegistration = false;
+  bool _isSubmittingRating = false;
   List<_SponsorWithProducts> _sponsors = [];
 
-  CommunityActivity get activity => widget.activity;
+  late CommunityActivity _activity;
+
+  CommunityActivity get activity => _activity;
   CommunityActivityController get controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
+    _activity = widget.activity;
     _loadSponsorships();
   }
 
@@ -109,6 +116,12 @@ class _CommunityActivityDetailPageState
             'Activity Details',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.more_vert, color: Colors.white),
+              onPressed: _showActivityOptions,
+            ),
+          ],
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -215,6 +228,11 @@ class _CommunityActivityDetailPageState
               title: 'Sponsorships',
               child: _buildSponsorshipSection(),
             ),
+            if (_activityStatusLabel() == 'Completed' &&
+                activity.isRegistered) ...[
+              const SizedBox(height: 12),
+              _sectionCard(title: 'Your Feedback', child: _feedbackSection()),
+            ],
             const SizedBox(height: 14),
             Text(
               'Created ${_formatDate(activity.createdAt)}',
@@ -320,7 +338,7 @@ class _CommunityActivityDetailPageState
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF111A33),
+              backgroundColor: const Color(0xFF1A2340),
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(22),
@@ -429,6 +447,47 @@ class _CommunityActivityDetailPageState
     );
   }
 
+  void _showActivityOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A2340),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+          title: const Text(
+            'Report this activity',
+            style: TextStyle(color: Colors.redAccent),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            _reportActivity();
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reportActivity() async {
+    final reason = await showReportReasonDialog(
+      context,
+      title: 'Report this activity',
+    );
+    if (reason == null) return;
+
+    final reported = await controller.reportActivity(activity, reason);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          reported ? 'Report submitted' : 'Unable to submit report',
+        ),
+      ),
+    );
+  }
+
   Widget _buildHero() {
     final imageUrl = activity.imageUrl?.trim();
 
@@ -513,11 +572,7 @@ class _CommunityActivityDetailPageState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+      decoration: AppCard.decoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -685,15 +740,104 @@ class _CommunityActivityDetailPageState
     );
   }
 
+  Widget _feedbackSection() {
+    final rating = activity.userRating;
+    final remark = activity.userRemark;
+
+    if (rating == null) {
+      return SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: _isSubmittingRating ? null : _rateActivity,
+          icon: const Icon(Icons.star_border),
+          label: Text(
+            _isSubmittingRating ? 'Submitting...' : 'Rate this activity',
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.white,
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            ...List.generate(
+              5,
+              (index) => Icon(
+                index < rating ? Icons.star : Icons.star_border,
+                color: Colors.amber,
+                size: 20,
+              ),
+            ),
+            const Spacer(),
+            TextButton(
+              onPressed: _isSubmittingRating ? null : _rateActivity,
+              child: const Text('Edit'),
+            ),
+          ],
+        ),
+        if (remark != null && remark.trim().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            remark,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _rateActivity() async {
+    final result = await showRatingDialog(
+      context,
+      title: 'Rate this activity',
+      subtitle: 'How was ${activity.title}? Your feedback is optional.',
+      initialRating: activity.userRating ?? 0,
+      initialRemark: activity.userRemark,
+    );
+
+    if (result == null) return;
+
+    setState(() => _isSubmittingRating = true);
+
+    try {
+      await controller.rateActivity(
+        activity,
+        rating: result.rating,
+        remark: result.remark,
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _activity = controller.activities.firstWhere(
+          (a) => a.id == activity.id,
+          orElse: () => activity,
+        );
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to submit your rating right now.')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmittingRating = false);
+    }
+  }
+
   Widget _buildSponsorCard(_SponsorWithProducts item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+      decoration: AppCard.decoration(radius: AppCard.smallRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

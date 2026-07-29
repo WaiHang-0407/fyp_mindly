@@ -3,10 +3,12 @@ import '../../controllers/post_controller.dart';
 import '../../controllers/community_activity_controller.dart';
 import '../../models/post.dart';
 import '../../models/community_activity.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/image_viewer.dart';
 import '../../widgets/listener_bottom_nav_bar.dart';
+import '../../widgets/notification_bell_button.dart';
 import 'post_detail.dart';
 import 'post_create.dart';
 import 'community_activity_detail.dart';
@@ -400,6 +402,7 @@ class _CommunityPageState extends State<CommunityPage>
               ),
             ),
             actions: [
+              const NotificationBellButton(),
               IconButton(
                 icon: _buildProfileIcon(), // 👈 profile icon top right
                 onPressed: _showProfileMenu,
@@ -587,22 +590,12 @@ class _CommunityPageState extends State<CommunityPage>
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: AppCard.decoration(),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppCard.radius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppCard.radius),
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -620,7 +613,7 @@ class _CommunityPageState extends State<CommunityPage>
                     GestureDetector(
                       onTap: () => _openPublicProfile(post),
                       child: CircleAvatar(
-                        backgroundColor: const Color(0xFF10182E),
+                        backgroundColor: Colors.white.withValues(alpha: 0.16),
                         radius: 21,
                         backgroundImage:
                             post.authorAvatarUrl?.trim().isNotEmpty == true
@@ -652,7 +645,7 @@ class _CommunityPageState extends State<CommunityPage>
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF10182E),
+                                      color: Colors.white,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -666,9 +659,10 @@ class _CommunityPageState extends State<CommunityPage>
                             const SizedBox(height: 2),
                             Text(
                               _timeAgo(post.createdAt),
-                              style: const TextStyle(
-                                color: Color(0xFF6C7488),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.52),
                                 fontSize: 12,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -676,15 +670,28 @@ class _CommunityPageState extends State<CommunityPage>
                       ),
                     ),
                     if (post.isArchived)
-                      _softPill(
-                        'Archived',
-                        background: const Color(0xFFE9EDF5),
-                        foreground: const Color(0xFF647089),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Archived',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.72),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                       ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_horiz,
-                        color: Color(0xFF647089),
+                        color: Colors.white.withValues(alpha: 0.72),
                       ),
                       onPressed: () => _showPostOptions(post),
                     ),
@@ -694,7 +701,7 @@ class _CommunityPageState extends State<CommunityPage>
                 Text(
                   post.content,
                   style: const TextStyle(
-                    color: Color(0xFF17213A),
+                    color: Colors.white,
                     fontSize: 15,
                     height: 1.42,
                     fontWeight: FontWeight.w500,
@@ -714,14 +721,14 @@ class _CommunityPageState extends State<CommunityPage>
                       label: '${post.likeCount}',
                       color: post.isLiked
                           ? Colors.redAccent
-                          : const Color(0xFF647089),
+                          : Colors.white.withValues(alpha: 0.72),
                       onTap: () => _postController.toggleLike(post),
                     ),
                     const SizedBox(width: 14),
                     _postAction(
                       icon: Icons.chat_bubble_outline_rounded,
                       label: '${post.commentCount}',
-                      color: const Color(0xFF647089),
+                      color: Colors.white.withValues(alpha: 0.72),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -742,7 +749,7 @@ class _CommunityPageState extends State<CommunityPage>
                             : Icons.bookmark_border_rounded,
                         color: post.isSaved
                             ? const Color(0xFFFFB020)
-                            : const Color(0xFF647089),
+                            : Colors.white.withValues(alpha: 0.72),
                       ),
                       onPressed: () => _postController.toggleSave(post),
                     ),
@@ -844,11 +851,7 @@ class _CommunityPageState extends State<CommunityPage>
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 34),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+      decoration: AppCard.decoration(),
       child: Column(
         children: [
           Icon(icon, color: Colors.white70, size: 44),
@@ -912,14 +915,14 @@ class _CommunityPageState extends State<CommunityPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF3FF),
+        color: Colors.blueAccent.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFF9CC7FF)),
+        border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.5)),
       ),
       child: const Text(
         'Listener',
         style: TextStyle(
-          color: Color(0xFF2463A7),
+          color: Colors.blueAccent,
           fontSize: 10,
           fontWeight: FontWeight.w900,
         ),
@@ -1087,11 +1090,7 @@ class _CommunityPageState extends State<CommunityPage>
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+      decoration: AppCard.decoration(radius: AppCard.smallRadius),
       child: TabBar(
         controller: _activityTabController,
         dividerColor: Colors.transparent,
@@ -1148,31 +1147,24 @@ class _CommunityPageState extends State<CommunityPage>
         ? 'Full'
         : 'Open';
     final statusColor = isCompleted
-        ? const Color(0xFFE9EDF5)
+        ? Colors.white.withValues(alpha: 0.14)
         : activity.isRegistered
-        ? const Color(0xFF9FE7D3)
+        ? const Color(0xFF7CF29C).withValues(alpha: 0.22)
         : isFull
-        ? const Color(0xFFE9EDF5)
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.18);
+    final statusForeground = activity.isRegistered
+        ? const Color(0xFF7CF29C)
         : Colors.white;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: AppCard.decoration(),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppCard.radius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppCard.radius),
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -1186,8 +1178,8 @@ class _CommunityPageState extends State<CommunityPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppCard.radius),
                 ),
                 child: imageUrl != null && imageUrl.isNotEmpty
                     ? Image.network(
@@ -1199,14 +1191,10 @@ class _CommunityPageState extends State<CommunityPage>
                     : Container(
                         width: double.infinity,
                         height: 126,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF9FE7D3), Color(0xFFB9C7FF)],
-                          ),
-                        ),
-                        child: const Icon(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        child: Icon(
                           Icons.event_available_outlined,
-                          color: Color(0xFF10182E),
+                          color: Colors.white.withValues(alpha: 0.6),
                           size: 44,
                         ),
                       ),
@@ -1221,12 +1209,12 @@ class _CommunityPageState extends State<CommunityPage>
                         _softPill(
                           statusLabel,
                           background: statusColor,
-                          foreground: const Color(0xFF10182E),
+                          foreground: statusForeground,
                         ),
                         const Spacer(),
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF647089),
+                          color: Colors.white.withValues(alpha: 0.6),
                           size: 15,
                         ),
                       ],
@@ -1237,7 +1225,7 @@ class _CommunityPageState extends State<CommunityPage>
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF10182E),
+                        color: Colors.white,
                         fontWeight: FontWeight.w900,
                         fontSize: 18,
                         height: 1.18,
@@ -1263,10 +1251,10 @@ class _CommunityPageState extends State<CommunityPage>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Text(
+                        Text(
                           'View details',
                           style: TextStyle(
-                            color: Color(0xFF10182E),
+                            color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),
@@ -1293,145 +1281,6 @@ class _CommunityPageState extends State<CommunityPage>
       eventDate.month,
       eventDate.day,
     ).isBefore(today);
-  }
-
-  Widget buildActivityCardLegacy(CommunityActivity activity) {
-    final isFull =
-        activity.maxParticipants != null &&
-        activity.registeredCount >= activity.maxParticipants!;
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => CommunityActivityDetailPage(
-            activity: activity,
-            controller: _activityController,
-          ),
-        ),
-      ),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (activity.imageUrl != null)
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
-                child: Image.network(
-                  activity.imageUrl!,
-                  width: double.infinity,
-                  height: 160,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    activity.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  if (activity.eventDate != null) ...[
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today,
-                          color: Colors.white54,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _formatDate(activity.eventDate!),
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (activity.location != null) ...[
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          color: Colors.white54,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          activity.location!,
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Text(
-                        '${activity.registeredCount}${activity.maxParticipants != null ? '/${activity.maxParticipants}' : ''} registered',
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: activity.isRegistered
-                              ? Colors.white.withValues(alpha: 0.15)
-                              : isFull
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          activity.isRegistered
-                              ? 'Registered ✓'
-                              : isFull
-                              ? 'Full'
-                              : 'Register',
-                          style: TextStyle(
-                            color: activity.isRegistered || isFull
-                                ? Colors.white54
-                                : Colors.black87,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   String _timeAgo(DateTime dt) {

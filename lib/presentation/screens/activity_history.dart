@@ -9,6 +9,7 @@ import '../../models/post.dart';
 import '../../models/user_activity_log.dart';
 import '../../repositories/activity_path_repository.dart';
 import '../../repositories/community_activity_table_repository.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import 'activity_log_detail.dart';
 import 'activity_path_reader.dart';
@@ -121,11 +122,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+      decoration: AppCard.decoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -136,7 +133,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: const Color(0xFF9FE7D3).withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppCard.smallRadius),
                 ),
                 child: const Icon(
                   Icons.history_outlined,
@@ -190,10 +187,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
   Widget _summaryMetric(String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: AppCard.decoration(radius: AppCard.smallRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -231,13 +225,13 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
             onSelected: (_) => setState(() => _filter = filter),
             showCheckmark: false,
             labelStyle: TextStyle(
-              color: const Color(0xFF10182E),
+              color: selected ? const Color(0xFF10182E) : Colors.white,
               fontWeight: FontWeight.w800,
               fontSize: 12,
             ),
             selectedColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.86),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+            backgroundColor: Colors.white.withValues(alpha: 0.1),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(999),
             ),
@@ -290,16 +284,12 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppCard.radius),
         onTap: () => _openActivityLog(log),
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-          ),
+          decoration: AppCard.decoration(),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -308,7 +298,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: meta.color.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppCard.smallRadius),
                 ),
                 child: Icon(meta.icon, color: meta.color, size: 21),
               ),
@@ -426,11 +416,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
   Widget _emptyFilteredState() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+      decoration: AppCard.decoration(),
       child: Column(
         children: [
           const Icon(Icons.filter_alt_off_outlined, color: Colors.white54),
@@ -608,6 +594,13 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
               isCompleted: true,
             );
           },
+          onRate: (rating, remark) => _activityPathController.ratePath(
+            path,
+            rating: rating,
+            remark: remark,
+          ),
+          onReport: (reason) =>
+              _activityPathController.reportPath(path, reason),
         ),
       ),
     );

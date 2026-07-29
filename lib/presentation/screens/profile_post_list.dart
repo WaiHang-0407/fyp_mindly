@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../controllers/post_controller.dart';
 import '../../controllers/user_profile_controller.dart';
 import '../../models/post.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import 'post_detail.dart';
 
@@ -120,11 +121,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
   Widget _summaryCard(int count) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
+      decoration: AppCard.decoration(emphasized: true),
       child: Row(
         children: [
           Container(
@@ -132,7 +129,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
             width: 52,
             decoration: BoxDecoration(
               color: _accent.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppCard.smallRadius),
             ),
             child: Icon(_heroIcon, color: _accent, size: 28),
           ),
@@ -169,11 +166,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
     return Container(
       margin: const EdgeInsets.only(top: 42),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 34),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
+      decoration: AppCard.decoration(),
       child: Column(
         children: [
           Container(
@@ -214,22 +207,12 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: AppCard.decoration(),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppCard.radius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppCard.radius),
           onTap: () async {
             await Navigator.push(
               context,
@@ -252,7 +235,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
                   maxLines: images.isEmpty ? 6 : 4,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF17213A),
+                    color: Colors.white,
                     fontSize: 15,
                     height: 1.45,
                     fontWeight: FontWeight.w500,
@@ -283,7 +266,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
       children: [
         CircleAvatar(
           radius: 20,
-          backgroundColor: const Color(0xFF10182E),
+          backgroundColor: Colors.white.withValues(alpha: 0.16),
           child: Text(
             name.characters.first.toUpperCase(),
             style: const TextStyle(
@@ -302,14 +285,17 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: Color(0xFF10182E),
+                  color: Colors.white,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 _formatDate(post.createdAt),
-                style: const TextStyle(color: Color(0xFF687089), fontSize: 12),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -317,7 +303,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         _statusPill(),
         const SizedBox(width: 2),
         IconButton(
-          icon: const Icon(Icons.more_horiz, color: Color(0xFF687089)),
+          icon: Icon(Icons.more_horiz, color: Colors.white.withValues(alpha: 0.6)),
           onPressed: () => _showOptions(post, isOwn),
         ),
       ],
@@ -334,12 +320,12 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_heroIcon, color: const Color(0xFF10182E), size: 14),
+          Icon(_heroIcon, color: _accent, size: 14),
           const SizedBox(width: 4),
           Text(
             _isSaved ? 'Saved' : 'Archived',
-            style: const TextStyle(
-              color: Color(0xFF10182E),
+            style: TextStyle(
+              color: _accent,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -411,9 +397,12 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         height: double.infinity,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Container(
-          color: const Color(0xFFE9EDF5),
+          color: Colors.white.withValues(alpha: 0.08),
           alignment: Alignment.center,
-          child: const Icon(Icons.broken_image_outlined, color: Colors.black38),
+          child: Icon(
+            Icons.broken_image_outlined,
+            color: Colors.white.withValues(alpha: 0.38),
+          ),
         ),
       ),
     );
@@ -426,18 +415,18 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         const SizedBox(width: 14),
         _metric(Icons.chat_bubble_outline_rounded, '${post.commentCount}'),
         const Spacer(),
-        const Text(
+        Text(
           'View details',
           style: TextStyle(
-            color: Color(0xFF10182E),
+            color: Colors.white.withValues(alpha: 0.85),
             fontSize: 12,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(width: 4),
-        const Icon(
+        Icon(
           Icons.arrow_forward_ios_rounded,
-          color: Color(0xFF10182E),
+          color: Colors.white.withValues(alpha: 0.85),
           size: 12,
         ),
       ],
@@ -448,12 +437,12 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: const Color(0xFF687089), size: 17),
+        Icon(icon, color: Colors.white.withValues(alpha: 0.72), size: 17),
         const SizedBox(width: 5),
         Text(
           value,
-          style: const TextStyle(
-            color: Color(0xFF687089),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.72),
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),

@@ -7,6 +7,7 @@ import '../../models/listener.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../services/subscription_service.dart';
+import '../../widgets/notification_bell_button.dart';
 import 'chat_ai.dart';
 import 'listener_chat.dart';
 import 'listener_main.dart';
@@ -446,6 +447,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            actions: const [NotificationBellButton()],
           ),
           floatingActionButton: FloatingActionButton(
             onPressed: _showAnimalPicker,
@@ -474,10 +476,10 @@ class _ChatMainPageState extends State<ChatMainPage> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
+                              color: Colors.white.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.25),
+                                color: Colors.white.withValues(alpha: 0.28),
                               ),
                             ),
                             child: Row(
@@ -557,10 +559,14 @@ class _ChatMainPageState extends State<ChatMainPage> {
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.07),
+                            color: Colors.white.withValues(
+                              alpha: _hasActiveSubscription ? 0.14 : 0.1,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.1),
+                              color: Colors.white.withValues(
+                                alpha: _hasActiveSubscription ? 0.28 : 0.14,
+                              ),
                             ),
                           ),
                           child: Row(
@@ -734,7 +740,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
         ),
         child: Row(
           children: [
@@ -841,9 +847,9 @@ class _ChatMainPageState extends State<ChatMainPage> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
         ),
         child: Row(
           children: [
@@ -956,9 +962,9 @@ class _ChatMainPageState extends State<ChatMainPage> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            color: Colors.white.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
           ),
           child: Row(
             children: [

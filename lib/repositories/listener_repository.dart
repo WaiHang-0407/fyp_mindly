@@ -180,6 +180,29 @@ class ListenerRepository {
     }
   }
 
+  Future<Map<String, dynamic>?> getConversationWithParties(
+    String conversationId,
+  ) async {
+    try {
+      final data = await supabase
+          .from('listener_conversation')
+          .select('''
+  id,
+  patient_id,
+  listener_id,
+  patients(id, name, avatar_url),
+  listener(id, user_id, name, bio, profile_url, rating, total_sessions, status, introduction_message)
+''')
+          .eq('id', conversationId)
+          .maybeSingle();
+
+      return data;
+    } catch (e) {
+      debugPrint('Get conversation with parties error: $e');
+      return null;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> getPendingRequests(
     String listenerId,
   ) async {

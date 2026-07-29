@@ -13,6 +13,10 @@ class ActivityPath {
   final DateTime? completedAt;
   final bool isSaved;
   final DateTime? savedAt;
+  final int? rating;
+  final String? remark;
+  final double? averageRating;
+  final int ratingCount;
   final List<ActivityPathPage> pages;
 
   const ActivityPath({
@@ -30,6 +34,10 @@ class ActivityPath {
     this.completedAt,
     this.isSaved = false,
     this.savedAt,
+    this.rating,
+    this.remark,
+    this.averageRating,
+    this.ratingCount = 0,
     this.pages = const [],
   });
 
@@ -37,6 +45,7 @@ class ActivityPath {
     Map<String, dynamic> map, {
     List<ActivityPathPage> pages = const [],
     ActivityPathProgress? progress,
+    ActivityPathRatingSummary? ratingSummary,
   }) {
     return ActivityPath(
       id: map['id'] as String,
@@ -53,6 +62,10 @@ class ActivityPath {
       completedAt: progress?.completedAt,
       isSaved: progress?.isSaved ?? false,
       savedAt: progress?.savedAt,
+      rating: progress?.rating,
+      remark: progress?.remark,
+      averageRating: ratingSummary?.averageRating,
+      ratingCount: ratingSummary?.ratingCount ?? 0,
       pages: pages,
     );
   }
@@ -78,6 +91,8 @@ class ActivityPath {
     DateTime? completedAt,
     bool? isSaved,
     DateTime? savedAt,
+    int? rating,
+    String? remark,
   }) {
     return ActivityPath(
       id: id,
@@ -94,7 +109,28 @@ class ActivityPath {
       completedAt: completedAt ?? this.completedAt,
       isSaved: isSaved ?? this.isSaved,
       savedAt: savedAt ?? this.savedAt,
+      rating: rating ?? this.rating,
+      remark: remark ?? this.remark,
+      averageRating: averageRating,
+      ratingCount: ratingCount,
       pages: pages ?? this.pages,
+    );
+  }
+}
+
+class ActivityPathRatingSummary {
+  final double averageRating;
+  final int ratingCount;
+
+  const ActivityPathRatingSummary({
+    required this.averageRating,
+    required this.ratingCount,
+  });
+
+  factory ActivityPathRatingSummary.fromMap(Map<String, dynamic> map) {
+    return ActivityPathRatingSummary(
+      averageRating: (map['average_rating'] as num?)?.toDouble() ?? 0,
+      ratingCount: (map['rating_count'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -107,6 +143,8 @@ class ActivityPathProgress {
   final DateTime? completedAt;
   final bool isSaved;
   final DateTime? savedAt;
+  final int? rating;
+  final String? remark;
 
   const ActivityPathProgress({
     required this.activityPathId,
@@ -116,6 +154,8 @@ class ActivityPathProgress {
     this.completedAt,
     this.isSaved = false,
     this.savedAt,
+    this.rating,
+    this.remark,
   });
 
   bool get isStarted {
@@ -137,6 +177,8 @@ class ActivityPathProgress {
       savedAt: map['saved_at'] != null
           ? DateTime.parse(map['saved_at'] as String)
           : null,
+      rating: map['rating'] as int?,
+      remark: map['remark'] as String?,
     );
   }
 }

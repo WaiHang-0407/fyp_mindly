@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/listener_controller.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 
 class ListenerEditProfilePage extends StatefulWidget {
@@ -108,13 +109,7 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
                     children: [
                       Container(
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12),
-                          ),
-                        ),
+                        decoration: AppCard.decoration(),
                         child: Column(
                           children: [
                             _buildTextField(

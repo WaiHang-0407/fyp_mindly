@@ -3,8 +3,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../controllers/listener_controller.dart';
 import '../../../models/listener.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import '../../../widgets/listener_bottom_nav_bar.dart';
+import '../../../widgets/notification_bell_button.dart';
 import 'listener_chat.dart';
 import 'listener_edit_profile.dart';
 
@@ -211,6 +213,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
             'Listener Dashboard',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
+          actions: const [NotificationBellButton()],
         ),
         bottomNavigationBar: const ListenerBottomNavBar(currentIndex: 0),
         body: _isLoading
@@ -231,11 +234,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                    ),
+                    decoration: AppCard.decoration(),
                     child: Row(
                       children: [
                         CircleAvatar(
@@ -333,11 +332,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   // ===== Statistics Card =====
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .07),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: .12)),
-                    ),
+                    decoration: AppCard.decoration(),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
@@ -413,12 +408,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   if (_pendingRequests.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.07),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.1),
-                        ),
+                      decoration: AppCard.decoration(
+                        radius: AppCard.smallRadius,
                       ),
                       child: const Text(
                         'No pending requests right now.',
@@ -432,12 +423,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.1),
-                          ),
+                        decoration: AppCard.decoration(
+                          radius: AppCard.smallRadius,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -506,10 +493,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   if (_activeSessions.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .07),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withValues(alpha: .1)),
+                      decoration: AppCard.decoration(
+                        radius: AppCard.smallRadius,
                       ),
                       child: const Text(
                         'No active sessions.',
@@ -523,12 +508,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .07),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: .1),
-                          ),
+                        decoration: AppCard.decoration(
+                          radius: AppCard.smallRadius,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,10 +579,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   if (_completedSessions.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .07),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withValues(alpha: .1)),
+                      decoration: AppCard.decoration(
+                        radius: AppCard.smallRadius,
                       ),
                       child: const Text(
                         'No completed sessions yet.',
@@ -629,12 +608,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .07),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: .1),
-                            ),
+                          decoration: AppCard.decoration(
+                            radius: AppCard.smallRadius,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

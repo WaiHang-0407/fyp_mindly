@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 
 import '../../models/activity_path.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/rating_dialog.dart';
+import '../../widgets/report_dialog.dart';
 
 class ActivityPathReaderPage extends StatefulWidget {
   final ActivityPath path;
   final ValueChanged<int>? onPageProgress;
   final VoidCallback? onCompleted;
+  final Future<void> Function(int rating, String? remark)? onRate;
+  final Future<bool> Function(String reason)? onReport;
 
   const ActivityPathReaderPage({
     super.key,
     required this.path,
     this.onPageProgress,
     this.onCompleted,
+    this.onRate,
+    this.onReport,
   });
 
   @override
@@ -44,10 +51,24 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
     super.dispose();
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
     if (_currentPage >= _pages.length - 1) {
+      final wasAlreadyCompleted = widget.path.isCompleted;
       widget.onCompleted?.call();
-      Navigator.pop(context);
+
+      if (!wasAlreadyCompleted && widget.onRate != null) {
+        final result = await showRatingDialog(
+          context,
+          title: 'Rate this activity path',
+          subtitle:
+              'How was "${widget.path.title}"? Your feedback is optional.',
+        );
+        if (result != null) {
+          await widget.onRate!(result.rating, result.remark);
+        }
+      }
+
+      if (mounted) Navigator.pop(context);
       return;
     }
 
@@ -79,16 +100,64 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
           elevation: 0,
           leading: IconButton(
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
-            onPressed: _goBack,
+            onPressed: () => Navigator.pop(context),
           ),
           title: Text(
             widget.path.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+          actions: [
+            if (widget.onReport != null)
+              IconButton(
+                icon: const Icon(Icons.more_vert, color: Colors.white),
+                onPressed: _showPathOptions,
+              ),
+          ],
         ),
         body: SafeArea(
           child: _pages.isEmpty ? _emptyState() : _reader(),
+        ),
+      ),
+    );
+  }
+
+  void _showPathOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A2340),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
+          title: const Text(
+            'Report this activity path',
+            style: TextStyle(color: Colors.redAccent),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            _reportPath();
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reportPath() async {
+    final reason = await showReportReasonDialog(
+      context,
+      title: 'Report this activity path',
+    );
+    if (reason == null) return;
+
+    final reported = await widget.onReport!(reason);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          reported ? 'Report submitted' : 'Unable to submit report',
         ),
       ),
     );
@@ -241,30 +310,20 @@ class _PathPageCard extends StatelessWidget {
           minHeight: MediaQuery.sizeOf(context).height * 0.56,
         ),
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.18),
-              blurRadius: 24,
-              offset: const Offset(0, 14),
-            ),
-          ],
-        ),
+        decoration: AppCard.decoration(radius: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF6F1),
+                color: const Color(0xFF7CF29C).withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 'Step ${page.pageNumber}',
                 style: const TextStyle(
-                  color: Color(0xFF16705D),
+                  color: Color(0xFF7CF29C),
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                 ),
@@ -274,7 +333,7 @@ class _PathPageCard extends StatelessWidget {
             Text(
               page.title.isEmpty ? 'Untitled page' : page.title,
               style: const TextStyle(
-                color: Color(0xFF10182E),
+                color: Colors.white,
                 fontSize: 24,
                 height: 1.15,
                 fontWeight: FontWeight.w900,
@@ -287,8 +346,8 @@ class _PathPageCard extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               page.body,
-              style: const TextStyle(
-                color: Color(0xFF2F3A4F),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.8),
                 fontSize: 16,
                 height: 1.55,
                 fontWeight: FontWeight.w500,
@@ -388,7 +447,7 @@ class _ImageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFEAF0F6),
+      color: Colors.white.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -400,8 +459,11 @@ class _ImageTile extends StatelessWidget {
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => SizedBox(
             height: height,
-            child: const Center(
-              child: Icon(Icons.broken_image_outlined, color: Color(0xFF65738A)),
+            child: Center(
+              child: Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white.withValues(alpha: 0.4),
+              ),
             ),
           ),
         ),

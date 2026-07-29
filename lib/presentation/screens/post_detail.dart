@@ -4,6 +4,7 @@ import '../../controllers/post_controller.dart';
 import '../../controllers/comment_controller.dart';
 import '../../models/post.dart';
 import '../../models/comment.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/image_viewer.dart';
 import 'public_profile.dart';
@@ -357,18 +358,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final post = _currentPost;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: AppCard.decoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

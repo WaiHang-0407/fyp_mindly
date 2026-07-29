@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../controllers/notification_controller.dart';
+
 class AuthService {
   final supabase = Supabase.instance.client;
 
@@ -23,5 +25,6 @@ class AuthService {
 
   Future<void> signOut() async {
     await supabase.auth.signOut();
+    NotificationController.instance.reset();
   }
 }

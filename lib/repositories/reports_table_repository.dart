@@ -32,4 +32,30 @@ class ReportsTableRepository {
     );
     await supabase.from('reports').insert(report.toMap());
   }
+
+  Future<void> insertActivityReport({
+    required String reporterId,
+    required String activityId,
+    required String reason,
+  }) async {
+    final report = Report(
+      reporterId: reporterId,
+      activityId: activityId,
+      reason: reason,
+    );
+    await supabase.from('reports').insert(report.toMap());
+  }
+
+  Future<void> insertActivityPathReport({
+    required String reporterId,
+    required String activityPathId,
+    required String reason,
+  }) async {
+    final report = Report(
+      reporterId: reporterId,
+      activityPathId: activityPathId,
+      reason: reason,
+    );
+    await supabase.from('reports').insert(report.toMap());
+  }
 }

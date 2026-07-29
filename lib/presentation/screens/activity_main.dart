@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../../controllers/activity_path_controller.dart';
 import '../../models/activity_path.dart';
 import '../../services/auth_service.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/notification_bell_button.dart';
+import '../../widgets/rating_dialog.dart';
 import 'activity_path_reader.dart';
 import 'login.dart';
 
@@ -86,6 +89,12 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
               isCompleted: true,
             );
           },
+          onRate: (rating, remark) => _pathController.ratePath(
+            path,
+            rating: rating,
+            remark: remark,
+          ),
+          onReport: (reason) => _pathController.reportPath(path, reason),
         ),
       ),
     );
@@ -114,6 +123,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                 ),
               ),
               actions: [
+                const NotificationBellButton(),
                 IconButton(
                   icon: const Icon(Icons.logout),
                   onPressed: () async {
@@ -206,12 +216,8 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.1),
-                        ),
+                      decoration: AppCard.decoration(
+                        radius: AppCard.smallRadius,
                       ),
                       child: TabBar(
                         dividerColor: Colors.transparent,
@@ -385,14 +391,10 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
+      decoration: AppCard.decoration(),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppCard.radius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openPath(path),
@@ -471,6 +473,38 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                             ),
                           ),
                         ],
+                        if (path.ratingCount > 0) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.star,
+                                  color: Colors.amber,
+                                  size: 13,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${path.averageRating!.toStringAsFixed(1)} (${path.ratingCount})',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const Spacer(),
                         IconButton(
                           visualDensity: VisualDensity.compact,
@@ -538,6 +572,46 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
+                      ),
+                    ],
+                    if (path.isCompleted) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          if (path.rating != null)
+                            ...List.generate(
+                              5,
+                              (i) => Icon(
+                                i < path.rating!
+                                    ? Icons.star
+                                    : Icons.star_border,
+                                color: Colors.amber,
+                                size: 16,
+                              ),
+                            )
+                          else
+                            Text(
+                              'Rate this path',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.62),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () => _ratePath(path),
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              path.rating != null ? 'Edit' : 'Rate',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                     const SizedBox(height: 14),
@@ -614,6 +688,33 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _ratePath(ActivityPath path) async {
+    final result = await showRatingDialog(
+      context,
+      title: 'Rate this activity path',
+      subtitle: 'How was "${path.title}"? Your feedback is optional.',
+      initialRating: path.rating ?? 0,
+      initialRemark: path.remark,
+    );
+
+    if (result == null) return;
+
+    try {
+      await _pathController.ratePath(
+        path,
+        rating: result.rating,
+        remark: result.remark,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to submit your rating right now.'),
+        ),
+      );
+    }
   }
 
   Future<void> _toggleSaved(ActivityPath path) async {

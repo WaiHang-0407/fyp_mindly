@@ -24,7 +24,7 @@ class UserActivityPathsTableRepository {
     return await supabase
         .from('user_activity_paths')
         .select(
-          'activity_path_id, current_page_number, completed_page_count, last_opened_at, completed_at, is_saved, saved_at',
+          'activity_path_id, current_page_number, completed_page_count, last_opened_at, completed_at, is_saved, saved_at, rating, remark',
         )
         .eq('user_id', userId);
   }
@@ -63,5 +63,22 @@ class UserActivityPathsTableRepository {
       },
       onConflict: 'user_id,activity_path_id',
     );
+  }
+
+  Future<void> rate({
+    required String userId,
+    required String activityPathId,
+    required int rating,
+    String? remark,
+  }) async {
+    await supabase
+        .from('user_activity_paths')
+        .update({
+          'rating': rating,
+          'remark': remark,
+          'rated_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('user_id', userId)
+        .eq('activity_path_id', activityPathId);
   }
 }

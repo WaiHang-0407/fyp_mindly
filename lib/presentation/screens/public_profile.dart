@@ -6,6 +6,7 @@ import '../../models/patient.dart';
 import '../../models/post.dart';
 import '../../repositories/patient_table_repository.dart';
 import '../../repositories/profile_table_repository.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/image_viewer.dart';
 import 'post_detail.dart';
@@ -354,22 +355,12 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: AppCard.decoration(),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppCard.radius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppCard.radius),
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -385,7 +376,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                 Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: const Color(0xFF10182E),
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
                       radius: 21,
                       backgroundImage: post.authorAvatarUrl?.trim().isNotEmpty ==
                               true
@@ -420,7 +411,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: Color(0xFF10182E),
+                                    color: Colors.white,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -434,8 +425,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           const SizedBox(height: 2),
                           Text(
                             _timeAgo(post.createdAt),
-                            style: const TextStyle(
-                              color: Color(0xFF6C7488),
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.52),
                               fontSize: 12,
                             ),
                           ),
@@ -448,7 +439,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                 Text(
                   post.content,
                   style: const TextStyle(
-                    color: Color(0xFF17213A),
+                    color: Colors.white,
                     fontSize: 15,
                     height: 1.42,
                     fontWeight: FontWeight.w500,
@@ -468,14 +459,14 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                       label: '${post.likeCount}',
                       color: post.isLiked
                           ? Colors.redAccent
-                          : const Color(0xFF647089),
+                          : Colors.white.withValues(alpha: 0.72),
                       onTap: () => _toggleLike(post),
                     ),
                     const SizedBox(width: 14),
                     _postAction(
                       icon: Icons.chat_bubble_outline_rounded,
                       label: '${post.commentCount}',
-                      color: const Color(0xFF647089),
+                      color: Colors.white.withValues(alpha: 0.72),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -496,7 +487,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             : Icons.bookmark_border_rounded,
                         color: post.isSaved
                             ? const Color(0xFFFFB020)
-                            : const Color(0xFF647089),
+                            : Colors.white.withValues(alpha: 0.72),
                       ),
                       onPressed: () => _toggleSave(post),
                     ),
@@ -639,7 +630,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.blueAccent.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.5)),
       ),
       child: const Text(
@@ -757,63 +748,66 @@ class _FollowListPageState extends State<_FollowListPage> {
         : 'Anonymous';
     final avatarUrl = patient.avatarUrl?.trim();
 
-    return Material(
-      color: Colors.white.withValues(alpha: 0.94),
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => PublicProfilePage(
-              patientId: patient.id,
-              fallbackName: name,
+    return Container(
+      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppCard.smallRadius),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppCard.smallRadius),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PublicProfilePage(
+                patientId: patient.id,
+                fallbackName: name,
+              ),
             ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: const Color(0xFF10182E),
-                backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                    ? NetworkImage(avatarUrl)
-                    : null,
-                child: avatarUrl == null || avatarUrl.isEmpty
-                    ? Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'A',
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: Colors.white.withValues(alpha: 0.16),
+                  backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                      ? NetworkImage(avatarUrl)
+                      : null,
+                  child: avatarUrl == null || avatarUrl.isEmpty
+                      ? Text(
+                          name.isNotEmpty ? name[0].toUpperCase() : 'A',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
                         ),
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF10182E),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF8A93A6),
-              ),
-            ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white.withValues(alpha: 0.5),
+                ),
+              ],
+            ),
           ),
         ),
       ),

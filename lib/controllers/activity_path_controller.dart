@@ -73,6 +73,50 @@ class ActivityPathController extends ChangeNotifier {
     );
   }
 
+  Future<bool> reportPath(ActivityPath path, String reason) async {
+    try {
+      await _repo.report(activityPathId: path.id, reason: reason);
+      return true;
+    } catch (e) {
+      debugPrint('reportPath error: $e');
+      return false;
+    }
+  }
+
+  Future<void> ratePath(
+    ActivityPath path, {
+    required int rating,
+    String? remark,
+  }) async {
+    await _repo.rate(activityPathId: path.id, rating: rating, remark: remark);
+
+    final index = paths.indexWhere((p) => p.id == path.id);
+    if (index == -1) return;
+
+    paths[index] = ActivityPath(
+      id: path.id,
+      title: path.title,
+      description: path.description,
+      coverImageUrl: path.coverImageUrl,
+      isDeleted: path.isDeleted,
+      isArchived: path.isArchived,
+      createdAt: path.createdAt,
+      isSelected: path.isSelected,
+      currentPageNumber: path.currentPageNumber,
+      completedPageCount: path.completedPageCount,
+      lastOpenedAt: path.lastOpenedAt,
+      completedAt: path.completedAt,
+      isSaved: path.isSaved,
+      savedAt: path.savedAt,
+      rating: rating,
+      remark: remark,
+      averageRating: path.averageRating,
+      ratingCount: path.ratingCount,
+      pages: path.pages,
+    );
+    notifyListeners();
+  }
+
   void _replacePath(ActivityPath updatedPath) {
     final index = paths.indexWhere((path) => path.id == updatedPath.id);
     if (index == -1) return;

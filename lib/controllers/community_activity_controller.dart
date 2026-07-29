@@ -42,25 +42,53 @@ class CommunityActivityController extends ChangeNotifier {
     );
   }
 
+  Future<bool> reportActivity(CommunityActivity activity, String reason) async {
+    try {
+      await _repo.reportActivity(activity.id, reason);
+      return true;
+    } catch (e) {
+      debugPrint('reportActivity error: $e');
+      return false;
+    }
+  }
+
+  Future<void> rateActivity(
+    CommunityActivity activity, {
+    required int rating,
+    String? remark,
+  }) async {
+    await _repo.rateActivity(activity.id, rating: rating, remark: remark);
+
+    final i = activities.indexWhere((a) => a.id == activity.id);
+    if (i != -1) {
+      activities[i] = CommunityActivity(
+        id: activities[i].id,
+        title: activities[i].title,
+        description: activities[i].description,
+        imageUrl: activities[i].imageUrl,
+        eventDate: activities[i].eventDate,
+        location: activities[i].location,
+        registrationDeadline: activities[i].registrationDeadline,
+        maxParticipants: activities[i].maxParticipants,
+        registeredCount: activities[i].registeredCount,
+        isDeleted: activities[i].isDeleted,
+        isArchived: activities[i].isArchived,
+        isRegistered: activities[i].isRegistered,
+        userRating: rating,
+        userRemark: remark,
+        createdBy: activities[i].createdBy,
+        createdAt: activities[i].createdAt,
+      );
+      notifyListeners();
+    }
+  }
+
   void _updateActivity(String id, {bool? isRegistered, int? registeredCount}) {
     final i = activities.indexWhere((a) => a.id == id);
     if (i != -1) {
-      final a = activities[i];
-      activities[i] = CommunityActivity(
-        id: a.id,
-        title: a.title,
-        description: a.description,
-        imageUrl: a.imageUrl,
-        eventDate: a.eventDate,
-        location: a.location,
-        registrationDeadline: a.registrationDeadline,
-        maxParticipants: a.maxParticipants,
-        registeredCount: registeredCount ?? a.registeredCount,
-        isDeleted: a.isDeleted,
-        isArchived: a.isArchived,
-        isRegistered: isRegistered ?? a.isRegistered,
-        createdBy: a.createdBy,
-        createdAt: a.createdAt,
+      activities[i] = activities[i].copyWith(
+        isRegistered: isRegistered,
+        registeredCount: registeredCount,
       );
       notifyListeners();
     }

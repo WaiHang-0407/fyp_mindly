@@ -28,6 +28,7 @@ class _ChatAiPageState extends State<ChatAiPage> {
   final ScrollController _scrollController = ScrollController();
   final ImagePicker _picker = ImagePicker();
   bool _showEmoji = false;
+  bool _hasLoadedInitialMessages = false;
 
   String get _animalLabel {
     final animal = _animalKey(widget.animal);
@@ -58,10 +59,22 @@ class _ChatAiPageState extends State<ChatAiPage> {
 
   void _onUpdate() {
     setState(() {});
+
+    final justFinishedInitialLoad =
+        !_hasLoadedInitialMessages && !widget.controller.isLoading;
+    if (!widget.controller.isLoading) {
+      _hasLoadedInitialMessages = true;
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
+      if (!_scrollController.hasClients) return;
+
+      final target = _scrollController.position.maxScrollExtent;
+      if (justFinishedInitialLoad) {
+        _scrollController.jumpTo(target);
+      } else {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          target,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );

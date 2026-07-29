@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../controllers/weekly_report_controller.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import '../../../widgets/bottom_nav_bar.dart';
-import '../../../widgets/button_gradient.dart';
 
 class WeeklyReportPage extends StatefulWidget {
   const WeeklyReportPage({super.key});
@@ -289,14 +289,14 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
 
                     Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: ButtonGradient.decoration(radius: 18),
+                      decoration: AppCard.decoration(),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
                             'Mood history',
                             style: TextStyle(
-                              color: ButtonGradient.text,
+                              color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
@@ -325,7 +325,7 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
                                         Text(
                                           day.dayLabel,
                                           style: const TextStyle(
-                                            color: ButtonGradient.text,
+                                            color: Color(0xFF0C3154),
                                             fontSize: 11,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -334,7 +334,7 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
                                         Text(
                                           '${day.date.day}',
                                           style: const TextStyle(
-                                            color: ButtonGradient.text,
+                                            color: Color(0xFF0C3154),
                                             fontSize: 9,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -354,7 +354,7 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
 
                     Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: ButtonGradient.decoration(radius: 18),
+                      decoration: AppCard.decoration(),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -364,7 +364,7 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
                                 child: Text(
                                   'Mood trend',
                                   style: TextStyle(
-                                    color: ButtonGradient.text,
+                                    color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
@@ -462,11 +462,11 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
 
                           const SizedBox(height: 8),
 
-                          const Center(
+                          Center(
                             child: Text(
                               'Tap on the line to view date and mood',
                               style: TextStyle(
-                                color: ButtonGradient.text,
+                                color: Colors.white.withValues(alpha: 0.72),
                                 fontSize: 12,
                               ),
                             ),
@@ -555,14 +555,14 @@ class _MoodBarChart extends StatelessWidget {
     return Container(
       height: 240,
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
-      decoration: ButtonGradient.decoration(radius: 18),
+      decoration: AppCard.decoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: ButtonGradient.text,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
               fontWeight: FontWeight.bold,
               fontSize: 14,
             ),
@@ -591,7 +591,7 @@ class _MoodBarChart extends StatelessWidget {
                               width: isSelected ? 18 : 14,
                               height: 145,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFDADADA),
+                                color: Colors.white.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(20),
                                 border: isSelected
                                     ? Border.all(color: Colors.white, width: 2)
@@ -611,8 +611,8 @@ class _MoodBarChart extends StatelessWidget {
                             Text(
                               '${day.dayLabel}\n${day.date.day}',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: ButtonGradient.text,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.72),
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -674,13 +674,13 @@ class _TrendRangeButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? ButtonGradient.start : Colors.white24,
+          color: Colors.white.withValues(alpha: selected ? 0.28 : 0.1),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
           text,
-          style: const TextStyle(
-            color: ButtonGradient.text,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: selected ? 1 : 0.72),
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
@@ -810,7 +810,7 @@ class _MoodTrendPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: ButtonGradient.text,
+          color: Colors.white.withValues(alpha: 0.72),
           fontSize: size,
           fontWeight: FontWeight.bold,
         ),

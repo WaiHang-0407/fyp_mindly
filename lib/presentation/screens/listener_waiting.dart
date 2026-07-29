@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../controllers/listener_controller.dart';
 import '../../../models/listener.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import 'listener_chat.dart';
 
@@ -183,11 +184,7 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
             padding: const EdgeInsets.all(28),
             child: Container(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-              ),
+              decoration: AppCard.decoration(),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

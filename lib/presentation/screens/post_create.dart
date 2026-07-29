@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../controllers/post_controller.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 
 class PostCreatePage extends StatefulWidget {
@@ -195,11 +196,7 @@ class _PostCreatePageState extends State<PostCreatePage> {
                 onTap: isSaving ? null : _pickImages,
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withOpacity(0.15)),
-                  ),
+                  decoration: AppCard.decoration(radius: AppCard.smallRadius),
                   child: Row(
                     children: [
                       const Icon(Icons.image_outlined, color: Colors.white70),

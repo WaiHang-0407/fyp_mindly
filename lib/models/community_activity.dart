@@ -12,6 +12,8 @@ class CommunityActivity {
   final bool isDeleted;
   final bool isArchived;
   final bool isRegistered;
+  final int? userRating;
+  final String? userRemark;
   final String? createdBy;
   final DateTime createdAt;
 
@@ -28,6 +30,8 @@ class CommunityActivity {
     this.isDeleted = false,
     this.isArchived = false,
     this.isRegistered = false,
+    this.userRating,
+    this.userRemark,
     this.createdBy,
     required this.createdAt,
   });
@@ -35,6 +39,8 @@ class CommunityActivity {
   factory CommunityActivity.fromMap(
     Map<String, dynamic> map, {
     bool isRegistered = false,
+    int? userRating,
+    String? userRemark,
   }) {
     String? cleanText(dynamic value) {
       final text = value?.toString().trim();
@@ -62,6 +68,8 @@ class CommunityActivity {
       isDeleted: map['is_deleted'] ?? false,
       isArchived: map['is_archived'] ?? false,
       isRegistered: isRegistered,
+      userRating: userRating,
+      userRemark: userRemark,
       createdBy: map['created_by'],
       createdAt: DateTime.parse(map['created_at']),
     );
@@ -83,5 +91,31 @@ class CommunityActivity {
       if (createdBy != null) 'created_by': createdBy,
       'created_at': createdAt.toIso8601String(),
     };
+  }
+
+  CommunityActivity copyWith({
+    bool? isRegistered,
+    int? registeredCount,
+    int? userRating,
+    String? userRemark,
+  }) {
+    return CommunityActivity(
+      id: id,
+      title: title,
+      description: description,
+      imageUrl: imageUrl,
+      eventDate: eventDate,
+      location: location,
+      registrationDeadline: registrationDeadline,
+      maxParticipants: maxParticipants,
+      registeredCount: registeredCount ?? this.registeredCount,
+      isDeleted: isDeleted,
+      isArchived: isArchived,
+      isRegistered: isRegistered ?? this.isRegistered,
+      userRating: userRating ?? this.userRating,
+      userRemark: userRemark ?? this.userRemark,
+      createdBy: createdBy,
+      createdAt: createdAt,
+    );
   }
 }

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../models/daily_mood.dart';
+import '../../models/user_daily_activity.dart';
+import '../../repositories/daily_activity_repository.dart';
+import '../../repositories/daily_mood_repository.dart';
 import '../../services/affirmation_selection_service.dart';
 import '../../services/auth_service.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
+import '../../widgets/notification_bell_button.dart';
 import 'login.dart';
 
 class HomePatientPage extends StatefulWidget {
@@ -14,12 +21,114 @@ class HomePatientPage extends StatefulWidget {
 }
 
 class _HomePatientPageState extends State<HomePatientPage> {
+  final DailyMoodRepository _dailyMoodRepository = DailyMoodRepository();
+  final DailyActivityRepository _dailyActivityRepository =
+      DailyActivityRepository();
   late final Future<SelectedAffirmation?> _affirmationFuture;
+  String? _selectedDailyMood;
+  bool _isDailyMoodSaving = false;
+  List<UserDailyActivity> _dailyActivities = [];
+  bool _isDailyActivitiesLoading = true;
+
+  static const List<_DailyMoodOption> _dailyMoodOptions = [
+    _DailyMoodOption('Low', Icons.cloud_outlined, Color(0xFFFF8A8A)),
+    _DailyMoodOption('Fine', Icons.wb_cloudy_outlined, Color(0xFFFFC56D)),
+    _DailyMoodOption('Calm', Icons.spa_outlined, Color(0xFF8FE3D1)),
+    _DailyMoodOption('Happy', Icons.sentiment_satisfied_alt, Color(0xFFFFD166)),
+    _DailyMoodOption('Energetic', Icons.bolt_rounded, Color(0xFF9EF6B0)),
+  ];
 
   @override
   void initState() {
     super.initState();
     _affirmationFuture = AffirmationSelectionService().chooseForCurrentLogin();
+    _loadDailyMood();
+    _loadDailyActivities();
+  }
+
+  Future<void> _loadDailyActivities() async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) {
+      setState(() => _isDailyActivitiesLoading = false);
+      return;
+    }
+
+    final activities = await _dailyActivityRepository.getTodaysActivities(
+      patientId: userId,
+      date: DateTime.now(),
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _dailyActivities = activities;
+      _isDailyActivitiesLoading = false;
+    });
+  }
+
+  Future<void> _toggleDailyActivity(UserDailyActivity item) async {
+    final index = _dailyActivities.indexWhere((a) => a.id == item.id);
+    if (index == -1) return;
+
+    final updated = item.copyWith(isCompleted: !item.isCompleted);
+    setState(() => _dailyActivities[index] = updated);
+
+    try {
+      await _dailyActivityRepository.setCompleted(
+        id: updated.id,
+        isCompleted: updated.isCompleted,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _dailyActivities[index] = item);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to update that activity right now.')),
+      );
+    }
+  }
+
+  Future<void> _loadDailyMood() async {
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) return;
+
+    final dailyMood = await _dailyMoodRepository.getMoodForDate(
+      patientId: userId,
+      date: DateTime.now(),
+    );
+
+    if (!mounted) return;
+    setState(() => _selectedDailyMood = dailyMood?.mood);
+  }
+
+  Future<void> _selectDailyMood(String mood) async {
+    if (_isDailyMoodSaving) return;
+
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in again before saving your mood.')),
+      );
+      return;
+    }
+
+    final previousMood = _selectedDailyMood;
+    setState(() {
+      _selectedDailyMood = mood;
+      _isDailyMoodSaving = true;
+    });
+
+    try {
+      await _dailyMoodRepository.upsertMood(
+        DailyMood(patientId: userId, mood: mood, moodDate: DateTime.now()),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _selectedDailyMood = previousMood);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to save your mood right now.')),
+      );
+    } finally {
+      if (mounted) setState(() => _isDailyMoodSaving = false);
+    }
   }
 
   @override
@@ -41,6 +150,7 @@ class _HomePatientPageState extends State<HomePatientPage> {
               ),
             ),
             actions: [
+              const NotificationBellButton(),
               IconButton(
                 icon: const Icon(Icons.logout),
                 onPressed: () async {
@@ -87,39 +197,77 @@ class _HomePatientPageState extends State<HomePatientPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
-                                  Icons.wb_sunny_outlined,
-                                  color: Colors.white70,
-                                  size: 20,
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.auto_awesome_rounded,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
-                                    _weatherLabel(selected),
-                                    style: const TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        "Today's affirmation",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        _weatherLabel(selected),
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12.5,
+                                          height: 1.25,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 18),
                             Text(
-                              selected.affirmation.text,
+                              '"${selected.affirmation.text}"',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 18,
-                                height: 1.35,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 20,
+                                height: 1.38,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ],
                         ),
                       );
                     },
+                  ),
+                  const SizedBox(height: 18),
+                  _DailyMoodSelector(
+                    options: _dailyMoodOptions,
+                    selectedMood: _selectedDailyMood,
+                    isSaving: _isDailyMoodSaving,
+                    onMoodSelected: _selectDailyMood,
+                  ),
+                  const SizedBox(height: 18),
+                  _DailyActivitiesSection(
+                    activities: _dailyActivities,
+                    isLoading: _isDailyActivitiesLoading,
+                    onToggle: _toggleDailyActivity,
                   ),
                 ],
               ),
@@ -132,12 +280,16 @@ class _HomePatientPageState extends State<HomePatientPage> {
 
   String _weatherLabel(SelectedAffirmation selected) {
     final weather = selected.weather;
-    if (weather == null) return 'Today';
+    if (weather == null) {
+      return 'Selected for you today.';
+    }
 
     final temperature = weather.temperature;
-    if (temperature == null) return weather.category;
+    if (temperature == null) {
+      return 'Selected for your current ${weather.category.toLowerCase()} weather.';
+    }
 
-    return '${weather.category} - ${temperature.round()} C';
+    return 'Selected for your current ${weather.category.toLowerCase()} weather, ${temperature.round()} C.';
   }
 }
 
@@ -151,12 +303,343 @@ class _AffirmationPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-      ),
+      decoration: AppCard.decoration(),
       child: child,
+    );
+  }
+}
+
+class _DailyMoodOption {
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  const _DailyMoodOption(this.label, this.icon, this.color);
+}
+
+class _DailyMoodSelector extends StatelessWidget {
+  final List<_DailyMoodOption> options;
+  final String? selectedMood;
+  final bool isSaving;
+  final ValueChanged<String> onMoodSelected;
+
+  const _DailyMoodSelector({
+    required this.options,
+    required this.selectedMood,
+    required this.isSaving,
+    required this.onMoodSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: AppCard.decoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'How are you feeling today?',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (isSaving)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white70,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: options.map((option) {
+              final selected = selectedMood == option.label;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: option == options.last ? 0 : 8,
+                  ),
+                  child: _DailyMoodBox(
+                    option: option,
+                    selected: selected,
+                    enabled: !isSaving,
+                    onTap: () => onMoodSelected(option.label),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyMoodBox extends StatelessWidget {
+  final _DailyMoodOption option;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _DailyMoodBox({
+    required this.option,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected
+          ? option.color.withValues(alpha: 0.26)
+          : Colors.white.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(AppCard.smallRadius),
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(AppCard.smallRadius),
+        child: Opacity(
+          opacity: enabled ? 1 : 0.64,
+          child: Container(
+            height: 72,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppCard.smallRadius),
+              border: Border.all(
+                color: selected
+                    ? option.color
+                    : Colors.white.withValues(alpha: 0.14),
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  option.icon,
+                  color: selected ? option.color : Colors.white70,
+                  size: 21,
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    option.label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: selected ? Colors.white : Colors.white70,
+                      fontSize: 11.5,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DailyActivitiesSection extends StatelessWidget {
+  final List<UserDailyActivity> activities;
+  final bool isLoading;
+  final ValueChanged<UserDailyActivity> onToggle;
+
+  const _DailyActivitiesSection({
+    required this.activities,
+    required this.isLoading,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: AppCard.decoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  "Today's activities",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (isLoading)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white70,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            "Suggested for you — tap once you're done.",
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (!isLoading && activities.isEmpty)
+            const Text(
+              'No activities available right now.',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            )
+          else
+            for (var i = 0; i < activities.length; i++)
+              _DailyActivityRow(
+                item: activities[i],
+                isLast: i == activities.length - 1,
+                onTap: () => onToggle(activities[i]),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyActivityRow extends StatelessWidget {
+  final UserDailyActivity item;
+  final bool isLast;
+  final VoidCallback onTap;
+
+  const _DailyActivityRow({
+    required this.item,
+    required this.isLast,
+    required this.onTap,
+  });
+
+  static const Color _completedColor = Color(0xFF7CF29C);
+
+  @override
+  Widget build(BuildContext context) {
+    final completed = item.isCompleted;
+    final accentColor = completed ? _completedColor : Colors.white70;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          children: [
+            Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: completed ? _completedColor : Colors.transparent,
+                border: Border.all(color: accentColor, width: 2),
+              ),
+              child: completed
+                  ? const Icon(Icons.check, size: 11, color: Colors.black)
+                  : null,
+            ),
+            if (!isLast)
+              Container(
+                width: 2,
+                height: 54,
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                color: Colors.white.withValues(alpha: 0.24),
+              ),
+          ],
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+            child: Material(
+              color: completed
+                  ? _completedColor.withValues(alpha: 0.16)
+                  : Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppCard.smallRadius),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppCard.smallRadius),
+                onTap: onTap,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppCard.smallRadius),
+                    border: Border.all(
+                      color: completed
+                          ? _completedColor
+                          : Colors.white.withValues(alpha: 0.14),
+                      width: completed ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (item.activity.durationMinutes != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  '${item.activity.durationMinutes} mins',
+                                  style: TextStyle(
+                                    color: accentColor,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            Text(
+                              item.activity.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        completed
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        color: completed ? _completedColor : Colors.white54,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

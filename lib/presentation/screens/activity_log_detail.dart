@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/post_controller.dart';
 import '../../models/post.dart';
 import '../../models/user_activity_log.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import 'post_detail.dart';
 
@@ -98,11 +99,7 @@ class ActivityLogDetailPage extends StatelessWidget {
   Widget _statusPanel() {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
+      decoration: AppCard.decoration(radius: AppCard.smallRadius),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -137,11 +134,7 @@ class ActivityLogDetailPage extends StatelessWidget {
     final p = post!;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
+      decoration: AppCard.decoration(radius: AppCard.smallRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

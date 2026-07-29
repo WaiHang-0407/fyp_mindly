@@ -1,6 +1,7 @@
 // presentation/screens/name_query.dart
 import 'package:flutter/material.dart';
 import 'package:fyp_latest/presentation/screens/personalization_query.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import '../../services/auth_service.dart';
 import '../../controllers/profile_controller.dart';
@@ -288,7 +289,7 @@ class _NameQueryState extends State<NameQuery>
                 color: isSelected
                     ? Colors.white.withOpacity(0.25)
                     : Colors.white.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppCard.smallRadius),
                 border: Border.all(
                   color: isSelected ? Colors.white : Colors.transparent,
                   width: 1.5,
@@ -335,7 +336,7 @@ class _NameQueryState extends State<NameQuery>
               color: _selectedDob != null
                   ? Colors.white.withOpacity(0.25)
                   : Colors.white.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppCard.smallRadius),
               border: Border.all(
                 color: _selectedDob != null ? Colors.white : Colors.transparent,
                 width: 1.5,

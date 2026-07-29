@@ -3,6 +3,8 @@ class Report {
   final String reporterId;
   final String? postId;
   final String? commentId;
+  final String? activityId;
+  final String? activityPathId;
   final String reason;
   final String status;
   final String? reviewedBy;
@@ -13,6 +15,8 @@ class Report {
     required this.reporterId,
     this.postId,
     this.commentId,
+    this.activityId,
+    this.activityPathId,
     required this.reason,
     this.status = 'pending',
     this.reviewedBy,
@@ -25,6 +29,8 @@ class Report {
       reporterId: map['reporter_id'],
       postId: map['post_id'],
       commentId: map['comment_id'],
+      activityId: map['activity_id'],
+      activityPathId: map['activity_path_id'],
       reason: map['reason'],
       status: map['status'] ?? 'pending',
       reviewedBy: map['reviewed_by'],
@@ -40,6 +46,8 @@ class Report {
       'reporter_id': reporterId,
       if (postId != null) 'post_id': postId,
       if (commentId != null) 'comment_id': commentId,
+      if (activityId != null) 'activity_id': activityId,
+      if (activityPathId != null) 'activity_path_id': activityPathId,
       'reason': reason,
       'status': status,
       if (reviewedBy != null) 'reviewed_by': reviewedBy,

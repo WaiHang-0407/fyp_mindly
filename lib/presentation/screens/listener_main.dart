@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../controllers/listener_controller.dart';
 import '../../../models/listener.dart';
 import '../../../services/subscription_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import 'listener_waiting.dart';
 
@@ -320,12 +321,8 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.1),
-                          ),
+                        decoration: AppCard.decoration(
+                          radius: AppCard.smallRadius,
                         ),
                         child: Row(
                           children: [

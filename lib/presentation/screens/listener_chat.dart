@@ -47,7 +47,7 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
   @override
   void initState() {
     super.initState();
-    _loadMessages();
+    _loadMessages(initial: true);
     _loadConversationStatus();
     _listenToMessages();
     _listenToConversationUpdates();
@@ -185,7 +185,7 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
     }
   }
 
-  Future<void> _loadMessages() async {
+  Future<void> _loadMessages({bool initial = false}) async {
     final messages = await _controller.getMessages(widget.conversationId);
 
     if (!mounted) return;
@@ -195,17 +195,22 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
       _isLoading = false;
     });
 
-    _scrollToBottom();
+    _scrollToBottom(animate: !initial);
   }
 
-  void _scrollToBottom() {
+  void _scrollToBottom({bool animate = true}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
+      if (!_scrollController.hasClients) return;
+
+      final target = _scrollController.position.maxScrollExtent;
+      if (animate) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          target,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
+      } else {
+        _scrollController.jumpTo(target);
       }
     });
   }
