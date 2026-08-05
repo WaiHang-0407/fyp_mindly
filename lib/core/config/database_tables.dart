@@ -29,4 +29,5 @@ class DatabaseTables {
   static const activityPathImagesBucket = 'activity-path-images';
   static const supportSessions = 'support_sessions';
   static const contentReports = 'content_reports';
+  static const notifications = 'notifications';
 }

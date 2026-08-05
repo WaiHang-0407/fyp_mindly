@@ -113,6 +113,42 @@ class AdminCommunityController extends ChangeNotifier {
     );
   }
 
+  Future<bool> archiveActivity(String activityId) async {
+    return _runModerationAction(
+      () => _communityService.archiveActivity(activityId),
+      action: 'community_activity_archived',
+      targetType: 'community_activity',
+      targetId: activityId,
+    );
+  }
+
+  Future<bool> unarchiveActivity(String activityId) async {
+    return _runModerationAction(
+      () => _communityService.unarchiveActivity(activityId),
+      action: 'community_activity_unarchived',
+      targetType: 'community_activity',
+      targetId: activityId,
+    );
+  }
+
+  Future<bool> archiveActivityPath(String activityPathId) async {
+    return _runModerationAction(
+      () => _communityService.archiveActivityPath(activityPathId),
+      action: 'activity_path_archived',
+      targetType: 'activity_path',
+      targetId: activityPathId,
+    );
+  }
+
+  Future<bool> unarchiveActivityPath(String activityPathId) async {
+    return _runModerationAction(
+      () => _communityService.unarchiveActivityPath(activityPathId),
+      action: 'activity_path_unarchived',
+      targetType: 'activity_path',
+      targetId: activityPathId,
+    );
+  }
+
   Future<bool> sendWarning(AdminUserWarning warning) async {
     return _runModerationAction(
       () => _communityService.sendWarning(warning),
@@ -181,6 +217,10 @@ class AdminCommunityController extends ChangeNotifier {
           await _communityService.archivePost(report.postId!);
         } else if (report.commentId != null) {
           await _communityService.archiveComment(report.commentId!);
+        } else if (report.activityId != null) {
+          await _communityService.archiveActivity(report.activityId!);
+        } else if (report.activityPathId != null) {
+          await _communityService.archiveActivityPath(report.activityPathId!);
         }
         await _communityService.resolveReport(
           reportId: report.id,
@@ -202,6 +242,12 @@ class AdminCommunityController extends ChangeNotifier {
           await _communityService.unarchivePost(report.postId!);
         } else if (report.commentId != null) {
           await _communityService.unarchiveComment(report.commentId!);
+        } else if (report.activityId != null) {
+          await _communityService.unarchiveActivity(report.activityId!);
+        } else if (report.activityPathId != null) {
+          await _communityService.unarchiveActivityPath(
+            report.activityPathId!,
+          );
         }
         await _communityService.resolveReport(
           reportId: report.id,

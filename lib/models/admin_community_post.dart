@@ -1,3 +1,6 @@
+import 'activity_path.dart';
+import 'community_activity.dart';
+
 class AdminCommunityPost {
   const AdminCommunityPost({
     required this.id,
@@ -11,6 +14,9 @@ class AdminCommunityPost {
     required this.createdAt,
     this.authorName,
     this.authorAvatarUrl,
+    this.archivedBy,
+    this.archivedReason,
+    this.archivedAt,
   });
 
   final String id;
@@ -24,12 +30,21 @@ class AdminCommunityPost {
   final DateTime createdAt;
   final String? authorName;
   final String? authorAvatarUrl;
+  final String? archivedBy;
+  final String? archivedReason;
+  final DateTime? archivedAt;
 
   String get status {
     if (isDeleted) return 'Deleted';
     if (isArchived) return 'Archived';
     return 'Active';
   }
+
+  /// True when the post is archived but no admin recorded doing so — meaning
+  /// the patient archived it themselves (fyp_latest's own "Archive post"
+  /// feature never sets archived_by).
+  bool get isSelfArchivedByPatient =>
+      isArchived && (archivedBy == null || archivedBy!.trim().isEmpty);
 
   String get displayAuthor {
     final value = authorName?.trim();
@@ -55,6 +70,9 @@ class AdminCommunityPost {
           DateTime.now(),
       authorName: authorName,
       authorAvatarUrl: authorAvatarUrl,
+      archivedBy: json['archived_by'] as String?,
+      archivedReason: json['archived_reason'] as String?,
+      archivedAt: DateTime.tryParse(json['archived_at'] as String? ?? ''),
     );
   }
 
@@ -137,6 +155,9 @@ class AdminCommunityComment {
     required this.createdAt,
     this.authorName,
     this.authorAvatarUrl,
+    this.archivedBy,
+    this.archivedReason,
+    this.archivedAt,
   });
 
   final String id;
@@ -149,6 +170,13 @@ class AdminCommunityComment {
   final DateTime createdAt;
   final String? authorName;
   final String? authorAvatarUrl;
+  final String? archivedBy;
+  final String? archivedReason;
+  final DateTime? archivedAt;
+
+  /// True when the comment is archived but no admin recorded doing so.
+  bool get isSelfArchivedByPatient =>
+      isArchived && (archivedBy == null || archivedBy!.trim().isEmpty);
 
   String get displayAuthor {
     final value = authorName?.trim();
@@ -173,6 +201,9 @@ class AdminCommunityComment {
           DateTime.now(),
       authorName: authorName,
       authorAvatarUrl: authorAvatarUrl,
+      archivedBy: json['archived_by'] as String?,
+      archivedReason: json['archived_reason'] as String?,
+      archivedAt: DateTime.tryParse(json['archived_at'] as String? ?? ''),
     );
   }
 }
@@ -186,6 +217,8 @@ class AdminCommunityReport {
     required this.createdAt,
     this.postId,
     this.commentId,
+    this.activityId,
+    this.activityPathId,
     this.reviewedBy,
     this.resolutionAction,
     this.resolutionNote,
@@ -197,12 +230,16 @@ class AdminCommunityReport {
     this.reportedContent,
     this.post,
     this.comment,
+    this.activity,
+    this.activityPath,
   });
 
   final String id;
   final String reporterId;
   final String? postId;
   final String? commentId;
+  final String? activityId;
+  final String? activityPathId;
   final String reason;
   final String status;
   final String? reviewedBy;
@@ -217,11 +254,25 @@ class AdminCommunityReport {
   final String? reportedContent;
   final AdminCommunityPost? post;
   final AdminCommunityComment? comment;
+  final CommunityActivity? activity;
+  final ActivityPath? activityPath;
 
   bool get isPostReport => postId != null && postId!.isNotEmpty;
-  String get targetType => isPostReport ? 'Post' : 'Comment';
+  bool get isCommentReport => commentId != null && commentId!.isNotEmpty;
+  bool get isActivityReport => activityId != null && activityId!.isNotEmpty;
+  bool get isActivityPathReport =>
+      activityPathId != null && activityPathId!.isNotEmpty;
+
+  String get targetType {
+    if (isPostReport) return 'Post';
+    if (isCommentReport) return 'Comment';
+    if (isActivityReport) return 'Activity';
+    if (isActivityPathReport) return 'Activity Path';
+    return 'Unknown';
+  }
+
   String? get reportedUserId => post?.patientId ?? comment?.patientId;
-  String? get targetId => postId ?? commentId;
+  String? get targetId => postId ?? commentId ?? activityId ?? activityPathId;
 
   String get displayReporter {
     final value = reporterName?.trim();
@@ -229,6 +280,7 @@ class AdminCommunityReport {
   }
 
   String get displayReportedAuthor {
+    if (isActivityReport || isActivityPathReport) return '-';
     final value = reportedAuthorName?.trim();
     return value == null || value.isEmpty ? 'Unknown author' : value;
   }
@@ -247,12 +299,16 @@ class AdminCommunityReport {
     String? reportedContent,
     AdminCommunityPost? post,
     AdminCommunityComment? comment,
+    CommunityActivity? activity,
+    ActivityPath? activityPath,
   }) {
     return AdminCommunityReport(
       id: json['id'] as String? ?? '',
       reporterId: json['reporter_id'] as String? ?? '',
       postId: json['post_id'] as String?,
       commentId: json['comment_id'] as String?,
+      activityId: json['activity_id'] as String?,
+      activityPathId: json['activity_path_id'] as String?,
       reason: json['reason'] as String? ?? '',
       status: json['status'] as String? ?? 'pending',
       reviewedBy: json['reviewed_by'] as String?,
@@ -269,6 +325,8 @@ class AdminCommunityReport {
       reportedContent: reportedContent,
       post: post,
       comment: comment,
+      activity: activity,
+      activityPath: activityPath,
     );
   }
 }

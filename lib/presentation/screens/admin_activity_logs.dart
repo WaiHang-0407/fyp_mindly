@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/admin_activity_logs_controller.dart';
+import '../../models/activity_path.dart';
 import '../../models/admin_activity_log.dart';
 import '../../models/admin_community_post.dart';
+import '../../models/community_activity.dart';
 
 class AdminActivityLogsPage extends StatefulWidget {
   AdminActivityLogsPage({super.key, AdminActivityLogsController? controller})
@@ -286,19 +289,10 @@ class _ActivityLogDetailsContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _DetailsSection(
-            title: 'Log',
-            children: [
-              _DetailRow(label: 'Action', value: actionLabel),
-              _DetailRow(label: 'Raw action', value: log.action),
-              _DetailRow(label: 'Admin ID', value: log.adminId),
-              _DetailRow(
-                label: 'Target type',
-                value: log.targetType?.replaceAll('_', ' ') ?? '-',
-              ),
-              _DetailRow(label: 'Target ID', value: log.targetId ?? '-'),
-              _DetailRow(label: 'Created at', value: formattedDate),
-            ],
+          _LogHeaderCard(
+            log: log,
+            actionLabel: actionLabel,
+            formattedDate: formattedDate,
           ),
           const SizedBox(height: 18),
           if (isLoading)
@@ -344,13 +338,419 @@ class _TargetDetailsView extends StatelessWidget {
         fields: details.fields,
       );
     }
+    if (details.report != null) {
+      return _LogReportDetails(report: details.report!);
+    }
 
-    return _DetailsSection(
+    return _GenericFieldsView(
       title: details.title,
+      targetType: details.targetType,
+      fields: details.fields,
+    );
+  }
+}
+
+class _LogReportDetails extends StatelessWidget {
+  const _LogReportDetails({required this.report});
+
+  final AdminCommunityReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final entry in details.fields.entries)
-          _DetailRow(label: entry.key, value: entry.value),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE7ECE9)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ReportAvatar(
+                name: report.displayReporter,
+                imageUrl: report.reporterAvatarUrl,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Reported by ${report.displayReporter}',
+                      style: const TextStyle(
+                        color: Color(0xFF17201D),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _formatDate(report.createdAt),
+                      style: const TextStyle(
+                        color: Color(0xFF66736F),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _ReportTargetTypeChip(targetType: report.targetType),
+              const SizedBox(width: 8),
+              _ReportStatusPill(status: report.status),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _ContentBlock(title: 'Report Reason', value: report.reason),
+        const SizedBox(height: 16),
+        const Text(
+          'Reported Content',
+          style: TextStyle(
+            color: Color(0xFF17201D),
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (report.post != null)
+          _LogReportedPostCard(post: report.post!)
+        else if (report.comment != null)
+          _CommentCard(comment: report.comment!)
+        else if (report.activity != null)
+          _LogReportedActivityCard(activity: report.activity!)
+        else if (report.activityPath != null)
+          _LogReportedActivityPathCard(activityPath: report.activityPath!)
+        else
+          const _EmptyDetailsMessage(
+            'The reported content is no longer available.',
+          ),
+        const SizedBox(height: 16),
+        _DetailsSection(
+          title: 'Resolution',
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _MetaPill(
+                  label: 'Reviewed By',
+                  value: report.reviewedBy ?? '-',
+                  copyable: report.reviewedBy != null,
+                ),
+                _MetaPill(
+                  label: 'Resolution',
+                  value: report.resolutionAction ?? '-',
+                ),
+                _MetaPill(
+                  label: 'Resolved At',
+                  value: _formatDate(report.resolvedAt),
+                ),
+              ],
+            ),
+            if (report.resolutionNote?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 12),
+              _ContentBlock(
+                title: 'Resolution Note',
+                value: report.resolutionNote!,
+              ),
+            ],
+          ],
+        ),
       ],
+    );
+  }
+}
+
+class _ReportAvatar extends StatelessWidget {
+  const _ReportAvatar({required this.name, required this.imageUrl});
+
+  final String name;
+  final String? imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = imageUrl?.trim().isNotEmpty == true;
+
+    return CircleAvatar(
+      radius: 20,
+      backgroundColor: const Color(0xFFBFE8D8),
+      backgroundImage: hasImage ? NetworkImage(imageUrl!) : null,
+      child: hasImage
+          ? null
+          : Text(
+              name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+              style: const TextStyle(
+                color: Color(0xFF14211D),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+    );
+  }
+}
+
+class _ReportTargetTypeChip extends StatelessWidget {
+  const _ReportTargetTypeChip({required this.targetType});
+
+  final String targetType;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color, background) = switch (targetType) {
+      'Post' => (
+        Icons.article_outlined,
+        const Color(0xFF1F7A55),
+        const Color(0xFFE5F6EF),
+      ),
+      'Comment' => (
+        Icons.chat_bubble_outline,
+        const Color(0xFF4256A6),
+        const Color(0xFFEFF3FF),
+      ),
+      'Activity' => (
+        Icons.event_outlined,
+        const Color(0xFF8A5A00),
+        const Color(0xFFFFF3CD),
+      ),
+      'Activity Path' => (
+        Icons.route_outlined,
+        const Color(0xFF6A3FA0),
+        const Color(0xFFF1E9FB),
+      ),
+      _ => (
+        Icons.help_outline,
+        const Color(0xFF66736F),
+        const Color(0xFFF1F5F3),
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+            targetType,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportStatusPill extends StatelessWidget {
+  const _ReportStatusPill({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = status.toLowerCase();
+    final color = normalized == 'pending'
+        ? const Color(0xFF8A5A00)
+        : normalized == 'dismissed'
+        ? const Color(0xFF66736F)
+        : const Color(0xFF1F7A55);
+    final background = normalized == 'pending'
+        ? const Color(0xFFFFF3CD)
+        : normalized == 'dismissed'
+        ? const Color(0xFFF1F5F3)
+        : const Color(0xFFE5F6EF);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _LogReportedPostCard extends StatelessWidget {
+  const _LogReportedPostCard({required this.post});
+
+  final AdminCommunityPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ReportAvatar(name: post.displayAuthor, imageUrl: post.authorAvatarUrl),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      post.displayAuthor,
+                      style: const TextStyle(
+                        color: Color(0xFF17201D),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      _formatDate(post.createdAt),
+                      style: const TextStyle(
+                        color: Color(0xFF66736F),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _GenericStatusBadge(status: post.status),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            post.content,
+            style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
+          ),
+          if (post.imageUrls.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _ImageGrid(imageUrls: post.imageUrls),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LogReportedActivityCard extends StatelessWidget {
+  const _LogReportedActivityCard({required this.activity});
+
+  final CommunityActivity activity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  activity.title.isEmpty ? 'Untitled activity' : activity.title,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _GenericStatusBadge(status: activity.status),
+            ],
+          ),
+          if (activity.venue?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              activity.venue!,
+              style: const TextStyle(color: Color(0xFF66736F), fontSize: 12),
+            ),
+          ],
+          if (activity.description?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 10),
+            Text(
+              activity.description!,
+              style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LogReportedActivityPathCard extends StatelessWidget {
+  const _LogReportedActivityPathCard({required this.activityPath});
+
+  final ActivityPath activityPath;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  activityPath.title.isEmpty
+                      ? 'Untitled activity path'
+                      : activityPath.title,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _GenericStatusBadge(status: activityPath.status),
+            ],
+          ),
+          if (activityPath.description?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 10),
+            Text(
+              activityPath.description!,
+              style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -470,6 +870,402 @@ class _LogCommentDetails extends StatelessWidget {
           ],
         ],
       ],
+    );
+  }
+}
+
+class _LogHeaderCard extends StatelessWidget {
+  const _LogHeaderCard({
+    required this.log,
+    required this.actionLabel,
+    required this.formattedDate,
+  });
+
+  final AdminActivityLog log;
+  final String actionLabel;
+  final String formattedDate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  actionLabel,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                formattedDate,
+                style: const TextStyle(color: Color(0xFF66736F), fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            log.action,
+            style: const TextStyle(color: Color(0xFF9AA7A2), fontSize: 11),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (log.targetType?.trim().isNotEmpty == true)
+                _MetaPill(
+                  label: 'Target type',
+                  value: log.targetType!.replaceAll('_', ' '),
+                ),
+              if (log.targetId?.trim().isNotEmpty == true)
+                _MetaPill(
+                  label: 'Target ID',
+                  value: log.targetId!,
+                  copyable: true,
+                ),
+              _MetaPill(label: 'Admin ID', value: log.adminId, copyable: true),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({
+    required this.label,
+    required this.value,
+    this.copyable = false,
+  });
+
+  final String label;
+  final String value;
+  final bool copyable;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 150),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FBF9),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF66736F),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (copyable) ...[
+                const SizedBox(width: 6),
+                InkWell(
+                  onTap: () => _copyToClipboard(context, value),
+                  borderRadius: BorderRadius.circular(4),
+                  child: const Padding(
+                    padding: EdgeInsets.all(2),
+                    child: Icon(
+                      Icons.copy_outlined,
+                      size: 14,
+                      color: Color(0xFF66736F),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+void _copyToClipboard(BuildContext context, String value) {
+  Clipboard.setData(ClipboardData(text: value));
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Copied to clipboard.'),
+      duration: Duration(seconds: 1),
+    ),
+  );
+}
+
+class _GenericFieldsView extends StatelessWidget {
+  const _GenericFieldsView({
+    required this.title,
+    required this.targetType,
+    required this.fields,
+  });
+
+  final String title;
+  final String targetType;
+  final Map<String, String> fields;
+
+  static const _longTextLabels = {
+    'Description',
+    'Content',
+    'Body',
+    'Reason',
+    'Note',
+    'Resolution Note',
+  };
+
+  static const _nameLabelPriority = ['Title', 'Name', 'Sponsor Name', 'Text'];
+
+  static bool _looksLikeImage(String key, String value) {
+    final lowerKey = key.toLowerCase();
+    final looksLikeUrl =
+        value.startsWith('http://') || value.startsWith('https://');
+    return looksLikeUrl &&
+        (lowerKey.contains('image') ||
+            lowerKey.contains('avatar') ||
+            lowerKey.contains('cover'));
+  }
+
+  static bool _looksLikeLongText(String key, String value) {
+    return _longTextLabels.contains(key) || value.length > 60;
+  }
+
+  static bool _looksLikeId(String key) {
+    final lowerKey = key.toLowerCase();
+    return lowerKey == 'id' || lowerKey.endsWith('id');
+  }
+
+  static String? _deriveStatus(Map<String, String> remaining) {
+    final isDeleted = remaining.remove('Is Deleted');
+    final isArchived = remaining.remove('Is Archived');
+    final isActive = remaining.remove('Is Active');
+
+    if (isDeleted == 'Yes') return 'Deleted';
+    if (isArchived == 'Yes') return 'Archived';
+    if (isActive != null) return isActive == 'Yes' ? 'Active' : 'Inactive';
+    if (isDeleted != null || isArchived != null) return 'Active';
+    return null;
+  }
+
+  IconData get _typeIcon {
+    switch (targetType) {
+      case 'community_activity':
+        return Icons.event_outlined;
+      case 'activity_path':
+        return Icons.route_outlined;
+      case 'sponsorship':
+        return Icons.volunteer_activism_outlined;
+      case 'sponsorship_product':
+        return Icons.card_giftcard_outlined;
+      case 'affirmation':
+        return Icons.format_quote;
+      case 'daily_activity':
+        return Icons.self_improvement_outlined;
+      case 'user':
+        return Icons.person_outline;
+      default:
+        return Icons.article_outlined;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = Map<String, String>.of(fields);
+
+    String? headerName;
+    for (final label in _nameLabelPriority) {
+      final value = remaining[label]?.trim();
+      if (value != null && value.isNotEmpty) {
+        headerName = value;
+        remaining.remove(label);
+        break;
+      }
+    }
+
+    final status = _deriveStatus(remaining);
+
+    String? coverImageUrl;
+    final longTextEntries = <MapEntry<String, String>>[];
+    final compactEntries = <MapEntry<String, String>>[];
+
+    for (final entry in remaining.entries) {
+      final value = entry.value.trim();
+      if (value.isEmpty || value == '-') {
+        compactEntries.add(entry);
+      } else if (coverImageUrl == null && _looksLikeImage(entry.key, value)) {
+        coverImageUrl = value;
+      } else if (_looksLikeLongText(entry.key, value)) {
+        longTextEntries.add(entry);
+      } else {
+        compactEntries.add(entry);
+      }
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: const Color(0xFFBFE8D8),
+                child: Icon(
+                  _typeIcon,
+                  color: const Color(0xFF14211D),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      headerName ?? title,
+                      style: const TextStyle(
+                        color: Color(0xFF17201D),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      targetType.replaceAll('_', ' '),
+                      style: const TextStyle(
+                        color: Color(0xFF66736F),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (status != null) ...[
+                const SizedBox(width: 8),
+                _GenericStatusBadge(status: status),
+              ],
+            ],
+          ),
+          if (coverImageUrl != null) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                coverImageUrl,
+                height: 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 150,
+                  width: double.infinity,
+                  color: const Color(0xFFE7ECE9),
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.broken_image_outlined),
+                ),
+              ),
+            ),
+          ],
+          for (final entry in longTextEntries) ...[
+            const SizedBox(height: 14),
+            _ContentBlock(title: entry.key, value: entry.value),
+          ],
+          if (compactEntries.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final entry in compactEntries)
+                  _MetaPill(
+                    label: entry.key,
+                    value: entry.value.isEmpty ? '-' : entry.value,
+                    copyable: _looksLikeId(entry.key),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _GenericStatusBadge extends StatelessWidget {
+  const _GenericStatusBadge({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPositive = status == 'Active';
+    final isNegative = status == 'Deleted';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: isPositive
+            ? const Color(0xFFE5F6EF)
+            : isNegative
+            ? const Color(0xFFFFECEC)
+            : const Color(0xFFF1F5F3),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(
+          color: isPositive
+              ? const Color(0xFF1F7A55)
+              : isNegative
+              ? const Color(0xFFB3261E)
+              : const Color(0xFF66736F),
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

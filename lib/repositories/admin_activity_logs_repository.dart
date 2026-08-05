@@ -1,8 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/config/database_tables.dart';
+import '../models/activity_path.dart';
 import '../models/admin_activity_log.dart';
 import '../models/admin_community_post.dart';
+import '../models/community_activity.dart';
 
 class AdminActivityLogsRepository {
   AdminActivityLogsRepository({SupabaseClient? client})
@@ -47,6 +49,9 @@ class AdminActivityLogsRepository {
     }
     if (normalizedType == 'comment') {
       return _fetchCommentTarget(targetType: targetType, targetId: targetId);
+    }
+    if (normalizedType == 'report') {
+      return _fetchReportTarget(targetType: targetType, targetId: targetId);
     }
 
     final tableName = _tableForTargetType(normalizedType);
@@ -127,15 +132,9 @@ class AdminActivityLogsRepository {
     required String targetType,
     required String targetId,
   }) async {
-    final row = await _client
-        .from(DatabaseTables.comments)
-        .select(
-          'id, post_id, patient_id, parent_id, content, is_deleted, is_archived, created_at',
-        )
-        .eq('id', targetId)
-        .maybeSingle();
+    final comment = await _fetchComment(targetId);
 
-    if (row == null) {
+    if (comment == null) {
       return AdminActivityLogTargetDetails(
         title: 'Comment not found',
         targetType: targetType,
@@ -144,16 +143,6 @@ class AdminActivityLogsRepository {
       );
     }
 
-    final castRow = Map<String, dynamic>.from(row);
-    final patientId = castRow['patient_id']?.toString();
-    final profiles = await _fetchPatientProfiles({
-      if (patientId != null) patientId,
-    });
-    final comment = AdminCommunityComment.fromJson(
-      castRow,
-      authorName: profiles[patientId]?['name'],
-      authorAvatarUrl: profiles[patientId]?['avatar_url'],
-    );
     final relatedPost = comment.postId.isEmpty
         ? null
         : await _fetchPost(comment.postId);
@@ -173,6 +162,129 @@ class AdminActivityLogsRepository {
         'Created at': _formatDate(comment.createdAt),
       },
     );
+  }
+
+  Future<AdminActivityLogTargetDetails> _fetchReportTarget({
+    required String targetType,
+    required String targetId,
+  }) async {
+    final row = await _client
+        .from(DatabaseTables.reports)
+        .select(
+          'id, reporter_id, post_id, comment_id, activity_id, activity_path_id, '
+          'reason, status, reviewed_by, resolution_action, resolution_note, '
+          'resolved_at, created_at',
+        )
+        .eq('id', targetId)
+        .maybeSingle();
+
+    if (row == null) {
+      return AdminActivityLogTargetDetails(
+        title: 'Report not found',
+        targetType: targetType,
+        targetId: targetId,
+        fields: {'Status': 'No report row found.'},
+      );
+    }
+
+    final castRow = Map<String, dynamic>.from(row);
+    final reporterId = castRow['reporter_id']?.toString();
+    final postId = castRow['post_id']?.toString();
+    final commentId = castRow['comment_id']?.toString();
+    final activityId = castRow['activity_id']?.toString();
+    final activityPathId = castRow['activity_path_id']?.toString();
+
+    AdminCommunityPost? post;
+    AdminCommunityComment? comment;
+    CommunityActivity? activity;
+    ActivityPath? activityPath;
+
+    if (postId != null && postId.isNotEmpty) {
+      post = await _fetchPost(postId);
+    } else if (commentId != null && commentId.isNotEmpty) {
+      comment = await _fetchComment(commentId);
+    } else if (activityId != null && activityId.isNotEmpty) {
+      activity = await _fetchActivity(activityId);
+    } else if (activityPathId != null && activityPathId.isNotEmpty) {
+      activityPath = await _fetchActivityPath(activityPathId);
+    }
+
+    final profiles = await _fetchPatientProfiles({
+      if (reporterId != null) reporterId,
+    });
+
+    final report = AdminCommunityReport.fromJson(
+      castRow,
+      reporterName: profiles[reporterId]?['name'],
+      reporterAvatarUrl: profiles[reporterId]?['avatar_url'],
+      reportedContent:
+          post?.content ?? comment?.content ?? activity?.title ??
+              activityPath?.title,
+      post: post,
+      comment: comment,
+      activity: activity,
+      activityPath: activityPath,
+    );
+
+    return AdminActivityLogTargetDetails(
+      title: 'Report by ${report.displayReporter}',
+      targetType: targetType,
+      targetId: targetId,
+      report: report,
+    );
+  }
+
+  Future<AdminCommunityComment?> _fetchComment(String commentId) async {
+    final row = await _client
+        .from(DatabaseTables.comments)
+        .select(
+          'id, post_id, patient_id, parent_id, content, is_deleted, is_archived, '
+          'archived_by, archived_reason, archived_at, created_at',
+        )
+        .eq('id', commentId)
+        .maybeSingle();
+
+    if (row == null) return null;
+
+    final castRow = Map<String, dynamic>.from(row);
+    final patientId = castRow['patient_id']?.toString();
+    final profiles = await _fetchPatientProfiles({
+      if (patientId != null) patientId,
+    });
+
+    return AdminCommunityComment.fromJson(
+      castRow,
+      authorName: profiles[patientId]?['name'],
+      authorAvatarUrl: profiles[patientId]?['avatar_url'],
+    );
+  }
+
+  Future<CommunityActivity?> _fetchActivity(String activityId) async {
+    final row = await _client
+        .from(DatabaseTables.activities)
+        .select(
+          'id, title, description, image_url, event_date, location, '
+          'max_participants, is_deleted, is_archived, created_at',
+        )
+        .eq('id', activityId)
+        .maybeSingle();
+
+    if (row == null) return null;
+    return CommunityActivity.fromJson(Map<String, dynamic>.from(row));
+  }
+
+  Future<ActivityPath?> _fetchActivityPath(String activityPathId) async {
+    final row = await _client
+        .from(DatabaseTables.activityPaths)
+        .select(
+          'id, title, description, cover_image_url, is_archived, is_deleted, '
+          'created_at',
+        )
+        .eq('id', activityPathId)
+        .maybeSingle();
+
+    if (row == null) return null;
+    return ActivityPath.fromJson(Map<String, dynamic>.from(row));
   }
 
   Future<AdminCommunityPost?> _fetchPost(String postId) async {

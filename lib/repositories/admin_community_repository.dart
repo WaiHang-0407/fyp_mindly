@@ -1,7 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/config/database_tables.dart';
+import '../models/activity_path.dart';
 import '../models/admin_community_post.dart';
+import '../models/community_activity.dart';
 
 class AdminCommunityRepository {
   AdminCommunityRepository({SupabaseClient? client})
@@ -14,6 +16,7 @@ class AdminCommunityRepository {
         .from(DatabaseTables.posts)
         .select(
           'id, patient_id, content, image_urls, is_deleted, is_archived, '
+          'archived_by, archived_reason, archived_at, '
           'created_at, post_likes(count), comments(count)',
         )
         .order('created_at', ascending: false);
@@ -65,7 +68,8 @@ class AdminCommunityRepository {
         (await _client
                 .from(DatabaseTables.comments)
                 .select(
-                  'id, post_id, patient_id, parent_id, content, is_deleted, is_archived, created_at',
+                  'id, post_id, patient_id, parent_id, content, is_deleted, is_archived, '
+                  'archived_by, archived_reason, archived_at, created_at',
                 )
                 .eq('post_id', post.id)
                 .order('created_at'))
@@ -108,7 +112,8 @@ class AdminCommunityRepository {
         (await _client
                 .from(DatabaseTables.reports)
                 .select(
-                  'id, reporter_id, post_id, comment_id, reason, status, '
+                  'id, reporter_id, post_id, comment_id, activity_id, '
+                  'activity_path_id, reason, status, '
                   'reviewed_by, resolution_action, resolution_note, '
                   'resolved_at, created_at',
                 )
@@ -125,6 +130,15 @@ class AdminCommunityRepository {
       for (final row in reportRows)
         if (row['comment_id'] != null) row['comment_id'].toString(),
     };
+    final activityIds = <String>{
+      for (final row in reportRows)
+        if (row['activity_id'] != null) row['activity_id'].toString(),
+    };
+    final activityPathIds = <String>{
+      for (final row in reportRows)
+        if (row['activity_path_id'] != null)
+          row['activity_path_id'].toString(),
+    };
 
     final postRows = postIds.isEmpty
         ? const <Map<String, dynamic>>[]
@@ -132,6 +146,7 @@ class AdminCommunityRepository {
                   .from(DatabaseTables.posts)
                   .select(
                     'id, patient_id, content, image_urls, is_deleted, is_archived, '
+                    'archived_by, archived_reason, archived_at, '
                     'created_at, post_likes(count), comments(count)',
                   )
                   .inFilter('id', postIds.toList()))
@@ -142,9 +157,32 @@ class AdminCommunityRepository {
         : (await _client
                   .from(DatabaseTables.comments)
                   .select(
-                    'id, post_id, patient_id, parent_id, content, is_deleted, is_archived, created_at',
+                    'id, post_id, patient_id, parent_id, content, is_deleted, is_archived, '
+                    'archived_by, archived_reason, archived_at, created_at',
                   )
                   .inFilter('id', commentIds.toList()))
+              .cast<Map<String, dynamic>>();
+
+    final activityRows = activityIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : (await _client
+                  .from(DatabaseTables.activities)
+                  .select(
+                    'id, title, description, image_url, event_date, location, '
+                    'max_participants, is_deleted, is_archived, created_at',
+                  )
+                  .inFilter('id', activityIds.toList()))
+              .cast<Map<String, dynamic>>();
+
+    final activityPathRows = activityPathIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : (await _client
+                  .from(DatabaseTables.activityPaths)
+                  .select(
+                    'id, title, description, cover_image_url, is_archived, '
+                    'is_deleted, created_at',
+                  )
+                  .inFilter('id', activityPathIds.toList()))
               .cast<Map<String, dynamic>>();
 
     final patientIds = <String>{
@@ -177,6 +215,15 @@ class AdminCommunityRepository {
                 profilesById[row['patient_id']?.toString()]?['avatar_url'],
           ),
     };
+    final activitiesById = {
+      for (final row in activityRows)
+        if (row['id'] != null)
+          row['id'].toString(): CommunityActivity.fromJson(row),
+    };
+    final activityPathsById = {
+      for (final row in activityPathRows)
+        if (row['id'] != null) row['id'].toString(): ActivityPath.fromJson(row),
+    };
 
     return [
       for (final row in reportRows)
@@ -185,6 +232,8 @@ class AdminCommunityRepository {
           profilesById: profilesById,
           postsById: postsById,
           commentsById: commentsById,
+          activitiesById: activitiesById,
+          activityPathsById: activityPathsById,
         ),
     ];
   }
@@ -239,6 +288,34 @@ class AdminCommunityRepository {
         .eq('id', commentId);
   }
 
+  Future<void> archiveActivity(String activityId) {
+    return _client
+        .from(DatabaseTables.activities)
+        .update({'is_archived': true})
+        .eq('id', activityId);
+  }
+
+  Future<void> unarchiveActivity(String activityId) {
+    return _client
+        .from(DatabaseTables.activities)
+        .update({'is_archived': false})
+        .eq('id', activityId);
+  }
+
+  Future<void> archiveActivityPath(String activityPathId) {
+    return _client
+        .from(DatabaseTables.activityPaths)
+        .update({'is_archived': true})
+        .eq('id', activityPathId);
+  }
+
+  Future<void> unarchiveActivityPath(String activityPathId) {
+    return _client
+        .from(DatabaseTables.activityPaths)
+        .update({'is_archived': false})
+        .eq('id', activityPathId);
+  }
+
   Future<void> sendWarning(AdminUserWarning warning) async {
     final adminId = _client.auth.currentUser?.id;
     if (adminId == null) return;
@@ -276,10 +353,15 @@ class AdminCommunityRepository {
     required Map<String, Map<String, String?>> profilesById,
     required Map<String, AdminCommunityPost> postsById,
     required Map<String, AdminCommunityComment> commentsById,
+    required Map<String, CommunityActivity> activitiesById,
+    required Map<String, ActivityPath> activityPathsById,
   }) {
     final reporterId = row['reporter_id']?.toString();
     final post = postsById[row['post_id']?.toString()];
     final comment = commentsById[row['comment_id']?.toString()];
+    final activity = activitiesById[row['activity_id']?.toString()];
+    final activityPath =
+        activityPathsById[row['activity_path_id']?.toString()];
     final reportedPatientId = post?.patientId ?? comment?.patientId;
 
     return AdminCommunityReport.fromJson(
@@ -288,9 +370,13 @@ class AdminCommunityRepository {
       reporterAvatarUrl: profilesById[reporterId]?['avatar_url'],
       reportedAuthorName: profilesById[reportedPatientId]?['name'],
       reportedAuthorAvatarUrl: profilesById[reportedPatientId]?['avatar_url'],
-      reportedContent: post?.content ?? comment?.content,
+      reportedContent:
+          post?.content ?? comment?.content ?? activity?.title ??
+              activityPath?.title,
       post: post,
       comment: comment,
+      activity: activity,
+      activityPath: activityPath,
     );
   }
 

@@ -47,6 +47,7 @@ class AdminActivityLogTargetDetails {
     this.postDetails,
     this.comment,
     this.relatedPost,
+    this.report,
   });
 
   final String title;
@@ -56,7 +57,9 @@ class AdminActivityLogTargetDetails {
   final AdminCommunityPostDetails? postDetails;
   final AdminCommunityComment? comment;
   final AdminCommunityPost? relatedPost;
+  final AdminCommunityReport? report;
 
   bool get hasRichPost => postDetails != null;
   bool get hasComment => comment != null;
+  bool get hasReport => report != null;
 }

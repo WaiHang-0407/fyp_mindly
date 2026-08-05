@@ -35,6 +35,22 @@ class AdminCommunityService {
     return _communityRepository.unarchiveComment(commentId);
   }
 
+  Future<void> archiveActivity(String activityId) {
+    return _communityRepository.archiveActivity(activityId);
+  }
+
+  Future<void> unarchiveActivity(String activityId) {
+    return _communityRepository.unarchiveActivity(activityId);
+  }
+
+  Future<void> archiveActivityPath(String activityPathId) {
+    return _communityRepository.archiveActivityPath(activityPathId);
+  }
+
+  Future<void> unarchiveActivityPath(String activityPathId) {
+    return _communityRepository.unarchiveActivityPath(activityPathId);
+  }
+
   Future<void> sendWarning(AdminUserWarning warning) {
     return _communityRepository.sendWarning(warning);
   }

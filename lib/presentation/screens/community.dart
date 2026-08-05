@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/admin_community_controller.dart';
 import '../../controllers/users_controller.dart';
+import '../../models/activity_path.dart';
 import '../../models/admin_community_post.dart';
 import '../../models/admin_user.dart';
+import '../../models/community_activity.dart';
 
 class CommunityPage extends StatefulWidget {
   CommunityPage({
@@ -144,7 +146,7 @@ class _CommunityPageState extends State<CommunityPage> {
                         usersController: usersController,
                         communityController: controller,
                       )
-                    : _CommunityReportsBody(controller: controller),
+                    : CommunityReportsBody(controller: controller),
               ),
             ),
           ],
@@ -796,22 +798,22 @@ class _CommunityUsersBodyState extends State<_CommunityUsersBody> {
   }
 }
 
-class _CommunityReportsBody extends StatefulWidget {
-  const _CommunityReportsBody({required this.controller});
+class CommunityReportsBody extends StatefulWidget {
+  const CommunityReportsBody({super.key, required this.controller});
 
   final AdminCommunityController controller;
 
   @override
-  State<_CommunityReportsBody> createState() => _CommunityReportsBodyState();
+  State<CommunityReportsBody> createState() => _CommunityReportsBodyState();
 }
 
-enum _ReportTargetFilter { all, posts, comments }
+enum _ReportTargetFilter { all, posts, comments, activities, activityPaths }
 
 enum _ReportStatusFilter { all, pending, reviewed, dismissed }
 
 enum _ReportDateSort { newest, oldest }
 
-class _CommunityReportsBodyState extends State<_CommunityReportsBody> {
+class _CommunityReportsBodyState extends State<CommunityReportsBody> {
   final TextEditingController _searchController = TextEditingController();
   _ReportTargetFilter _targetFilter = _ReportTargetFilter.all;
   _ReportStatusFilter _statusFilter = _ReportStatusFilter.all;
@@ -830,7 +832,9 @@ class _CommunityReportsBodyState extends State<_CommunityReportsBody> {
       final matchesTarget = switch (_targetFilter) {
         _ReportTargetFilter.all => true,
         _ReportTargetFilter.posts => report.isPostReport,
-        _ReportTargetFilter.comments => !report.isPostReport,
+        _ReportTargetFilter.comments => report.isCommentReport,
+        _ReportTargetFilter.activities => report.isActivityReport,
+        _ReportTargetFilter.activityPaths => report.isActivityPathReport,
       };
       final matchesStatus = switch (_statusFilter) {
         _ReportStatusFilter.all => true,
@@ -975,6 +979,8 @@ class _CommunityReportsBodyState extends State<_CommunityReportsBody> {
                   _ReportTargetFilter.all: 'All targets',
                   _ReportTargetFilter.posts: 'Posts',
                   _ReportTargetFilter.comments: 'Comments',
+                  _ReportTargetFilter.activities: 'Activities',
+                  _ReportTargetFilter.activityPaths: 'Activity paths',
                 },
                 onChanged: (value) => setState(() => _targetFilter = value),
               ),
@@ -1405,6 +1411,181 @@ class _PanelMessage extends StatelessWidget {
   }
 }
 
+class _ReportPartiesSection extends StatelessWidget {
+  const _ReportPartiesSection({required this.report});
+
+  final AdminCommunityReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final reporterCard = _PartyCard(
+      label: 'Reporter',
+      name: report.displayReporter,
+      subtitle: report.reporterId,
+      icon: Icons.person_outline,
+      avatarUrl: report.reporterAvatarUrl,
+    );
+    final targetCard = _PartyCard(
+      label: 'Reported ${report.targetType}',
+      name: _targetName(report),
+      subtitle: report.targetId ?? '-',
+      icon: _targetIcon(report),
+      avatarUrl: _targetAvatarUrl(report),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 520) {
+          return Column(
+            children: [
+              reporterCard,
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Icon(
+                  Icons.arrow_downward,
+                  size: 16,
+                  color: Color(0xFF9AA7A2),
+                ),
+              ),
+              targetCard,
+            ],
+          );
+        }
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: reporterCard),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 18,
+                  color: Color(0xFF9AA7A2),
+                ),
+              ),
+              Expanded(child: targetCard),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _targetName(AdminCommunityReport report) {
+    if (report.post != null) return report.post!.displayAuthor;
+    if (report.comment != null) return report.comment!.displayAuthor;
+    if (report.activity != null) {
+      return report.activity!.title.isEmpty
+          ? 'Untitled activity'
+          : report.activity!.title;
+    }
+    if (report.activityPath != null) {
+      return report.activityPath!.title.isEmpty
+          ? 'Untitled activity path'
+          : report.activityPath!.title;
+    }
+    return 'No longer available';
+  }
+
+  String? _targetAvatarUrl(AdminCommunityReport report) {
+    return report.post?.authorAvatarUrl ?? report.comment?.authorAvatarUrl;
+  }
+
+  IconData _targetIcon(AdminCommunityReport report) {
+    if (report.isActivityReport) return Icons.event_outlined;
+    if (report.isActivityPathReport) return Icons.route_outlined;
+    return Icons.person_outline;
+  }
+}
+
+class _PartyCard extends StatelessWidget {
+  const _PartyCard({
+    required this.label,
+    required this.name,
+    required this.subtitle,
+    required this.icon,
+    this.avatarUrl,
+  });
+
+  final String label;
+  final String name;
+  final String subtitle;
+  final IconData icon;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = avatarUrl?.trim().isNotEmpty == true;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: const TextStyle(
+              color: Color(0xFF66736F),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: const Color(0xFFBFE8D8),
+                backgroundImage: hasImage ? NetworkImage(avatarUrl!) : null,
+                child: hasImage
+                    ? null
+                    : Icon(icon, size: 18, color: const Color(0xFF14211D)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF17201D),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF66736F),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TargetChip extends StatelessWidget {
   const _TargetChip({required this.targetType});
 
@@ -1412,27 +1593,49 @@ class _TargetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPost = targetType == 'Post';
+    final (icon, color, background) = switch (targetType) {
+      'Post' => (
+        Icons.article_outlined,
+        const Color(0xFF1F7A55),
+        const Color(0xFFE5F6EF),
+      ),
+      'Comment' => (
+        Icons.chat_bubble_outline,
+        const Color(0xFF4256A6),
+        const Color(0xFFEFF3FF),
+      ),
+      'Activity' => (
+        Icons.event_outlined,
+        const Color(0xFF8A5A00),
+        const Color(0xFFFFF3CD),
+      ),
+      'Activity Path' => (
+        Icons.route_outlined,
+        const Color(0xFF6A3FA0),
+        const Color(0xFFF1E9FB),
+      ),
+      _ => (
+        Icons.help_outline,
+        const Color(0xFF66736F),
+        const Color(0xFFF1F5F3),
+      ),
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: isPost ? const Color(0xFFE5F6EF) : const Color(0xFFEFF3FF),
+        color: background,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            isPost ? Icons.article_outlined : Icons.chat_bubble_outline,
-            size: 14,
-            color: isPost ? const Color(0xFF1F7A55) : const Color(0xFF4256A6),
-          ),
+          Icon(icon, size: 14, color: color),
           const SizedBox(width: 5),
           Text(
             targetType,
             style: TextStyle(
-              color: isPost ? const Color(0xFF1F7A55) : const Color(0xFF4256A6),
+              color: color,
               fontSize: 11,
               fontWeight: FontWeight.w800,
             ),
@@ -1541,7 +1744,15 @@ Future<void> _showReportDetails(
 ) {
   final isResolvedReport = report.status != 'pending';
   final isReportedContentArchived =
-      report.post?.isArchived == true || report.comment?.isArchived == true;
+      report.post?.isArchived == true ||
+      report.comment?.isArchived == true ||
+      report.activity?.isArchived == true ||
+      report.activityPath?.isArchived == true;
+  final isReportedContentDeleted =
+      report.post?.isDeleted == true ||
+      report.comment?.isDeleted == true ||
+      report.activity?.isDeleted == true ||
+      report.activityPath?.isDeleted == true;
 
   return showDialog<void>(
     context: context,
@@ -1559,39 +1770,35 @@ Future<void> _showReportDetails(
               children: [
                 Row(
                   children: [
-                    _Avatar(
-                      name: report.displayReporter,
-                      imageUrl: report.reporterAvatarUrl,
-                      radius: 24,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Reported by ${report.displayReporter}',
-                            style: const TextStyle(
-                              color: Color(0xFF17201D),
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            _formatDate(report.createdAt),
-                            style: const TextStyle(
-                              color: Color(0xFF66736F),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
+                    const Expanded(
+                      child: Text(
+                        'Report Details',
+                        style: TextStyle(
+                          color: Color(0xFF17201D),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
+                    Text(
+                      _formatDate(report.createdAt),
+                      style: const TextStyle(
+                        color: Color(0xFF66736F),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
                     _TargetChip(targetType: report.targetType),
                     const SizedBox(width: 8),
                     _ReportStatusChip(status: report.status),
                   ],
                 ),
+                const SizedBox(height: 18),
+                _ReportPartiesSection(report: report),
                 const SizedBox(height: 18),
                 Container(
                   width: double.infinity,
@@ -1631,6 +1838,10 @@ Future<void> _showReportDetails(
                   _ReportedPostCard(post: report.post!, controller: controller)
                 else if (report.comment != null)
                   _ReportedCommentCard(comment: report.comment!)
+                else if (report.activity != null)
+                  _ReportedActivityCard(activity: report.activity!)
+                else if (report.activityPath != null)
+                  _ReportedActivityPathCard(activityPath: report.activityPath!)
                 else
                   const _EmptyText(
                     'The reported content is no longer available.',
@@ -1641,14 +1852,6 @@ Future<void> _showReportDetails(
                   runSpacing: 12,
                   children: [
                     _ProfileInfoPill(label: 'Report ID', value: report.id),
-                    _ProfileInfoPill(
-                      label: 'Reporter ID',
-                      value: report.reporterId,
-                    ),
-                    _ProfileInfoPill(
-                      label: 'Target ID',
-                      value: report.postId ?? report.commentId ?? '-',
-                    ),
                     _ProfileInfoPill(
                       label: 'Reviewed by',
                       value: report.reviewedBy ?? '-',
@@ -1764,7 +1967,8 @@ Future<void> _showReportDetails(
             onPressed:
                 controller.isModerating ||
                     report.targetId == null ||
-                    isReportedContentArchived
+                    isReportedContentArchived ||
+                    isReportedContentDeleted
                 ? null
                 : () async {
                     final success = await controller.archiveAndResolveReport(
@@ -1788,6 +1992,15 @@ Future<void> _showReportDetails(
               onPressed: controller.isModerating
                   ? null
                   : () async {
+                      final isSelfArchived =
+                          report.post?.isSelfArchivedByPatient == true ||
+                          report.comment?.isSelfArchivedByPatient == true;
+                      final confirmed = await _confirmUnarchiveReportedContent(
+                        context,
+                        contentLabel: report.targetType.toLowerCase(),
+                        isSelfArchivedByPatient: isSelfArchived,
+                      );
+                      if (!confirmed) return;
                       final success = await controller.unarchiveReportedContent(
                         report,
                       );
@@ -1806,7 +2019,8 @@ Future<void> _showReportDetails(
             ),
           if (report.reportedUserId != null &&
               report.targetId != null &&
-              !isReportedContentArchived)
+              !isReportedContentArchived &&
+              !isReportedContentDeleted)
             FilledButton.icon(
               onPressed: controller.isModerating
                   ? null
@@ -1945,6 +2159,10 @@ class _ReportedPostCard extends StatelessWidget {
                   _StatusBadge(status: post.status),
                 ],
               ),
+              if (post.isSelfArchivedByPatient) ...[
+                const SizedBox(height: 8),
+                const _ArchivedByPatientNote(contentLabel: 'post'),
+              ],
               const SizedBox(height: 12),
               Text(
                 post.content,
@@ -2020,6 +2238,10 @@ class _ReportedCommentCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (comment.isSelfArchivedByPatient) ...[
+                  const SizedBox(height: 6),
+                  const _ArchivedByPatientNote(contentLabel: 'comment'),
+                ],
                 const SizedBox(height: 8),
                 Text(
                   comment.content,
@@ -2030,6 +2252,148 @@ class _ReportedCommentCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ReportedActivityCard extends StatelessWidget {
+  const _ReportedActivityCard({required this.activity});
+
+  final CommunityActivity activity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  activity.title.isEmpty ? 'Untitled activity' : activity.title,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _StatusBadge(status: activity.status),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              if (activity.venue?.trim().isNotEmpty == true)
+                _IconLabel(icon: Icons.place_outlined, label: activity.venue!),
+              if (activity.eventDate != null)
+                _IconLabel(
+                  icon: Icons.event_outlined,
+                  label: _formatDate(activity.eventDate),
+                ),
+              if (activity.maxParticipants != null)
+                _IconLabel(
+                  icon: Icons.groups_outlined,
+                  label: '${activity.maxParticipants} max participants',
+                ),
+            ],
+          ),
+          if (activity.description?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 10),
+            Text(
+              activity.description!,
+              style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportedActivityPathCard extends StatelessWidget {
+  const _ReportedActivityPathCard({required this.activityPath});
+
+  final ActivityPath activityPath;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  activityPath.title.isEmpty
+                      ? 'Untitled activity path'
+                      : activityPath.title,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _StatusBadge(status: activityPath.status),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _IconLabel(
+            icon: Icons.menu_book_outlined,
+            label: '${activityPath.pages.length} pages',
+          ),
+          if (activityPath.description?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 10),
+            Text(
+              activityPath.description!,
+              style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _IconLabel extends StatelessWidget {
+  const _IconLabel({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: const Color(0xFF66736F)),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(color: Color(0xFF66736F), fontSize: 12),
+        ),
+      ],
     );
   }
 }
@@ -2320,6 +2684,45 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
+class _ArchivedByPatientNote extends StatelessWidget {
+  const _ArchivedByPatientNote({required this.contentLabel});
+
+  final String contentLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3CD),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.privacy_tip_outlined,
+            size: 14,
+            color: Color(0xFF8A5A00),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'This $contentLabel was archived by the patient themselves, not an admin',
+              style: const TextStyle(
+                color: Color(0xFF8A5A00),
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Stat extends StatelessWidget {
   const _Stat({required this.icon, required this.value});
 
@@ -2506,12 +2909,45 @@ Future<bool?> _showWarningDialog(
   ).whenComplete(descriptionController.dispose);
 }
 
+Future<bool> _confirmUnarchiveReportedContent(
+  BuildContext context, {
+  required String contentLabel,
+  required bool isSelfArchivedByPatient,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      return AlertDialog(
+        title: Text('Unarchive this $contentLabel?'),
+        content: Text(
+          isSelfArchivedByPatient
+              ? 'This $contentLabel was archived by the patient themselves as a privacy action, not by an admin. Unarchiving it will make it visible on the platform again without their consent.'
+              : 'This $contentLabel will become active community content again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            icon: const Icon(Icons.unarchive_outlined),
+            label: const Text('Unarchive'),
+          ),
+        ],
+      );
+    },
+  );
+  return confirmed ?? false;
+}
+
 Future<void> _confirmTogglePostArchive(
   BuildContext context,
   AdminCommunityController controller,
   AdminCommunityPost post,
 ) {
   final shouldUnarchive = post.isArchived;
+  final isSelfArchived = shouldUnarchive && post.isSelfArchivedByPatient;
 
   return showDialog<void>(
     context: context,
@@ -2520,7 +2956,9 @@ Future<void> _confirmTogglePostArchive(
         title: Text(shouldUnarchive ? 'Unarchive post?' : 'Archive post?'),
         content: Text(
           shouldUnarchive
-              ? 'This post will become active community content again.'
+              ? isSelfArchived
+                    ? 'This post was archived by the patient themselves as a privacy action, not by an admin. Unarchiving it will make it visible on the platform again without their consent.'
+                    : 'This post will become active community content again.'
               : 'Archived posts will no longer be treated as active community content.',
         ),
         actions: [
@@ -2570,6 +3008,7 @@ Future<void> _confirmToggleCommentArchive(
   AdminCommunityComment comment,
 ) {
   final shouldUnarchive = comment.isArchived;
+  final isSelfArchived = shouldUnarchive && comment.isSelfArchivedByPatient;
 
   return showDialog<void>(
     context: context,
@@ -2580,7 +3019,9 @@ Future<void> _confirmToggleCommentArchive(
         ),
         content: Text(
           shouldUnarchive
-              ? 'This comment will become visible in active community discussion again.'
+              ? isSelfArchived
+                    ? 'This comment was archived by the patient themselves as a privacy action, not by an admin. Unarchiving it will make it visible again without their consent.'
+                    : 'This comment will become visible in active community discussion again.'
               : 'Archived comments will be hidden from active community discussion.',
         ),
         actions: [
@@ -2717,6 +3158,10 @@ class _PostDetailsContent extends StatelessWidget {
               _StatusBadge(status: post.status),
             ],
           ),
+          if (post.isSelfArchivedByPatient) ...[
+            const SizedBox(height: 10),
+            const _ArchivedByPatientNote(contentLabel: 'post'),
+          ],
           const SizedBox(height: 18),
           Container(
             width: double.infinity,
@@ -2756,7 +3201,7 @@ class _PostDetailsContent extends StatelessWidget {
                 label: const Text('Send warning'),
               ),
               const SizedBox(width: 10),
-              if (!post.isArchived) ...[
+              if (!post.isArchived && !post.isDeleted) ...[
                 FilledButton.icon(
                   onPressed: controller.isModerating
                       ? null
@@ -2777,7 +3222,7 @@ class _PostDetailsContent extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               OutlinedButton.icon(
-                onPressed: controller.isModerating
+                onPressed: controller.isModerating || post.isDeleted
                     ? null
                     : () =>
                           _confirmTogglePostArchive(context, controller, post),
@@ -3128,7 +3573,8 @@ class _CommentTile extends StatelessWidget {
                                     ),
                                     label: const Text('Warn'),
                                   ),
-                                  if (!comment.isArchived)
+                                  if (!comment.isArchived &&
+                                      !comment.isDeleted)
                                     TextButton.icon(
                                       onPressed: controller.isModerating
                                           ? null
@@ -3158,7 +3604,9 @@ class _CommentTile extends StatelessWidget {
                                       label: const Text('Archive + Warn'),
                                     ),
                                   TextButton.icon(
-                                    onPressed: controller.isModerating
+                                    onPressed:
+                                        controller.isModerating ||
+                                            comment.isDeleted
                                         ? null
                                         : () => _confirmToggleCommentArchive(
                                             context,

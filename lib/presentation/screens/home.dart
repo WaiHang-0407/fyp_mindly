@@ -7,6 +7,8 @@ import 'activity_paths.dart';
 import 'affirmations.dart';
 import 'community.dart';
 import 'daily_activities.dart';
+import 'notifications.dart';
+import 'reports.dart';
 import 'sponsorships.dart';
 import 'users.dart';
 
@@ -20,6 +22,7 @@ enum AdminSection {
   sponsorships,
   affirmations,
   dailyActivities,
+  notifications,
   activityLogs,
 }
 
@@ -50,16 +53,14 @@ class _HomePageState extends State<HomePage> {
     return switch (_selectedSection) {
       AdminSection.home => const _HomeContent(),
       AdminSection.users => UsersPage(),
-      AdminSection.reports => const _ComingSoonContent(
-          title: 'Reports',
-          subtitle: 'Review reported posts and comments.',
-        ),
+      AdminSection.reports => ReportsPage(),
       AdminSection.activityPaths => ActivityPathsPage(),
       AdminSection.community => CommunityPage(),
       AdminSection.activities => ActivitiesPage(),
       AdminSection.sponsorships => SponsorshipsPage(),
       AdminSection.affirmations => AffirmationsPage(),
       AdminSection.dailyActivities => DailyActivitiesPage(),
+      AdminSection.notifications => NotificationsPage(),
       AdminSection.activityLogs => AdminActivityLogsPage(),
     };
   }
@@ -176,6 +177,12 @@ class _Sidebar extends StatelessWidget {
                   label: 'Daily Activities',
                   selected: selectedSection == AdminSection.dailyActivities,
                   onTap: () => onSelectSection(AdminSection.dailyActivities),
+                ),
+                _NavItem(
+                  icon: Icons.campaign_outlined,
+                  label: 'Notifications',
+                  selected: selectedSection == AdminSection.notifications,
+                  onTap: () => onSelectSection(AdminSection.notifications),
                 ),
                 _NavItem(
                   icon: Icons.analytics_outlined,
@@ -340,64 +347,6 @@ class _HomeContent extends StatelessWidget {
                   SizedBox(width: 22),
                   Expanded(flex: 2, child: _SystemPanel()),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ComingSoonContent extends StatelessWidget {
-  const _ComingSoonContent({
-    required this.title,
-    required this.subtitle,
-  });
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF17201D),
-              ),
-            ),
-            SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
-            ),
-            SizedBox(height: 28),
-            Card(
-              elevation: 0,
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(8)),
-              ),
-              child: SizedBox(
-                height: 180,
-                width: double.infinity,
-                child: Center(
-                  child: Text(
-                    'Available soon',
-                    style: TextStyle(
-                      color: Color(0xFF66736F),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
               ),
             ),
           ],
