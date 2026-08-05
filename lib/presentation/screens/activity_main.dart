@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/activity_path_controller.dart';
 import '../../models/activity_path.dart';
+import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
@@ -9,6 +10,7 @@ import '../../widgets/notification_bell_button.dart';
 import '../../widgets/profile_menu_button.dart';
 import '../../widgets/rating_dialog.dart';
 import 'activity_path_reader.dart';
+import 'subscription_plans.dart';
 
 class ActivityMainPage extends StatefulWidget {
   const ActivityMainPage({super.key});
@@ -20,14 +22,21 @@ class ActivityMainPage extends StatefulWidget {
 class _ActivityMainPageState extends State<ActivityMainPage> {
   final ActivityPathController _pathController = ActivityPathController();
   final TextEditingController _searchController = TextEditingController();
+  final SubscriptionService _subscriptionService = SubscriptionService();
   String _searchQuery = '';
+
+  bool _isCheckingSubscription = true;
+  bool _hasActiveSubscription = false;
+
+  static const String _subscriptionRequiredMessage =
+      'Mindly Premium is required to access guided activity paths.';
 
   @override
   void initState() {
     super.initState();
     _pathController.addListener(_refresh);
     _searchController.addListener(_handleSearchChanged);
-    _pathController.loadPaths();
+    _loadSubscriptionStatus();
   }
 
   @override
@@ -49,11 +58,42 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
     });
   }
 
+  Future<void> _loadSubscriptionStatus() async {
+    final hasActiveSubscription = await _subscriptionService
+        .hasActiveSubscription();
+    if (!mounted) return;
+
+    if (!hasActiveSubscription) {
+      setState(() {
+        _hasActiveSubscription = false;
+        _isCheckingSubscription = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _hasActiveSubscription = true;
+      _isCheckingSubscription = false;
+    });
+    await _pathController.loadPaths();
+  }
+
   Future<void> _refreshAll() async {
     await _pathController.loadPaths();
   }
 
   Future<void> _openPath(ActivityPath path) async {
+    final hasActiveSubscription = await _subscriptionService
+        .hasActiveSubscription();
+    if (!mounted) return;
+    if (!hasActiveSubscription) {
+      setState(() => _hasActiveSubscription = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(_subscriptionRequiredMessage)),
+      );
+      return;
+    }
+
     try {
       await _pathController.selectPath(path);
     } catch (_) {
@@ -126,11 +166,73 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
             ),
             bottomNavigationBar: const BottomNavBar(currentIndex: 3),
             body: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+              child: _isCheckingSubscription
+                  ? const Center(child: CircularProgressIndicator())
+                  : !_hasActiveSubscription
+                  ? _buildLockedState()
+                  : _buildPathsBody(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLockedState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(26),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_outline, color: Colors.white70, size: 56),
+            const SizedBox(height: 16),
+            const Text(
+              'Mindly Premium Required',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Subscribe to unlock guided activity paths.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SubscriptionPlansPage(),
+                    ),
+                  );
+                },
+                child: const Text('View Plans'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPathsBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -242,12 +344,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 

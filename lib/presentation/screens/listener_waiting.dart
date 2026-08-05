@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../controllers/listener_controller.dart';
 import '../../../models/listener.dart';
+import '../../../services/subscription_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import 'listener_chat.dart';
@@ -24,12 +25,15 @@ class ListenerWaitingPage extends StatefulWidget {
 
 class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
   final ListenerController _controller = ListenerController();
+  final SubscriptionService _subscriptionService = SubscriptionService();
 
   Timer? _timer;
   String _status = 'pending';
   bool _isOpeningChat = false;
   static const String _listenerDeniedMessage =
       'Looks like your listener is busy at the moment. It is okay, you can pick another listener.';
+  static const String _subscriptionExpiredChatMessage =
+      'Your Mindly Premium subscription has ended. Resubscribe from the Chat tab to keep chatting with your listener.';
 
   @override
   void initState() {
@@ -60,12 +64,18 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
       _isOpeningChat = true;
       _timer?.cancel();
 
+      final hasActiveSubscription =
+          await _subscriptionService.hasActiveSubscription();
+      if (!mounted) return;
+
       final changed = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
           builder: (_) => ListenerChatPage(
             listener: widget.listener,
             conversationId: widget.conversationId,
+            readOnly: !hasActiveSubscription,
+            readOnlyMessage: _subscriptionExpiredChatMessage,
           ),
         ),
       );

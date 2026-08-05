@@ -14,6 +14,7 @@ class Post {
   final String? authorName;
   final String? authorAvatarUrl;
   final String? authorRole;
+  final bool authorIsPremium;
   final DateTime createdAt;
 
   Post({
@@ -31,6 +32,7 @@ class Post {
     this.authorName,
     this.authorAvatarUrl,
     this.authorRole,
+    this.authorIsPremium = false,
     required this.createdAt,
   });
 
@@ -49,6 +51,7 @@ class Post {
     String? authorName,
     String? authorAvatarUrl,
     String? authorRole,
+    bool? authorIsPremium,
     DateTime? createdAt,
   }) {
     return Post(
@@ -66,6 +69,7 @@ class Post {
       authorName: authorName ?? this.authorName,
       authorAvatarUrl: authorAvatarUrl ?? this.authorAvatarUrl,
       authorRole: authorRole ?? this.authorRole,
+      authorIsPremium: authorIsPremium ?? this.authorIsPremium,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -96,6 +100,7 @@ class Post {
       authorName: map['author_name'],
       authorAvatarUrl: map['author_avatar_url'],
       authorRole: map['author_role'],
+      authorIsPremium: map['author_is_premium'] == true,
       createdAt: DateTime.parse(map['created_at']),
     );
   }

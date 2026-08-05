@@ -13,6 +13,7 @@ import 'chat_ai.dart';
 import 'listener_chat.dart';
 import 'listener_main.dart';
 import 'listener_waiting.dart';
+import 'subscription_plans.dart';
 
 class ChatMainPage extends StatefulWidget {
   const ChatMainPage({super.key});
@@ -31,10 +32,12 @@ class _ChatMainPageState extends State<ChatMainPage> {
   List<Map<String, dynamic>> _pendingListenerRequests = [];
   List<Map<String, dynamic>> _activeListenerSessions = [];
   bool _isCheckingSubscription = true;
-  bool _isStartingCheckout = false;
 
   static const String _listenerDeniedMessage =
       'Looks like your listener is busy at the moment. It is okay, you can pick another listener.';
+
+  static const String _subscriptionExpiredChatMessage =
+      'Your Mindly Premium subscription has ended. Resubscribe from the Chat tab to keep chatting with your listener.';
 
   // All available animals — matches your assets
   final List<String> _allAnimals = [
@@ -241,22 +244,6 @@ class _ChatMainPageState extends State<ChatMainPage> {
     }
   }
 
-  Future<void> _startSubscriptionCheckout(
-    SubscriptionPaymentProvider provider,
-  ) async {
-    setState(() => _isStartingCheckout = true);
-    try {
-      await _subscriptionService.startCheckout(provider);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Unable to start payment: $e')));
-    } finally {
-      if (mounted) setState(() => _isStartingCheckout = false);
-    }
-  }
-
   void _showSubscriptionRequiredSheet() {
     showModalBottomSheet(
       context: context,
@@ -286,31 +273,16 @@ class _ChatMainPageState extends State<ChatMainPage> {
               ),
               const SizedBox(height: 20),
               ElevatedButton(
-                onPressed: _isStartingCheckout
-                    ? null
-                    : () {
-                        Navigator.pop(context);
-                        _startSubscriptionCheckout(
-                          SubscriptionPaymentProvider.stripe,
-                        );
-                      },
-                child: const Text('Subscribe with Stripe'),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: _isStartingCheckout
-                    ? null
-                    : () {
-                        Navigator.pop(context);
-                        _startSubscriptionCheckout(
-                          SubscriptionPaymentProvider.paypal,
-                        );
-                      },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
-                ),
-                child: const Text('Subscribe with PayPal'),
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SubscriptionPlansPage(),
+                    ),
+                  );
+                },
+                child: const Text('View Plans'),
               ),
             ],
           ),
@@ -837,6 +809,8 @@ class _ChatMainPageState extends State<ChatMainPage> {
                       status: 'available',
                     ),
                     conversationId: conversationId,
+                    readOnly: !_hasActiveSubscription,
+                    readOnlyMessage: _subscriptionExpiredChatMessage,
                   ),
                 ),
               );

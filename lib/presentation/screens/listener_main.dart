@@ -6,6 +6,7 @@ import '../../../services/subscription_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import 'listener_waiting.dart';
+import 'subscription_plans.dart';
 
 class ListenerMainPage extends StatefulWidget {
   final Future<void> Function()? onRequestCreated;
@@ -397,9 +398,27 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SubscriptionPlansPage(),
+                    ),
+                  );
+                },
+                child: const Text('View Plans'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Back to Chat'),
+              child: const Text(
+                'Back to Chat',
+                style: TextStyle(color: Colors.white54),
+              ),
             ),
           ],
         ),

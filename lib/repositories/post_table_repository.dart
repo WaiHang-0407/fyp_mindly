@@ -8,6 +8,7 @@ import '../models/post.dart';
 import 'hidden_posts_table_repository.dart';
 import 'patient_table_repository.dart';
 import 'post_likes_table_repository.dart';
+import 'premium_status_repository.dart';
 import 'reports_table_repository.dart';
 import 'saved_posts_table_repository.dart';
 import 'user_activity_logs_table_repository.dart';
@@ -22,6 +23,7 @@ class PostRepository {
   final _reportsTable = ReportsTableRepository();
   final _activityLogsTable = UserActivityLogsTableRepository();
   final _userRoleRepo = UserRoleRepository();
+  final _premiumStatusRepo = PremiumStatusRepository();
 
   static const _postSelect =
       'id, patient_id, content, image_urls, is_deleted, is_archived, created_at, post_likes(count), comments(count)';
@@ -54,6 +56,9 @@ class PostRepository {
     final roleMap = await _userRoleRepo.findRolesByIds(
       patientIds.map((id) => id.toString()).toList(),
     );
+    final premiumMap = await _premiumStatusRepo.findPremiumByIds(
+      patientIds.map((id) => id.toString()).toList(),
+    );
 
     final postIds = data.map((p) => p['id']).toList();
     final likes = await _postLikesTable.findLikedPostIds(_uid, postIds);
@@ -73,6 +78,7 @@ class PostRepository {
         'author_avatar_url': avatarMap[p['patient_id']],
         'author_role':
             roleMap[p['patient_id']] ?? p['author_role']?.toString(),
+        'author_is_premium': premiumMap[p['patient_id']?.toString()] ?? false,
         'like_count': (p['post_likes'] as List?)?.first?['count'] ?? 0,
         'comment_count': visibleCommentCounts[p['id']] ?? 0,
       };
@@ -261,6 +267,9 @@ class PostRepository {
     final roleMap = await _userRoleRepo.findRolesByIds(
       authorIds.map((id) => id.toString()).toList(),
     );
+    final premiumMap = await _premiumStatusRepo.findPremiumByIds(
+      authorIds.map((id) => id.toString()).toList(),
+    );
 
     return data.map((p) {
       final map = <String, dynamic>{
@@ -269,6 +278,7 @@ class PostRepository {
         'author_avatar_url':
             authorAvatarUrl ?? p['author_avatar_url']?.toString(),
         'author_role': roleMap[p['patient_id']] ?? p['author_role']?.toString(),
+        'author_is_premium': premiumMap[p['patient_id']?.toString()] ?? false,
         'like_count': (p['post_likes'] as List?)?.first?['count'] ?? 0,
         'comment_count': visibleCommentCounts[p['id']] ?? 0,
       };

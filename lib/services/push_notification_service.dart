@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../controllers/notification_controller.dart';
+import '../firebase_options.dart';
 import '../presentation/screens/notifications.dart';
 import '../repositories/device_token_repository.dart';
 
@@ -14,7 +15,7 @@ import '../repositories/device_token_repository.dart';
 /// backgrounded/terminated. Must be a top-level function.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 }
 
 /// Wraps Firebase Cloud Messaging setup. Every call is defensive: until the
@@ -40,7 +41,9 @@ class PushNotificationService {
     _navigatorKey = navigatorKey;
 
     try {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
       _firebaseAvailable = true;
     } catch (e) {
       debugPrint(

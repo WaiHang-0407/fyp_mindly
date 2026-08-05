@@ -6,11 +6,14 @@ import '../../models/user_daily_activity.dart';
 import '../../repositories/daily_activity_repository.dart';
 import '../../repositories/daily_mood_repository.dart';
 import '../../services/affirmation_selection_service.dart';
+import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/notification_bell_button.dart';
 import '../../widgets/profile_menu_button.dart';
+import 'daily_activity_timer.dart';
+import 'subscription_plans.dart';
 
 class HomePatientPage extends StatefulWidget {
   const HomePatientPage({super.key});
@@ -23,11 +26,14 @@ class _HomePatientPageState extends State<HomePatientPage> {
   final DailyMoodRepository _dailyMoodRepository = DailyMoodRepository();
   final DailyActivityRepository _dailyActivityRepository =
       DailyActivityRepository();
+  final SubscriptionService _subscriptionService = SubscriptionService();
   late final Future<SelectedAffirmation?> _affirmationFuture;
   String? _selectedDailyMood;
   bool _isDailyMoodSaving = false;
   List<UserDailyActivity> _dailyActivities = [];
   bool _isDailyActivitiesLoading = true;
+  bool _isCheckingSubscription = true;
+  bool _hasActiveSubscription = false;
 
   static const List<_DailyMoodOption> _dailyMoodOptions = [
     _DailyMoodOption('Low', Icons.cloud_outlined, Color(0xFFFF8A8A)),
@@ -43,6 +49,24 @@ class _HomePatientPageState extends State<HomePatientPage> {
     _affirmationFuture = AffirmationSelectionService().chooseForCurrentLogin();
     _loadDailyMood();
     _loadDailyActivities();
+    _loadSubscriptionStatus();
+  }
+
+  Future<void> _loadSubscriptionStatus() async {
+    final hasActiveSubscription = await _subscriptionService
+        .hasActiveSubscription();
+    if (!mounted) return;
+    setState(() {
+      _hasActiveSubscription = hasActiveSubscription;
+      _isCheckingSubscription = false;
+    });
+  }
+
+  void _openSubscriptionPlans() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SubscriptionPlansPage()),
+    );
   }
 
   Future<void> _loadDailyActivities() async {
@@ -83,6 +107,17 @@ class _HomePatientPageState extends State<HomePatientPage> {
         const SnackBar(content: Text('Unable to update that activity right now.')),
       );
     }
+  }
+
+  Future<void> _openActivityTimer(UserDailyActivity item) async {
+    final completed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => DailyActivityTimerPage(item: item)),
+    );
+
+    if (completed != true) return;
+    if (!mounted) return;
+    await _toggleDailyActivity(item);
   }
 
   Future<void> _loadDailyMood() async {
@@ -153,7 +188,7 @@ class _HomePatientPageState extends State<HomePatientPage> {
           ),
           bottomNavigationBar: BottomNavBar(currentIndex: 0),
           body: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,8 +287,13 @@ class _HomePatientPageState extends State<HomePatientPage> {
                   _DailyActivitiesSection(
                     activities: _dailyActivities,
                     isLoading: _isDailyActivitiesLoading,
-                    onToggle: _toggleDailyActivity,
+                    onUndo: _toggleDailyActivity,
+                    onStart: _openActivityTimer,
                   ),
+                  if (!_isCheckingSubscription && !_hasActiveSubscription) ...[
+                    const SizedBox(height: 18),
+                    _SubscriptionPromoSection(onViewPlans: _openSubscriptionPlans),
+                  ],
                 ],
               ),
             ),
@@ -262,6 +302,7 @@ class _HomePatientPageState extends State<HomePatientPage> {
       ),
     );
   }
+
 
   String _weatherLabel(SelectedAffirmation selected) {
     final weather = selected.weather;
@@ -439,15 +480,96 @@ class _DailyMoodBox extends StatelessWidget {
   }
 }
 
+class _SubscriptionPromoSection extends StatelessWidget {
+  final VoidCallback onViewPlans;
+
+  const _SubscriptionPromoSection({required this.onViewPlans});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: AppCard.decoration(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: const Color(0xFF9FE7D3).withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.workspace_premium_outlined,
+              color: Color(0xFF9FE7D3),
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Unlock Mindly Premium',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Get 1-on-1 listener support and guided activity paths.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.68),
+                    fontSize: 12.5,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: onViewPlans,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'View Plans',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DailyActivitiesSection extends StatelessWidget {
   final List<UserDailyActivity> activities;
   final bool isLoading;
-  final ValueChanged<UserDailyActivity> onToggle;
+  final ValueChanged<UserDailyActivity> onUndo;
+  final ValueChanged<UserDailyActivity> onStart;
 
   const _DailyActivitiesSection({
     required this.activities,
     required this.isLoading,
-    required this.onToggle,
+    required this.onUndo,
+    required this.onStart,
   });
 
   @override
@@ -484,7 +606,7 @@ class _DailyActivitiesSection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            "Suggested for you — tap once you're done.",
+            'Suggested for you — tap one to start its timer.',
             style: TextStyle(
               color: Colors.white70,
               fontSize: 12,
@@ -502,7 +624,9 @@ class _DailyActivitiesSection extends StatelessWidget {
               _DailyActivityRow(
                 item: activities[i],
                 isLast: i == activities.length - 1,
-                onTap: () => onToggle(activities[i]),
+                onTap: () => activities[i].isCompleted
+                    ? onUndo(activities[i])
+                    : onStart(activities[i]),
               ),
         ],
       ),
@@ -607,6 +731,19 @@ class _DailyActivityRow extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            if (item.activity.description.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                item.activity.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.68),
+                                  fontSize: 12.5,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

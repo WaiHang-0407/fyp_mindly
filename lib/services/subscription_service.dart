@@ -1,11 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-enum SubscriptionPaymentProvider {
-  stripe,
-  paypal,
-}
-
 class SubscriptionService {
   final SupabaseClient _supabase;
 
@@ -30,11 +25,8 @@ class SubscriptionService {
     return DateTime.parse(expiresAt as String).isAfter(DateTime.now());
   }
 
-  Future<void> startCheckout(SubscriptionPaymentProvider provider) async {
-    final response = await _supabase.functions.invoke(
-      'subscription-checkout',
-      body: {'provider': provider.name},
-    );
+  Future<void> startCheckout() async {
+    final response = await _supabase.functions.invoke('subscription-checkout');
 
     final data = response.data;
     if (data is! Map || data['checkoutUrl'] is! String) {

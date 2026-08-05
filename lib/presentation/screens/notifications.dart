@@ -9,6 +9,7 @@ import '../../models/listener.dart';
 import '../../models/notification_item.dart';
 import '../../repositories/community_activity_table_repository.dart';
 import '../../repositories/listener_repository.dart';
+import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import 'community_activity_detail.dart';
@@ -30,8 +31,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
   final CommunityActivityRepository _activityRepo =
       CommunityActivityRepository();
   final ListenerRepository _listenerRepo = ListenerRepository();
+  final SubscriptionService _subscriptionService = SubscriptionService();
 
   bool _isOpeningNotification = false;
+
+  static const String _subscriptionExpiredChatMessage =
+      'Your Mindly Premium subscription has ended. Resubscribe from the Chat tab to keep chatting with your listener.';
 
   @override
   void initState() {
@@ -168,6 +173,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
       listener = ListenerModel.fromMap(listenerMap);
     }
 
+    final hasActiveSubscription = isListenerSide
+        ? true
+        : await _subscriptionService.hasActiveSubscription();
+
     if (!mounted) return;
     Navigator.push(
       context,
@@ -176,6 +185,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
           listener: listener,
           conversationId: conversationId,
           isListenerSide: isListenerSide,
+          readOnly: !isListenerSide && !hasActiveSubscription,
+          readOnlyMessage: _subscriptionExpiredChatMessage,
         ),
       ),
     );

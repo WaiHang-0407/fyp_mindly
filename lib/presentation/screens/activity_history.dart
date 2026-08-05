@@ -9,6 +9,7 @@ import '../../models/post.dart';
 import '../../models/user_activity_log.dart';
 import '../../repositories/activity_path_repository.dart';
 import '../../repositories/community_activity_table_repository.dart';
+import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
 import 'activity_log_detail.dart';
@@ -42,7 +43,11 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
   final ActivityPathRepository _activityPathRepo = ActivityPathRepository();
   final ActivityPathController _activityPathController =
       ActivityPathController();
+  final SubscriptionService _subscriptionService = SubscriptionService();
   final String _uid = Supabase.instance.client.auth.currentUser!.id;
+
+  static const String _subscriptionRequiredMessage =
+      'Mindly Premium is required to access guided activity paths.';
   _HistoryFilter _filter = _HistoryFilter.all;
 
   @override
@@ -567,6 +572,16 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
   Future<bool> _openActivityPathLog(UserActivityLog log) async {
     if (log.targetType != 'activity_path' || log.targetId == null) {
       return false;
+    }
+
+    final hasActiveSubscription =
+        await _subscriptionService.hasActiveSubscription();
+    if (!mounted) return true;
+    if (!hasActiveSubscription) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(_subscriptionRequiredMessage)),
+      );
+      return true;
     }
 
     final path = await _activityPathRepo.getActivePathById(log.targetId!);

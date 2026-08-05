@@ -6,8 +6,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-type Provider = "stripe" | "paypal";
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -36,8 +34,6 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const body = await req.json();
-    const provider = parseProvider(body.provider);
     const amountCents = Number(Deno.env.get("LISTENER_AMOUNT_CENTS") ?? "999");
     const currency = (Deno.env.get("LISTENER_CURRENCY") ?? "myr")
       .toLowerCase();
@@ -46,7 +42,7 @@ Deno.serve(async (req) => {
       .from("subscription_payments")
       .insert({
         patient_id: userData.user.id,
-        provider,
+        provider: "stripe",
         amount_cents: amountCents,
         currency,
         status: "pending",
@@ -56,17 +52,11 @@ Deno.serve(async (req) => {
 
     if (paymentError) throw paymentError;
 
-    const checkout = provider === "stripe"
-      ? await createStripeCheckout({
-        paymentId: payment.id,
-        amountCents,
-        currency,
-      })
-      : await createPaypalCheckout({
-        paymentId: payment.id,
-        amountCents,
-        currency,
-      });
+    const checkout = await createStripeCheckout({
+      paymentId: payment.id,
+      amountCents,
+      currency,
+    });
 
     const { error: updateError } = await adminClient
       .from("subscription_payments")
@@ -87,11 +77,6 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Unable to start checkout" }, 500);
   }
 });
-
-function parseProvider(value: unknown): Provider {
-  if (value === "stripe" || value === "paypal") return value;
-  throw new Error("Unsupported payment provider");
-}
 
 async function createStripeCheckout({
   paymentId,
@@ -143,71 +128,6 @@ async function createStripeCheckout({
   }
 
   return { checkoutId: data.id as string, url: data.url as string };
-}
-
-async function createPaypalCheckout({
-  paymentId,
-  amountCents,
-  currency,
-}: {
-  paymentId: string;
-  amountCents: number;
-  currency: string;
-}) {
-  const clientId = requiredEnv("PAYPAL_CLIENT_ID");
-  const secret = requiredEnv("PAYPAL_SECRET");
-  const baseUrl = Deno.env.get("PAYPAL_BASE_URL") ??
-    "https://api-m.sandbox.paypal.com";
-  const returnUrl = requiredEnv("SUBSCRIPTION_PAYMENT_SUCCESS_URL");
-  const cancelUrl = requiredEnv("SUBSCRIPTION_PAYMENT_CANCEL_URL");
-
-  const tokenResponse = await fetch(`${baseUrl}/v1/oauth2/token`, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${btoa(`${clientId}:${secret}`)}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: "grant_type=client_credentials",
-  });
-  const tokenData = await tokenResponse.json();
-  if (!tokenResponse.ok || typeof tokenData.access_token !== "string") {
-    console.error("PayPal token error", tokenData);
-    throw new Error("PayPal token failed");
-  }
-
-  const orderResponse = await fetch(`${baseUrl}/v2/checkout/orders`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${tokenData.access_token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      intent: "CAPTURE",
-      purchase_units: [{
-        custom_id: paymentId,
-        amount: {
-          currency_code: currency.toUpperCase(),
-          value: (amountCents / 100).toFixed(2),
-        },
-      }],
-      application_context: {
-        return_url: returnUrl,
-        cancel_url: cancelUrl,
-      },
-    }),
-  });
-
-  const orderData = await orderResponse.json();
-  const approveLink = Array.isArray(orderData.links)
-    ? orderData.links.find((link: { rel?: string }) => link.rel === "approve")
-    : null;
-
-  if (!orderResponse.ok || typeof approveLink?.href !== "string") {
-    console.error("PayPal order error", orderData);
-    throw new Error("PayPal order failed");
-  }
-
-  return { checkoutId: orderData.id as string, url: approveLink.href };
 }
 
 function requiredEnv(name: string) {

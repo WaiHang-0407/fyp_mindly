@@ -14,6 +14,7 @@ class ListenerChatPage extends StatefulWidget {
   final String conversationId;
   final bool isListenerSide;
   final bool readOnly;
+  final String? readOnlyMessage;
 
   const ListenerChatPage({
     super.key,
@@ -21,6 +22,7 @@ class ListenerChatPage extends StatefulWidget {
     required this.conversationId,
     this.isListenerSide = false,
     this.readOnly = false,
+    this.readOnlyMessage,
   });
 
   @override
@@ -625,10 +627,10 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  child: const Text(
-                    'This session has ended.',
+                  child: Text(
+                    widget.readOnlyMessage ?? 'This session has ended.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54),
+                    style: const TextStyle(color: Colors.white54),
                   ),
                 )
               else

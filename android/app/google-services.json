@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "112773835422",
+    "project_id": "mindly-ada15",
+    "storage_bucket": "mindly-ada15.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:112773835422:android:8eca2ff6504ca9f984e98f",
+        "android_client_info": {
+          "package_name": "com.example.fyp_latest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhC1bKt_0KI6rW5aTXAm1AlU2fJ6YYcvw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

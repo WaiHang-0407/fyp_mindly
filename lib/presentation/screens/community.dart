@@ -489,6 +489,10 @@ class _CommunityPageState extends State<CommunityPage>
                                     ),
                                   ),
                                 ),
+                                if (post.authorIsPremium) ...[
+                                  const SizedBox(width: 6),
+                                  _premiumIcon(),
+                                ],
                                 if (_isListenerAuthor(post)) ...[
                                   const SizedBox(width: 8),
                                   _listenerBadge(),
@@ -748,6 +752,17 @@ class _CommunityPageState extends State<CommunityPage>
   bool _isListenerAuthor(Post post) {
     return post.authorRole == 'listener' ||
         post.authorRole == 'patient_listener';
+  }
+
+  Widget _premiumIcon() {
+    return const Tooltip(
+      message: 'Mindly Premium member',
+      child: Icon(
+        Icons.workspace_premium_outlined,
+        color: Color(0xFF9FE7D3),
+        size: 16,
+      ),
+    );
   }
 
   Widget _listenerBadge() {
