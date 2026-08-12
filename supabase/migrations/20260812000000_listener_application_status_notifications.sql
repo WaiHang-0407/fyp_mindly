@@ -1,8 +1,4 @@
--- Application approved/rejected -> notify the applicant.
--- Mirrors notify_listener_request_status() in 20260728002000_notifications_listener_chat.sql.
--- listener_applications.user_id references patients(id), which shares its
--- primary key with users(id), so it can be used directly as the
--- notifications.user_id recipient with no extra lookup.
+
 create or replace function public.notify_listener_application_status()
 returns trigger
 language plpgsql
