@@ -30,4 +30,7 @@ class DatabaseTables {
   static const supportSessions = 'support_sessions';
   static const contentReports = 'content_reports';
   static const notifications = 'notifications';
+  static const listener = 'listener';
+  static const listenerApplications = 'listener_applications';
+  static const listenerConversation = 'listener_conversation';
 }

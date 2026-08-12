@@ -7,6 +7,7 @@ import 'activity_paths.dart';
 import 'affirmations.dart';
 import 'community.dart';
 import 'daily_activities.dart';
+import 'listeners.dart';
 import 'notifications.dart';
 import 'reports.dart';
 import 'sponsorships.dart';
@@ -15,6 +16,7 @@ import 'users.dart';
 enum AdminSection {
   home,
   users,
+  listeners,
   reports,
   activityPaths,
   community,
@@ -42,17 +44,32 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   AdminSection _selectedSection = AdminSection.home;
+  bool _openListenerApplicationsOnNav = false;
 
   void _selectSection(AdminSection section) {
     setState(() {
       _selectedSection = section;
+      _openListenerApplicationsOnNav = false;
+    });
+  }
+
+  void _openListenerApplications() {
+    setState(() {
+      _selectedSection = AdminSection.listeners;
+      _openListenerApplicationsOnNav = true;
     });
   }
 
   Widget _contentForSection() {
     return switch (_selectedSection) {
-      AdminSection.home => const _HomeContent(),
+      AdminSection.home =>
+        _HomeContent(onOpenListenerApplications: _openListenerApplications),
       AdminSection.users => UsersPage(),
+      AdminSection.listeners => ListenersPage(
+          initialTab: _openListenerApplicationsOnNav
+              ? ListenersPageTab.applications
+              : ListenersPageTab.listeners,
+        ),
       AdminSection.reports => ReportsPage(),
       AdminSection.activityPaths => ActivityPathsPage(),
       AdminSection.community => CommunityPage(),
@@ -135,6 +152,12 @@ class _Sidebar extends StatelessWidget {
                   label: 'Users',
                   selected: selectedSection == AdminSection.users,
                   onTap: () => onSelectSection(AdminSection.users),
+                ),
+                _NavItem(
+                  icon: Icons.headset_mic_outlined,
+                  label: 'Listeners',
+                  selected: selectedSection == AdminSection.listeners,
+                  onTap: () => onSelectSection(AdminSection.listeners),
                 ),
                 _NavItem(
                   icon: Icons.report_outlined,
@@ -325,7 +348,9 @@ class _AdminProfile extends StatelessWidget {
 }
 
 class _HomeContent extends StatelessWidget {
-  const _HomeContent();
+  const _HomeContent({required this.onOpenListenerApplications});
+
+  final VoidCallback onOpenListenerApplications;
 
   @override
   Widget build(BuildContext context) {
@@ -343,7 +368,12 @@ class _HomeContent extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(flex: 3, child: _ReviewQueue()),
+                  Expanded(
+                    flex: 3,
+                    child: _ReviewQueue(
+                      onOpenListenerApplications: onOpenListenerApplications,
+                    ),
+                  ),
                   SizedBox(width: 22),
                   Expanded(flex: 2, child: _SystemPanel()),
                 ],
@@ -469,7 +499,9 @@ class _MetricCard extends StatelessWidget {
 }
 
 class _ReviewQueue extends StatelessWidget {
-  const _ReviewQueue();
+  const _ReviewQueue({required this.onOpenListenerApplications});
+
+  final VoidCallback onOpenListenerApplications;
 
   @override
   Widget build(BuildContext context) {
@@ -491,10 +523,23 @@ class _ReviewQueue extends StatelessWidget {
               ),
             ),
             SizedBox(height: 14),
-            _QueueRow(icon: Icons.article_outlined, title: 'Reported posts', status: 'Pending review'),
-            _QueueRow(icon: Icons.comment_outlined, title: 'Reported comments', status: 'Pending review'),
-            _QueueRow(icon: Icons.visibility_off_outlined, title: 'Hidden content', status: 'Ready for audit'),
-            _QueueRow(icon: Icons.history_outlined, title: 'User activity logs', status: 'Available soon'),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _QueueRow(
+                    icon: Icons.headset_mic_outlined,
+                    title: 'Listener applications',
+                    status: 'Review pending',
+                    onTap: onOpenListenerApplications,
+                  ),
+                  _QueueRow(icon: Icons.article_outlined, title: 'Reported posts', status: 'Pending review'),
+                  _QueueRow(icon: Icons.comment_outlined, title: 'Reported comments', status: 'Pending review'),
+                  _QueueRow(icon: Icons.visibility_off_outlined, title: 'Hidden content', status: 'Ready for audit'),
+                  _QueueRow(icon: Icons.history_outlined, title: 'User activity logs', status: 'Available soon'),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -507,15 +552,17 @@ class _QueueRow extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.status,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String status;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final row = Container(
       height: 58,
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Color(0xFFE8ECEA))),
@@ -525,12 +572,33 @@ class _QueueRow extends StatelessWidget {
           Icon(icon, color: Color(0xFF1F7A64), size: 22),
           SizedBox(width: 12),
           Expanded(
-            child: Text(title, style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
-          Text(status, style: TextStyle(color: Color(0xFF66736F), fontSize: 13)),
+          SizedBox(width: 8),
+          Text(
+            status,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Color(0xFF66736F), fontSize: 13),
+          ),
+          if (onTap != null) ...[
+            SizedBox(width: 8),
+            Icon(Icons.chevron_right, color: Color(0xFF66736F), size: 18),
+          ],
         ],
       ),
     );
+
+    if (onTap == null) {
+      return row;
+    }
+
+    return InkWell(onTap: onTap, child: row);
   }
 }
 
@@ -557,13 +625,21 @@ class _SystemPanel extends StatelessWidget {
               ),
             ),
             SizedBox(height: 14),
-            _AreaChip(label: 'Users'),
-            _AreaChip(label: 'Patients'),
-            _AreaChip(label: 'Posts and comments'),
-            _AreaChip(label: 'Reports'),
-            _AreaChip(label: 'Activities'),
-            _AreaChip(label: 'Sponsorships'),
-            _AreaChip(label: 'Logs'),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _AreaChip(label: 'Users'),
+                  _AreaChip(label: 'Listeners'),
+                  _AreaChip(label: 'Patients'),
+                  _AreaChip(label: 'Posts and comments'),
+                  _AreaChip(label: 'Reports'),
+                  _AreaChip(label: 'Activities'),
+                  _AreaChip(label: 'Sponsorships'),
+                  _AreaChip(label: 'Logs'),
+                ],
+              ),
+            ),
           ],
         ),
       ),
