@@ -270,40 +270,6 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
     await _loadMessages();
   }
 
-  Future<void> _confirmLeave() async {
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text('Leave chat?', style: TextStyle(color: Colors.white)),
-        content: const Text(
-          'Are you sure you want to leave this chat?',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.white54),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Leave',
-              style: TextStyle(color: Colors.redAccent),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (leave == true && mounted) {
-      Navigator.pop(context);
-    }
-  }
-
   Future<void> _confirmEndSession() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -495,26 +461,20 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
         ? widget.listener.name[0].toUpperCase()
         : '?';
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        await _confirmLeave();
-      },
-      child: GradientBackground(
-        child: Scaffold(
+    return GradientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              icon: Image.asset(
-                'assets/images/back.png',
-                height: 24,
-                width: 24,
-              ),
-              onPressed: _confirmLeave,
+          elevation: 0,
+          leading: IconButton(
+            icon: Image.asset(
+              'assets/images/back.png',
+              height: 24,
+              width: 24,
             ),
+            onPressed: () => Navigator.pop(context),
+          ),
             title: Row(
               children: [
                 CircleAvatar(
@@ -703,9 +663,10 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
+
+
 
   Future<bool> _showRatingPopup() async {
     int selectedRating = 0;

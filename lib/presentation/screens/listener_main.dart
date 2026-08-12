@@ -92,7 +92,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
             ),
 
             const SizedBox(height: 8),
-            _ratingStars(listener.rating),
+            _ratingStars(listener.rating, totalReviews: listener.totalReviews),
 
             const SizedBox(height: 16),
 
@@ -208,7 +208,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
     );
   }
 
-  Widget _ratingStars(double rating) {
+  Widget _ratingStars(double rating, {int? totalReviews}) {
     final fullStars = rating.floor().clamp(0, 5);
 
     return Row(
@@ -222,6 +222,13 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
           rating.toStringAsFixed(1),
           style: const TextStyle(color: Colors.white60, fontSize: 12),
         ),
+        if (totalReviews != null) ...[
+          const SizedBox(width: 4),
+          Text(
+            totalReviews == 1 ? '(1 review)' : '($totalReviews reviews)',
+            style: const TextStyle(color: Colors.white38, fontSize: 12),
+          ),
+        ],
       ],
     );
   }
@@ -248,7 +255,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
               ),
             ),
             const SizedBox(height: 8),
-            _ratingStars(listener.rating),
+            _ratingStars(listener.rating, totalReviews: listener.totalReviews),
             const SizedBox(height: 16),
             Text(
               listener.bio?.trim().isNotEmpty == true
@@ -342,7 +349,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  _ratingStars(listener.rating),
+                                  _ratingStars(listener.rating, totalReviews: listener.totalReviews),
                                   const SizedBox(height: 6),
                                   Text(
                                     _shortBio(listener.bio),

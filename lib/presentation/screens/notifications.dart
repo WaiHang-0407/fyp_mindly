@@ -12,6 +12,7 @@ import '../../repositories/listener_repository.dart';
 import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/gradient_background.dart';
+import 'apply_listener.dart';
 import 'community_activity_detail.dart';
 import 'listener_chat.dart';
 import 'post_detail.dart';
@@ -100,6 +101,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
       case 'listener_request_rejected':
         await _openListenerConversation(
           notification.data['conversation_id']?.toString(),
+        );
+        return;
+      case 'listener_application_approved':
+      case 'listener_application_rejected':
+        if (!mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ApplyListenerPage()),
         );
         return;
       default:
@@ -210,6 +219,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
         return Icons.check_circle_outline_rounded;
       case 'listener_request_rejected':
         return Icons.cancel_outlined;
+      case 'listener_application_approved':
+        return Icons.volunteer_activism_outlined;
+      case 'listener_application_rejected':
+        return Icons.cancel_outlined;
       case 'activity_registered':
         return Icons.event_available_outlined;
       case 'activity_cancelled':
@@ -227,12 +240,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
     switch (type) {
       case 'moderation_warning':
       case 'listener_request_rejected':
+      case 'listener_application_rejected':
       case 'activity_cancelled':
         return Colors.redAccent;
       case 'post_liked':
       case 'comment_liked':
         return Colors.redAccent;
       case 'listener_request_accepted':
+      case 'listener_application_approved':
       case 'activity_registered':
         return const Color(0xFF7CF29C);
       default:

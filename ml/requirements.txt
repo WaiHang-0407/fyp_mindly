@@ -1,0 +1,11 @@
+# Core pipeline
+datasets>=2.19.0,<3.0.0
+pandas>=2.0.0
+numpy>=1.26.0,<2.0.0
+scikit-learn>=1.4.0
+
+# Training / export (used by train.py, export_model.py)
+tensorflow>=2.15.0,<2.17.0
+
+# Evaluation reporting (used by evaluate.py)
+matplotlib>=3.8.0

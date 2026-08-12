@@ -5,6 +5,7 @@ import '../../models/daily_mood.dart';
 import '../../models/user_daily_activity.dart';
 import '../../repositories/daily_activity_repository.dart';
 import '../../repositories/daily_mood_repository.dart';
+import '../../repositories/user_role_repository.dart';
 import '../../services/affirmation_selection_service.dart';
 import '../../services/subscription_service.dart';
 import '../../theme/app_theme.dart';
@@ -12,6 +13,7 @@ import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/gradient_background.dart';
 import '../../widgets/notification_bell_button.dart';
 import '../../widgets/profile_menu_button.dart';
+import 'apply_listener.dart';
 import 'daily_activity_timer.dart';
 import 'subscription_plans.dart';
 
@@ -27,6 +29,7 @@ class _HomePatientPageState extends State<HomePatientPage> {
   final DailyActivityRepository _dailyActivityRepository =
       DailyActivityRepository();
   final SubscriptionService _subscriptionService = SubscriptionService();
+  final UserRoleRepository _userRoleRepository = UserRoleRepository();
   late final Future<SelectedAffirmation?> _affirmationFuture;
   String? _selectedDailyMood;
   bool _isDailyMoodSaving = false;
@@ -34,6 +37,8 @@ class _HomePatientPageState extends State<HomePatientPage> {
   bool _isDailyActivitiesLoading = true;
   bool _isCheckingSubscription = true;
   bool _hasActiveSubscription = false;
+  bool _isCheckingListenerMode = true;
+  bool _canAccessListenerMode = false;
 
   static const List<_DailyMoodOption> _dailyMoodOptions = [
     _DailyMoodOption('Low', Icons.cloud_outlined, Color(0xFFFF8A8A)),
@@ -50,6 +55,7 @@ class _HomePatientPageState extends State<HomePatientPage> {
     _loadDailyMood();
     _loadDailyActivities();
     _loadSubscriptionStatus();
+    _loadListenerModeAccess();
   }
 
   Future<void> _loadSubscriptionStatus() async {
@@ -62,10 +68,26 @@ class _HomePatientPageState extends State<HomePatientPage> {
     });
   }
 
+  Future<void> _loadListenerModeAccess() async {
+    final canAccess = await _userRoleRepository.canAccessListenerMode();
+    if (!mounted) return;
+    setState(() {
+      _canAccessListenerMode = canAccess;
+      _isCheckingListenerMode = false;
+    });
+  }
+
   void _openSubscriptionPlans() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SubscriptionPlansPage()),
+    );
+  }
+
+  void _openApplyListener() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ApplyListenerPage()),
     );
   }
 
@@ -293,6 +315,10 @@ class _HomePatientPageState extends State<HomePatientPage> {
                   if (!_isCheckingSubscription && !_hasActiveSubscription) ...[
                     const SizedBox(height: 18),
                     _SubscriptionPromoSection(onViewPlans: _openSubscriptionPlans),
+                  ],
+                  if (!_isCheckingListenerMode && !_canAccessListenerMode) ...[
+                    const SizedBox(height: 18),
+                    _ApplyListenerSection(onApply: _openApplyListener),
                   ],
                 ],
               ),
@@ -546,6 +572,85 @@ class _SubscriptionPromoSection extends StatelessWidget {
                     ),
                     child: const Text(
                       'View Plans',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ApplyListenerSection extends StatelessWidget {
+  final VoidCallback onApply;
+
+  const _ApplyListenerSection({required this.onApply});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: AppCard.decoration(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: const Color(0xFFB9A6FF).withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.volunteer_activism_outlined,
+              color: Color(0xFFB9A6FF),
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Become a Listener',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Support others on their mental health journey.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.68),
+                    fontSize: 12.5,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: onApply,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Apply Now',
                       style: TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),

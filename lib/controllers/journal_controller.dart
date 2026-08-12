@@ -5,12 +5,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/journal.dart';
 import '../repositories/journal_table_repository.dart';
-import '../services/emotion_analysis.dart';
+import '../services/emotion_detector.dart';
 import '../services/journal_encryption_service.dart';
 
 class JournalController {
   final JournalTableRepository _journalRepo = JournalTableRepository();
-  final EmotionAnalysisService _emotionService = EmotionAnalysisService();
+  final EmotionDetector _emotionDetector = EmotionDetector();
   final JournalEncryptionService _encryptionService =
       JournalEncryptionService();
   final supabase = Supabase.instance.client;
@@ -43,8 +43,7 @@ class JournalController {
     }
 
     try {
-      final analysis = await _emotionService.analyzeEmotion(content);
-      final emotion = analysis['emotion'] as String?;
+      final prediction = await _emotionDetector.predict(content);
 
       await _journalRepo.createJournal(
         patientId: userId,
@@ -52,7 +51,7 @@ class JournalController {
             ? null
             : _encryptionService.encryptText(title.trim()),
         contentEncrypted: _encryptionService.encryptText(content.trim()),
-        emotion: emotion ?? 'Unknown',
+        emotion: prediction.emotion,
       );
 
       return null;
@@ -78,8 +77,7 @@ class JournalController {
     }
 
     try {
-      final analysis = await _emotionService.analyzeEmotion(content);
-      final emotion = analysis['emotion'] as String?;
+      final prediction = await _emotionDetector.predict(content);
 
       await _journalRepo.updateJournal(
         journalId: journalId,
@@ -87,7 +85,7 @@ class JournalController {
             ? null
             : _encryptionService.encryptText(title.trim()),
         contentEncrypted: _encryptionService.encryptText(content.trim()),
-        emotion: emotion ?? 'Unknown',
+        emotion: prediction.emotion,
       );
 
       return null;

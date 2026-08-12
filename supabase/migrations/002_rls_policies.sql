@@ -166,6 +166,6 @@ CREATE POLICY "Public view avatars" ON storage.objects
 FOR SELECT TO public 
 USING (bucket_id = 'avatars');
 
-CREATE POLICY "Users update own avatar" ON storage.objects 
-FOR UPDATE TO authenticated 
+CREATE POLICY "Users update own avatar" ON storage.objects
+FOR UPDATE TO authenticated
 USING (bucket_id = 'avatars');

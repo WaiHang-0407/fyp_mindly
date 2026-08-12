@@ -5,6 +5,7 @@ class ListenerModel {
   final String? profileUrl;
   final double rating;
   final int totalSessions;
+  final int totalReviews;
   final String status;
   final DateTime? createdAt;
   final String? introductionMessage;
@@ -16,6 +17,7 @@ class ListenerModel {
     this.profileUrl,
     required this.rating,
     required this.totalSessions,
+    this.totalReviews = 0,
     required this.status,
     this.createdAt,
     this.introductionMessage,
@@ -31,6 +33,7 @@ class ListenerModel {
           ? 5.0
           : double.parse(map['rating'].toString()),
       totalSessions: map['total_sessions'] ?? 0,
+      totalReviews: map['total_reviews'] ?? 0,
       status: map['status'] ?? 'available',
       createdAt: map['created_at'] != null
           ? DateTime.parse(map['created_at'])
