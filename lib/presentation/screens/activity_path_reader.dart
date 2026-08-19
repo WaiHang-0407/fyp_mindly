@@ -110,7 +110,7 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
           actions: [
             if (widget.onReport != null)
               IconButton(
-                icon: const Icon(Icons.more_vert, color: Colors.white),
+ icon: Icon(Icons.more_vert, color: context.colors.ink),
                 onPressed: _showPathOptions,
               ),
           ],
@@ -125,16 +125,16 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
   void _showPathOptions() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => SafeArea(
         child: ListTile(
-          leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
-          title: const Text(
+ leading: Icon(Icons.flag_outlined, color: context.colors.danger),
+ title: Text(
             'Report this activity path',
-            style: TextStyle(color: Colors.redAccent),
+            style: TextStyle(color: context.colors.danger),
           ),
           onTap: () {
             Navigator.pop(context);
@@ -164,13 +164,13 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
   }
 
   Widget _emptyState() {
-    return const Center(
+ return Center(
       child: Padding(
         padding: EdgeInsets.all(24),
         child: Text(
           'This activity path has no pages yet.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white70, fontSize: 15),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 15),
         ),
       ),
     );
@@ -190,16 +190,16 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
                 children: [
                   Text(
                     'Page ${_currentPage + 1} of ${_pages.length}',
-                    style: const TextStyle(
-                      color: Colors.white70,
+ style: TextStyle(
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const Spacer(),
                   Text(
                     '${(progress * 100).round()}%',
-                    style: const TextStyle(
-                      color: Colors.white70,
+ style: TextStyle(
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -211,8 +211,8 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 8,
-                  backgroundColor: Colors.white.withValues(alpha: 0.16),
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFF9FE7D3)),
+                  backgroundColor: context.colors.ink.withValues(alpha: 0.16),
+ valueColor: AlwaysStoppedAnimation(context.colors.accent),
                 ),
               ),
             ],
@@ -254,9 +254,9 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
                         ),
                   label: Text(_currentPage == 0 ? 'Close' : 'Back'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: context.colors.ink,
                     side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: context.colors.ink.withValues(alpha: 0.35),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -278,8 +278,8 @@ class _ActivityPathReaderPageState extends State<ActivityPathReaderPage> {
                     _currentPage == _pages.length - 1 ? 'Finish' : 'Next',
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF112650),
+                    backgroundColor: context.colors.ink,
+                    foregroundColor: context.colors.inkInverse,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -310,20 +310,20 @@ class _PathPageCard extends StatelessWidget {
           minHeight: MediaQuery.sizeOf(context).height * 0.56,
         ),
         padding: const EdgeInsets.all(20),
-        decoration: AppCard.decoration(radius: 28),
+        decoration: AppCard.decoration(context, radius: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFF7CF29C).withValues(alpha: 0.18),
+                color: context.colors.success.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 'Step ${page.pageNumber}',
-                style: const TextStyle(
-                  color: Color(0xFF7CF29C),
+ style: TextStyle(
+                  color: context.colors.success,
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                 ),
@@ -332,8 +332,8 @@ class _PathPageCard extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               page.title.isEmpty ? 'Untitled page' : page.title,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 24,
                 height: 1.15,
                 fontWeight: FontWeight.w900,
@@ -347,7 +347,7 @@ class _PathPageCard extends StatelessWidget {
             Text(
               page.body,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
+                color: context.colors.ink.withValues(alpha: 0.8),
                 fontSize: 16,
                 height: 1.55,
                 fontWeight: FontWeight.w500,
@@ -408,11 +408,11 @@ class _PageImages extends StatelessWidget {
                 child: Image.network(
                   imageUrl,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Padding(
+ errorBuilder: (_, __, ___) => Padding(
                     padding: EdgeInsets.all(32),
                     child: Text(
                       'Image unavailable',
-                      style: TextStyle(color: Colors.white70),
+                      style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                     ),
                   ),
                 ),
@@ -447,7 +447,7 @@ class _ImageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.08),
+      color: context.colors.ink.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -462,7 +462,7 @@ class _ImageTile extends StatelessWidget {
             child: Center(
               child: Icon(
                 Icons.broken_image_outlined,
-                color: Colors.white.withValues(alpha: 0.4),
+                color: context.colors.ink.withValues(alpha: 0.4),
               ),
             ),
           ),

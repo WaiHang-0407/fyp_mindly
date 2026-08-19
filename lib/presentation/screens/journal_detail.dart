@@ -60,36 +60,36 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
     final action = await showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Unsaved Changes',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
+ content: Text(
           'Would you like to save your journal before leaving?',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'cancel'),
-            child: const Text(
+ child: Text(
               'Cancel',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'discard'),
-            child: const Text(
+ child: Text(
               'Discard',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'save'),
-            child: const Text(
+ child: Text(
               'Save',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -157,32 +157,32 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Delete Journal',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
+ content: Text(
           'Are you sure you want to delete this journal?',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+ child: Text(
               'Cancel',
               style: TextStyle(
-                color: Colors.white54,
+                color: context.colors.ink.withValues(alpha: 0.54),
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Delete',
               style: TextStyle(
-                color: Colors.redAccent,
+                color: context.colors.danger,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -242,10 +242,10 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
 
                 const SizedBox(height: 4),
 
-                const Text(
+ Text(
                   'Daily reflection',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.colors.ink,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
@@ -264,7 +264,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                 Container(
                   height: 420,
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-                  decoration: AppCard.decoration(),
+                  decoration: AppCard.decoration(context, ),
                   child: Column(
                     children: [
                       Row(
@@ -273,15 +273,15 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                           Expanded(
                             child: TextField(
                               controller: _titleController,
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
                               decoration: InputDecoration(
                                 hintText: 'Title',
                                 hintStyle: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.4),
+                                  color: context.colors.ink.withValues(alpha: 0.4),
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -293,7 +293,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                             onPressed: _startVoiceInput,
                             icon: Icon(
                               Icons.mic,
-                              color: Colors.white.withValues(alpha: 0.6),
+                              color: context.colors.ink.withValues(alpha: 0.6),
                               size: 30,
                             ),
                           ),
@@ -306,15 +306,15 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                           maxLines: null,
                           expands: true,
                           textAlignVertical: TextAlignVertical.top,
-                          style: const TextStyle(
-                            color: Colors.white,
+ style: TextStyle(
+                            color: context.colors.ink,
                             fontSize: 16,
                             height: 1.5,
                           ),
                           decoration: InputDecoration(
                             hintText: 'Begin your journey through words.',
                             hintStyle: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: context.colors.ink.withValues(alpha: 0.4),
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             ),

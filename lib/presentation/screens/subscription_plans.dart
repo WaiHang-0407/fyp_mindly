@@ -57,19 +57,19 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Mindly Premium',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              const Text(
+ Text(
                 'See what changes with Premium',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.ink,
                   fontSize: 24,
                   height: 1.15,
                   fontWeight: FontWeight.w900,
@@ -79,7 +79,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               Text(
                 'Compare your current access with what unlocks after subscribing.',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: context.colors.ink.withValues(alpha: 0.72),
                   fontSize: 14,
                   height: 1.35,
                 ),
@@ -87,10 +87,10 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: AppCard.decoration(),
+                decoration: AppCard.decoration(context, ),
                 child: Column(
                   children: [
-                    const Row(
+ Row(
                       children: [
                         Expanded(flex: 3, child: SizedBox()),
                         Expanded(
@@ -99,7 +99,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                             'Free',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.white60,
+                              color: context.colors.ink.withValues(alpha: 0.60),
                               fontWeight: FontWeight.w800,
                               fontSize: 13,
                             ),
@@ -111,7 +111,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                             'Premium',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Color(0xFF9FE7D3),
+                              color: context.colors.accent,
                               fontWeight: FontWeight.w800,
                               fontSize: 13,
                             ),
@@ -120,7 +120,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Divider(color: Colors.white.withValues(alpha: 0.12)),
+                    Divider(color: context.colors.ink.withValues(alpha: 0.12)),
                     for (final feature in _features) ...[
                       const SizedBox(height: 10),
                       Row(
@@ -129,8 +129,8 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                             flex: 3,
                             child: Text(
                               feature.label,
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -157,7 +157,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                       if (feature != _features.last)
                         Divider(
                           height: 1,
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: context.colors.ink.withValues(alpha: 0.06),
                         ),
                     ],
                   ],
@@ -169,8 +169,8 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
                 child: ElevatedButton(
                   onPressed: _isStartingCheckout ? null : _startCheckout,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF112650),
+                    backgroundColor: context.colors.ink,
+                    foregroundColor: context.colors.inkInverse,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -188,9 +188,9 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               Center(
                 child: TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(
+ child: Text(
                     'Maybe later',
-                    style: TextStyle(color: Colors.white54),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                   ),
                 ),
               ),
@@ -213,14 +213,14 @@ class _FeatureMark extends StatelessWidget {
     if (!included) {
       return Icon(
         Icons.remove_rounded,
-        color: Colors.white.withValues(alpha: 0.3),
+        color: context.colors.ink.withValues(alpha: 0.3),
         size: 18,
       );
     }
 
     return Icon(
       Icons.check_rounded,
-      color: highlighted ? const Color(0xFF9FE7D3) : Colors.white70,
+      color: highlighted ? context.colors.accent : context.colors.ink.withValues(alpha: 0.70),
       size: 18,
     );
   }

@@ -3,6 +3,7 @@ import 'services/payment_deep_link_service.dart';
 import 'services/push_notification_service.dart';
 import 'services/supabase_service.dart';
 import 'theme/app_theme.dart';
+import 'theme/theme_mode_controller.dart';
 import 'presentation/screens/splash_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -12,6 +13,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await SupabaseService.initialize();
+  await ThemeModeController.instance.load();
 
   runApp(Mindly());
   await paymentDeepLinkService.start(navigatorKey);
@@ -23,12 +25,19 @@ class Mindly extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mindly',
-      navigatorKey: navigatorKey,
-      home: const SplashScreen(),
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.materialTheme,
+    return ListenableBuilder(
+      listenable: ThemeModeController.instance,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Mindly',
+          navigatorKey: navigatorKey,
+          home: const SplashScreen(),
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeModeController.instance.mode,
+        );
+      },
     );
   }
 }

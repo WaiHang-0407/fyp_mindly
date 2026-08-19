@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import '../../theme/app_colors.dart';
 
 import '../../models/user_daily_activity.dart';
 import '../../widgets/gradient_background.dart';
@@ -23,6 +25,7 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
   Timer? _timer;
   bool _isRunning = false;
   bool _isFinished = false;
+  YoutubePlayerController? _videoController;
 
   @override
   void initState() {
@@ -30,11 +33,23 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
     final minutes = widget.item.activity.durationMinutes ?? _defaultMinutes;
     _totalSeconds = minutes * 60;
     _remainingSeconds = _totalSeconds;
+
+    final videoUrl = widget.item.activity.videoUrl;
+    final videoId = videoUrl == null
+        ? null
+        : YoutubePlayer.convertUrlToId(videoUrl);
+    if (videoId != null) {
+      _videoController = YoutubePlayerController(
+        initialVideoId: videoId,
+        flags: const YoutubePlayerFlags(autoPlay: false, mute: false),
+      );
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _videoController?.dispose();
     super.dispose();
   }
 
@@ -78,28 +93,28 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Leave activity?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'Your timer is still running. If you leave now, this activity will not be marked as completed.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+ child: Text(
               'Keep going',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Leave',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
@@ -147,8 +162,8 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
               widget.item.activity.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -165,12 +180,27 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                  if (_videoController != null) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: YoutubePlayer(
+                        controller: _videoController!,
+                        showVideoProgressIndicator: true,
+                        progressIndicatorColor: context.colors.accent,
+                        progressColors: ProgressBarColors(
+                          playedColor: context.colors.accent,
+                          handleColor: context.colors.accent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                   if (widget.item.activity.description.isNotEmpty) ...[
                     Text(
                       widget.item.activity.description,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
+ style: TextStyle(
+                        color: context.colors.ink.withValues(alpha: 0.70),
                         fontSize: 14,
                         height: 1.4,
                       ),
@@ -190,11 +220,11 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                           child: CircularProgressIndicator(
                             value: progress.clamp(0.0, 1.0),
                             strokeWidth: 10,
-                            backgroundColor: Colors.white.withValues(
+                            backgroundColor: context.colors.ink.withValues(
                               alpha: 0.12,
                             ),
-                            valueColor: const AlwaysStoppedAnimation(
-                              Color(0xFF9FE7D3),
+ valueColor: AlwaysStoppedAnimation(
+                              context.colors.accent,
                             ),
                           ),
                         ),
@@ -203,8 +233,8 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                           children: [
                             Text(
                               _formatTime(_remainingSeconds),
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 40,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -217,7 +247,7 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                                   ? 'In progress'
                                   : 'Ready when you are',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.62),
+                                color: context.colors.ink.withValues(alpha: 0.62),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -234,8 +264,8 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                       child: ElevatedButton(
                         onPressed: () => Navigator.pop(context, true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF112650),
+                          backgroundColor: context.colors.ink,
+                          foregroundColor: context.colors.inkInverse,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -260,9 +290,9 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                             icon: const Icon(Icons.replay),
                             label: const Text('Reset'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
+                              foregroundColor: context.colors.ink,
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.35),
+                                color: context.colors.ink.withValues(alpha: 0.35),
                               ),
                               padding: const EdgeInsets.symmetric(
                                 vertical: 14,
@@ -282,8 +312,8 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                             ),
                             label: Text(_isRunning ? 'Pause' : 'Start'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: const Color(0xFF112650),
+                              backgroundColor: context.colors.ink,
+                              foregroundColor: context.colors.inkInverse,
                               padding: const EdgeInsets.symmetric(
                                 vertical: 14,
                               ),
@@ -298,9 +328,9 @@ class _DailyActivityTimerPageState extends State<DailyActivityTimerPage> {
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text(
+ child: Text(
                         'Mark as done now',
-                        style: TextStyle(color: Colors.white54),
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                       ),
                     ),
                   ],

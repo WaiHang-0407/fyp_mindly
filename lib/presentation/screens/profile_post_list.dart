@@ -55,7 +55,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
   IconData get _heroIcon =>
       _isSaved ? Icons.bookmark_rounded : Icons.archive_rounded;
   Color get _accent =>
-      _isSaved ? const Color(0xFFFFC857) : const Color(0xFF9FE7D3);
+      _isSaved ? const Color(0xFFFFC857) : context.colors.accent;
 
   @override
   void initState() {
@@ -89,8 +89,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
           ),
           title: Text(
             _title,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -98,8 +98,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         body: _controller.isLoading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
-                color: const Color(0xFF10182E),
-                backgroundColor: Colors.white,
+                color: context.colors.inkInverse,
+                backgroundColor: context.colors.ink,
                 onRefresh: _refresh,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -121,7 +121,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
   Widget _summaryCard(int count) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: AppCard.decoration(emphasized: true),
+      decoration: AppCard.decoration(context, emphasized: true),
       child: Row(
         children: [
           Container(
@@ -140,8 +140,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
               children: [
                 Text(
                   '$count ${count == 1 ? 'post' : 'posts'}',
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
@@ -150,7 +150,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
                 Text(
                   _subtitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.68),
+                    color: context.colors.ink.withValues(alpha: 0.68),
                     height: 1.35,
                   ),
                 ),
@@ -166,7 +166,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
     return Container(
       margin: const EdgeInsets.only(top: 42),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 34),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         children: [
           Container(
@@ -181,8 +181,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
           const SizedBox(height: 18),
           Text(
             _emptyTitle,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -192,7 +192,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
             _emptyMessage,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.62),
+              color: context.colors.ink.withValues(alpha: 0.62),
               height: 1.4,
             ),
           ),
@@ -207,7 +207,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppCard.radius),
@@ -234,8 +234,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
                   post.content,
                   maxLines: images.isEmpty ? 6 : 4,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 15,
                     height: 1.45,
                     fontWeight: FontWeight.w500,
@@ -266,11 +266,11 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
       children: [
         CircleAvatar(
           radius: 20,
-          backgroundColor: Colors.white.withValues(alpha: 0.16),
+          backgroundColor: context.colors.ink.withValues(alpha: 0.16),
           child: Text(
             name.characters.first.toUpperCase(),
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -284,8 +284,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+ style: TextStyle(
+                  color: context.colors.ink,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -293,7 +293,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
               Text(
                 _formatDate(post.createdAt),
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: context.colors.ink.withValues(alpha: 0.6),
                   fontSize: 12,
                 ),
               ),
@@ -303,7 +303,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         _statusPill(),
         const SizedBox(width: 2),
         IconButton(
-          icon: Icon(Icons.more_horiz, color: Colors.white.withValues(alpha: 0.6)),
+          icon: Icon(Icons.more_horiz, color: context.colors.ink.withValues(alpha: 0.6)),
           onPressed: () => _showOptions(post, isOwn),
         ),
       ],
@@ -368,8 +368,8 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
                               ),
                               child: Text(
                                 '+${images.length - 3}',
-                                style: const TextStyle(
-                                  color: Colors.white,
+ style: TextStyle(
+                                  color: context.colors.ink,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -397,11 +397,11 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         height: double.infinity,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Container(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: context.colors.ink.withValues(alpha: 0.08),
           alignment: Alignment.center,
           child: Icon(
             Icons.broken_image_outlined,
-            color: Colors.white.withValues(alpha: 0.38),
+            color: context.colors.ink.withValues(alpha: 0.38),
           ),
         ),
       ),
@@ -418,7 +418,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         Text(
           'View details',
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.85),
+            color: context.colors.ink.withValues(alpha: 0.85),
             fontSize: 12,
             fontWeight: FontWeight.w800,
           ),
@@ -426,7 +426,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
         const SizedBox(width: 4),
         Icon(
           Icons.arrow_forward_ios_rounded,
-          color: Colors.white.withValues(alpha: 0.85),
+          color: context.colors.ink.withValues(alpha: 0.85),
           size: 12,
         ),
       ],
@@ -437,12 +437,12 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: Colors.white.withValues(alpha: 0.72), size: 17),
+        Icon(icon, color: context.colors.ink.withValues(alpha: 0.72), size: 17),
         const SizedBox(width: 5),
         Text(
           value,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.72),
+            color: context.colors.ink.withValues(alpha: 0.72),
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
@@ -473,7 +473,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
   void _showOptions(Post post, bool isOwn) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
@@ -486,7 +486,7 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.ink.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -494,11 +494,11 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
               ListTile(
                 leading: Icon(
                   _isSaved ? Icons.archive_outlined : Icons.unarchive_outlined,
-                  color: Colors.white70,
+                  color: context.colors.ink.withValues(alpha: 0.70),
                 ),
                 title: Text(
                   _isSaved ? 'Archive post' : 'Unarchive post',
-                  style: const TextStyle(color: Colors.white70),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                 ),
                 onTap: () async {
                   Navigator.pop(context);
@@ -507,13 +507,13 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
               ),
             if (isOwn && !_isSaved)
               ListTile(
-                leading: const Icon(
+ leading: Icon(
                   Icons.delete_outline,
-                  color: Colors.redAccent,
+                  color: context.colors.danger,
                 ),
-                title: const Text(
+ title: Text(
                   'Delete post',
-                  style: TextStyle(color: Colors.redAccent),
+                  style: TextStyle(color: context.colors.danger),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -522,13 +522,13 @@ class _ProfilePostListPageState extends State<ProfilePostListPage> {
               ),
             if (!isOwn && _isSaved)
               ListTile(
-                leading: const Icon(
+ leading: Icon(
                   Icons.visibility_off_outlined,
-                  color: Colors.white70,
+                  color: context.colors.ink.withValues(alpha: 0.70),
                 ),
-                title: const Text(
+ title: Text(
                   'Hide from saved posts',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                 ),
                 onTap: () async {
                   Navigator.pop(context);

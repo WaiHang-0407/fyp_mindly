@@ -94,9 +94,9 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Edit Listener Profile',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: _isLoading
@@ -109,7 +109,7 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
                     children: [
                       Container(
                         padding: const EdgeInsets.all(16),
-                        decoration: AppCard.decoration(),
+                        decoration: AppCard.decoration(context, ),
                         child: Column(
                           children: [
                             _buildTextField(
@@ -131,8 +131,8 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
                             const SizedBox(height: 16),
                             DropdownButtonFormField<String>(
                               initialValue: _selectedStatus,
-                              dropdownColor: const Color(0xFF1A2340),
-                              style: const TextStyle(color: Colors.white),
+                              dropdownColor: context.colors.dialogSurface,
+ style: TextStyle(color: context.colors.ink),
                               decoration: _inputDecoration('Status'),
                               items: _statusOptions.map((status) {
                                 return DropdownMenuItem<String>(
@@ -163,7 +163,7 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
                         height: 48,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.white,
+                            foregroundColor: context.colors.ink,
                             backgroundColor: const Color(0xFF4C7CF3),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -189,7 +189,7 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
   }) {
     return TextFormField(
       controller: controller,
-      style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
       decoration: _inputDecoration(label),
       maxLines: maxLines,
       validator: validator,
@@ -199,13 +199,13 @@ class _ListenerEditProfilePageState extends State<ListenerEditProfilePage> {
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white70),
+ labelStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
       border: const OutlineInputBorder(),
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.white24),
+ enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.24)),
       ),
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.white70),
+ focusedBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.70)),
       ),
     );
   }

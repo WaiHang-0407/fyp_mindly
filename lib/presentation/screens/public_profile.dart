@@ -139,8 +139,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
           ),
           title: Text(
             _isOwnProfile ? 'My Profile' : 'Profile',
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -154,15 +154,15 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     children: [
                       CircleAvatar(
                         radius: 36,
-                        backgroundColor: Colors.white24,
+                        backgroundColor: context.colors.ink.withValues(alpha: 0.24),
                         backgroundImage: patient?.avatarUrl != null
                             ? NetworkImage(patient!.avatarUrl!)
                             : null,
                         child: patient?.avatarUrl == null
                             ? Text(
                                 name.isNotEmpty ? name[0].toUpperCase() : 'A',
-                                style: const TextStyle(
-                                  color: Colors.white,
+ style: TextStyle(
+                                  color: context.colors.ink,
                                   fontSize: 26,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -176,8 +176,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           children: [
                             Text(
                               name,
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -185,8 +185,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             const SizedBox(height: 6),
                             Text(
                               '${posts.length} public posts',
-                              style: const TextStyle(
-                                color: Colors.white54,
+ style: TextStyle(
+                                color: context.colors.ink.withValues(alpha: 0.54),
                                 fontSize: 13,
                               ),
                             ),
@@ -219,8 +219,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                         onPressed: isFollowSaving ? null : _toggleFollow,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: isFollowing
-                              ? Colors.white.withValues(alpha: 0.12)
-                              : Colors.white,
+                              ? context.colors.ink.withValues(alpha: 0.12)
+                              : context.colors.ink,
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -230,8 +230,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           isFollowing ? 'Following' : 'Follow',
                           style: TextStyle(
                             color: isFollowing
-                                ? Colors.white70
-                                : Colors.black87,
+                                ? context.colors.ink.withValues(alpha: 0.70)
+                                : context.colors.inkInverse,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -270,22 +270,22 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     patient?.favActivity,
                   ),
                   const SizedBox(height: 18),
-                  const Text(
+ Text(
                     'Public Posts',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.colors.ink,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 10),
                   if (posts.isEmpty)
-                    const Padding(
+ Padding(
                       padding: EdgeInsets.only(top: 24),
                       child: Text(
                         'No public posts yet.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white54),
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                       ),
                     )
                   else
@@ -302,16 +302,16 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white54, size: 16),
+          Icon(icon, color: context.colors.ink.withValues(alpha: 0.54), size: 16),
           const SizedBox(width: 8),
           Text(
             '$label: ',
-            style: const TextStyle(color: Colors.white38, fontSize: 13),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 13),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 13),
             ),
           ),
         ],
@@ -327,7 +327,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
     final text = Text(
       '$count $label',
       style: TextStyle(
-        color: _isOwnProfile ? Colors.white : Colors.white54,
+        color: _isOwnProfile ? context.colors.ink : context.colors.ink.withValues(alpha: 0.54),
         fontSize: 12,
         fontWeight: _isOwnProfile ? FontWeight.w700 : FontWeight.w400,
       ),
@@ -355,7 +355,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppCard.radius),
@@ -376,7 +376,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                 Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                      backgroundColor: context.colors.ink.withValues(alpha: 0.16),
                       radius: 21,
                       backgroundImage: post.authorAvatarUrl?.trim().isNotEmpty ==
                               true
@@ -392,8 +392,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                               authorName.isNotEmpty
                                   ? authorName[0].toUpperCase()
                                   : 'A',
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -410,8 +410,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                   authorName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+ style: TextStyle(
+                                    color: context.colors.ink,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -430,7 +430,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           Text(
                             _timeAgo(post.createdAt),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.52),
+                              color: context.colors.ink.withValues(alpha: 0.52),
                               fontSize: 12,
                             ),
                           ),
@@ -442,8 +442,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                 const SizedBox(height: 14),
                 Text(
                   post.content,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 15,
                     height: 1.42,
                     fontWeight: FontWeight.w500,
@@ -462,15 +462,15 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           : Icons.favorite_border_rounded,
                       label: '${post.likeCount}',
                       color: post.isLiked
-                          ? Colors.redAccent
-                          : Colors.white.withValues(alpha: 0.72),
+                          ? context.colors.danger
+                          : context.colors.ink.withValues(alpha: 0.72),
                       onTap: () => _toggleLike(post),
                     ),
                     const SizedBox(width: 14),
                     _postAction(
                       icon: Icons.chat_bubble_outline_rounded,
                       label: '${post.commentCount}',
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: context.colors.ink.withValues(alpha: 0.72),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -491,7 +491,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             : Icons.bookmark_border_rounded,
                         color: post.isSaved
                             ? const Color(0xFFFFB020)
-                            : Colors.white.withValues(alpha: 0.72),
+                            : context.colors.ink.withValues(alpha: 0.72),
                       ),
                       onPressed: () => _toggleSave(post),
                     ),
@@ -547,8 +547,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     child: Center(
                       child: Text(
                         '+${imageUrls.length - 4}',
-                        style: const TextStyle(
-                          color: Colors.white,
+ style: TextStyle(
+                          color: context.colors.ink,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -649,11 +649,11 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
   }
 
   Widget _premiumIcon() {
-    return const Tooltip(
+ return Tooltip(
       message: 'Mindly Premium member',
       child: Icon(
         Icons.workspace_premium_outlined,
-        color: Color(0xFF9FE7D3),
+        color: context.colors.accent,
         size: 16,
       ),
     );
@@ -727,8 +727,8 @@ class _FollowListPageState extends State<_FollowListPage> {
           ),
           title: Text(
             _title,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -741,7 +741,7 @@ class _FollowListPageState extends State<_FollowListPage> {
                   widget.showFollowers
                       ? 'No followers yet.'
                       : 'Not following anyone yet.',
-                  style: const TextStyle(color: Colors.white60),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60)),
                 ),
               )
             : RefreshIndicator(
@@ -764,7 +764,7 @@ class _FollowListPageState extends State<_FollowListPage> {
     final avatarUrl = patient.avatarUrl?.trim();
 
     return Container(
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppCard.smallRadius),
@@ -785,15 +785,15 @@ class _FollowListPageState extends State<_FollowListPage> {
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: Colors.white.withValues(alpha: 0.16),
+                  backgroundColor: context.colors.ink.withValues(alpha: 0.16),
                   backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
                       ? NetworkImage(avatarUrl)
                       : null,
                   child: avatarUrl == null || avatarUrl.isEmpty
                       ? Text(
                           name.isNotEmpty ? name[0].toUpperCase() : 'A',
-                          style: const TextStyle(
-                            color: Colors.white,
+ style: TextStyle(
+                            color: context.colors.ink,
                             fontWeight: FontWeight.bold,
                           ),
                         )
@@ -808,8 +808,8 @@ class _FollowListPageState extends State<_FollowListPage> {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+ style: TextStyle(
+                          color: context.colors.ink,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
@@ -819,7 +819,7 @@ class _FollowListPageState extends State<_FollowListPage> {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: context.colors.ink.withValues(alpha: 0.5),
                 ),
               ],
             ),

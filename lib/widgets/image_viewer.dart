@@ -1,5 +1,6 @@
 // widgets/image_viewer.dart
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class ImageViewer extends StatefulWidget {
   final List<String> imageUrls;
@@ -45,7 +46,7 @@ class _ImageViewerState extends State<ImageViewer> {
         title: widget.imageUrls.length > 1
             ? Text(
                 '${_currentIndex + 1} / ${widget.imageUrls.length}',
-                style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
               )
             : null,
       ),
@@ -63,12 +64,12 @@ class _ImageViewerState extends State<ImageViewer> {
               fit: BoxFit.contain,
               loadingBuilder: (_, child, progress) => progress == null
                   ? child
-                  : const Center(
-                      child: CircularProgressIndicator(color: Colors.white),
+ : Center(
+                      child: CircularProgressIndicator(color: context.colors.ink),
                     ),
-              errorBuilder: (_, __, ___) => const Icon(
+ errorBuilder: (_, __, ___) => Icon(
                 Icons.broken_image,
-                color: Colors.white54,
+                color: context.colors.ink.withValues(alpha: 0.54),
                 size: 60,
               ),
             ),
@@ -90,7 +91,7 @@ class _ImageViewerState extends State<ImageViewer> {
                     width: _currentIndex == i ? 16 : 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: _currentIndex == i ? Colors.white : Colors.white38,
+                      color: _currentIndex == i ? context.colors.ink : context.colors.ink.withValues(alpha: 0.38),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),

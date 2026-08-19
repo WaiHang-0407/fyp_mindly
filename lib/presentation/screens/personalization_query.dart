@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/gradient_background.dart';
 import '../../controllers/profile_controller.dart';
 import '../../main.dart';
@@ -123,7 +124,7 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
 
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.redAccent),
+      SnackBar(content: Text(msg), backgroundColor: context.colors.danger),
     );
   }
 
@@ -156,15 +157,15 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
               // Header
               Text(
                 "Hi, ${widget.userName}!",
-                style: const TextStyle(
+ style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: context.colors.ink,
                 ),
               ),
-              const Text(
+ Text(
                 "now let's build your space",
-                style: TextStyle(fontSize: 18, color: Colors.white70),
+                style: TextStyle(fontSize: 18, color: context.colors.ink.withValues(alpha: 0.70)),
               ),
               const SizedBox(height: 24),
 
@@ -179,8 +180,8 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
                     height: 8,
                     decoration: BoxDecoration(
                       color: _step == i
-                          ? Colors.white
-                          : Colors.white.withOpacity(0.35),
+                          ? context.colors.ink
+                          : context.colors.ink.withOpacity(0.35),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -212,7 +213,7 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
                           width: 56,
                           height: 56,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.colors.ink,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
@@ -223,11 +224,11 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
                             ],
                           ),
                           child: _isLoading
-                              ? const Padding(
-                                  padding: EdgeInsets.all(16),
+                              ? Padding(
+                                  padding: const EdgeInsets.all(16),
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.black54,
+                                    color: context.colors.inkInverse,
                                   ),
                                 )
                               : const Icon(
@@ -239,10 +240,10 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Center(
+ Center(
                       child: Text(
                         "You can change or add later",
-                        style: TextStyle(color: Colors.white54, fontSize: 13),
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 13),
                       ),
                     ),
                   ],
@@ -298,9 +299,9 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
       children: [
         Text(
           question,
-          style: const TextStyle(
+ style: TextStyle(
             fontSize: 16,
-            color: Colors.white,
+            color: context.colors.ink,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -332,13 +333,13 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
                 duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withOpacity(0.25)
-                      : Colors.white.withOpacity(0.08),
+                      ? context.colors.ink.withOpacity(0.25)
+                      : context.colors.ink.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
-                        ? Colors.white
-                        : Colors.white.withOpacity(0.2),
+                        ? context.colors.ink
+                        : context.colors.ink.withOpacity(0.2),
                     width: 1.5,
                   ),
                 ),
@@ -357,8 +358,8 @@ class _PersonalizationQueryState extends State<PersonalizationQuery>
                       const SizedBox(width: 8),
                       Text(
                         option['label']!,
-                        style: const TextStyle(
-                          color: Colors.white,
+ style: TextStyle(
+                          color: context.colors.ink,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),

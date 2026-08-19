@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 import '../controllers/notification_controller.dart';
 import '../presentation/screens/notifications.dart';
@@ -39,7 +40,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Icon(Icons.notifications_outlined, color: Colors.white),
+ Icon(Icons.notifications_outlined, color: context.colors.ink),
           if (unread > 0)
             Positioned(
               right: -4,
@@ -48,15 +49,15 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
                 decoration: BoxDecoration(
-                  color: Colors.redAccent,
+                  color: context.colors.danger,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: const Color(0xFF113468), width: 1.5),
                 ),
                 child: Text(
                   unread > 9 ? '9+' : '$unread',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                     height: 1.3,

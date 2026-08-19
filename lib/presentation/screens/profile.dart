@@ -87,7 +87,7 @@ class _ProfilePageState extends State<ProfilePage> {
   void _showAvatarOptions() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -100,15 +100,15 @@ class _ProfilePageState extends State<ProfilePage> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.ink.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.white70),
-              title: const Text(
+ leading: Icon(Icons.photo_library, color: context.colors.ink.withValues(alpha: 0.70)),
+ title: Text(
                 'Choose from gallery',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -116,10 +116,10 @@ class _ProfilePageState extends State<ProfilePage> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.white70),
-              title: const Text(
+ leading: Icon(Icons.camera_alt, color: context.colors.ink.withValues(alpha: 0.70)),
+ title: Text(
                 'Take a photo',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -154,9 +154,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   onPressed: () => Navigator.pop(context),
                 ),
-          title: const Text(
+ title: Text(
             'Community Profile',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         bottomNavigationBar: widget.useListenerBottomNav
@@ -175,7 +175,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           children: [
                             CircleAvatar(
                               radius: 42,
-                              backgroundColor: Colors.white24,
+                              backgroundColor: context.colors.ink.withValues(alpha: 0.24),
                               backgroundImage: patient?.avatarUrl != null
                                   ? NetworkImage(patient!.avatarUrl!)
                                   : null,
@@ -184,8 +184,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                       name.isNotEmpty
                                           ? name[0].toUpperCase()
                                           : 'A',
-                                      style: const TextStyle(
-                                        color: Colors.white,
+ style: TextStyle(
+                                        color: context.colors.ink,
                                         fontSize: 28,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -198,9 +198,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                   backgroundColor: Colors.black.withValues(
                                     alpha: 0.5,
                                   ),
-                                  child: const CircularProgressIndicator(
+ child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: context.colors.ink,
                                   ),
                                 ),
                               ),
@@ -209,14 +209,14 @@ class _ProfilePageState extends State<ProfilePage> {
                               right: 0,
                               child: Container(
                                 padding: const EdgeInsets.all(5),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
+ decoration: BoxDecoration(
+                                  color: context.colors.ink,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.camera_alt,
                                   size: 13,
-                                  color: Colors.black87,
+                                  color: context.colors.inkInverse,
                                 ),
                               ),
                             ),
@@ -230,8 +230,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           children: [
                             Text(
                               name,
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -364,15 +364,15 @@ class _ProfilePageState extends State<ProfilePage> {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+ style: TextStyle(
+            color: context.colors.ink,
             fontWeight: FontWeight.bold,
             fontSize: 16,
           ),
         ),
         Text(
           label,
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 11),
         ),
       ],
     );
@@ -397,8 +397,8 @@ class _ProfilePageState extends State<ProfilePage> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -407,7 +407,7 @@ class _ProfilePageState extends State<ProfilePage> {
           TextButton.icon(
             onPressed: onEdit,
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF9FE7D3),
+              foregroundColor: context.colors.accent,
               padding: const EdgeInsets.symmetric(horizontal: 10),
             ),
             icon: const Icon(Icons.edit_outlined, size: 16),
@@ -422,10 +422,10 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white54, size: 18),
+          Icon(icon, color: context.colors.ink.withValues(alpha: 0.54), size: 18),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -433,12 +433,12 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value == null || value.trim().isEmpty ? 'Not set' : value,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 14),
                 ),
               ],
             ),
@@ -459,10 +459,10 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: AppCard.decoration(radius: AppCard.smallRadius),
+        decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white54, size: 20),
+            Icon(icon, color: context.colors.ink.withValues(alpha: 0.54), size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -470,23 +470,23 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white70,
+ style: TextStyle(
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: Colors.white38, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
                   ),
                 ],
               ),
             ),
             if (onTap != null)
-              const Icon(
+ Icon(
                 Icons.arrow_forward_ios,
-                color: Colors.white38,
+                color: context.colors.ink.withValues(alpha: 0.38),
                 size: 16,
               ),
           ],
@@ -509,16 +509,16 @@ class _ProfilePageState extends State<ProfilePage> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1A2340),
+              backgroundColor: context.colors.dialogSurface,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                side: BorderSide(color: context.colors.ink.withValues(alpha: 0.12)),
               ),
-              title: const Text(
+ title: Text(
                 'Edit profile information',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.ink,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -527,8 +527,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: gender,
-                    dropdownColor: const Color(0xFF1A2340),
-                    style: const TextStyle(color: Colors.white),
+                    dropdownColor: context.colors.dialogSurface,
+ style: TextStyle(color: context.colors.ink),
                     decoration: _dialogInputDecoration('Gender'),
                     items: [
                       for (final option in _genderOptions)
@@ -560,9 +560,9 @@ class _ProfilePageState extends State<ProfilePage> {
                           : '${dob!.day}/${dob!.month}/${dob!.year}',
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: context.colors.ink,
                       side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.24),
+                        color: context.colors.ink.withValues(alpha: 0.24),
                       ),
                       minimumSize: const Size.fromHeight(48),
                     ),
@@ -571,7 +571,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   TextField(
                     controller: phoneController,
                     keyboardType: TextInputType.phone,
-                    style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                     decoration: _dialogInputDecoration('Phone number'),
                   ),
                 ],
@@ -624,16 +624,16 @@ class _ProfilePageState extends State<ProfilePage> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1A2340),
+              backgroundColor: context.colors.dialogSurface,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                side: BorderSide(color: context.colors.ink.withValues(alpha: 0.12)),
               ),
-              title: const Text(
+ title: Text(
                 'Edit preferences',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.ink,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -642,10 +642,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+ Text(
                       'Condition',
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: context.colors.ink.withValues(alpha: 0.70),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -673,8 +673,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
                       initialValue: favAnimal,
-                      dropdownColor: const Color(0xFF1A2340),
-                      style: const TextStyle(color: Colors.white),
+                      dropdownColor: context.colors.dialogSurface,
+ style: TextStyle(color: context.colors.ink),
                       decoration: _dialogInputDecoration('Favorite companion'),
                       items: [
                         for (final option in _animalOptions)
@@ -689,8 +689,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: favActivity,
-                      dropdownColor: const Color(0xFF1A2340),
-                      style: const TextStyle(color: Colors.white),
+                      dropdownColor: context.colors.dialogSurface,
+ style: TextStyle(color: context.colors.ink),
                       decoration: _dialogInputDecoration('Favorite activity'),
                       items: [
                         for (final option in _activityOptions)
@@ -748,16 +748,16 @@ class _ProfilePageState extends State<ProfilePage> {
   InputDecoration _dialogInputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.68)),
+      labelStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.68)),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.08),
+      fillColor: context.colors.ink.withValues(alpha: 0.08),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.14)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF9FE7D3)),
+ borderSide: BorderSide(color: context.colors.accent),
       ),
     );
   }

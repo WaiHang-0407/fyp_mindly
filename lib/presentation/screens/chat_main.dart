@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../controllers/chat_controller.dart';
 import '../../controllers/listener_controller.dart';
@@ -160,28 +161,28 @@ class _ChatMainPageState extends State<ChatMainPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Cancel request?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'This will remove your pending listener request.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+ child: Text(
               'Keep it',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Cancel request',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
@@ -247,7 +248,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
   void _showSubscriptionRequiredSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -258,18 +259,18 @@ class _ChatMainPageState extends State<ChatMainPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+ Text(
                 'Mindly Premium Required',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.ink,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+ Text(
                 'Subscribe to access listener support and premium activities.',
-                style: TextStyle(color: Colors.white60, fontSize: 13),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 13),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
@@ -313,7 +314,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
     final favAnimalKey = _animalKey(favAnimal);
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -323,10 +324,10 @@ class _ChatMainPageState extends State<ChatMainPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+ Text(
               'Choose a companion',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -351,13 +352,13 @@ class _ChatMainPageState extends State<ChatMainPage> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: isFav
-                          ? Colors.white.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.07),
+                          ? context.colors.ink.withValues(alpha: 0.2)
+                          : context.colors.ink.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isFav
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.15),
+                            ? context.colors.ink
+                            : context.colors.ink.withValues(alpha: 0.15),
                         width: 1.5,
                       ),
                     ),
@@ -372,8 +373,8 @@ class _ChatMainPageState extends State<ChatMainPage> {
                         const SizedBox(height: 6),
                         Text(
                           _labelForAnimal(animal),
-                          style: const TextStyle(
-                            color: Colors.white,
+ style: TextStyle(
+                            color: context.colors.ink,
                             fontSize: 11,
                           ),
                           textAlign: TextAlign.center,
@@ -413,10 +414,10 @@ class _ChatMainPageState extends State<ChatMainPage> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            title: const Text(
+ title: Text(
               'Chat',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -424,8 +425,8 @@ class _ChatMainPageState extends State<ChatMainPage> {
           ),
           floatingActionButton: FloatingActionButton(
             onPressed: _showAnimalPicker,
-            backgroundColor: Colors.white,
-            child: const Icon(Icons.add, color: Colors.black87),
+            backgroundColor: context.colors.ink,
+            child: Icon(Icons.add, color: context.colors.inkInverse),
           ),
           bottomNavigationBar: const BottomNavBar(currentIndex: 2),
           body: _controller.isLoading
@@ -449,10 +450,10 @@ class _ChatMainPageState extends State<ChatMainPage> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
+                              color: context.colors.ink.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.28),
+                                color: context.colors.ink.withValues(alpha: 0.28),
                               ),
                             ),
                             child: Row(
@@ -472,8 +473,8 @@ class _ChatMainPageState extends State<ChatMainPage> {
                                         children: [
                                           Text(
                                             'Mindly ${_labelForAnimal(favAnimalKey)}',
-                                            style: const TextStyle(
-                                              color: Colors.white,
+ style: TextStyle(
+                                              color: context.colors.ink,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 16,
                                             ),
@@ -501,19 +502,19 @@ class _ChatMainPageState extends State<ChatMainPage> {
                                           ),
                                         ],
                                       ),
-                                      const Text(
+ Text(
                                         'Your favourite companion',
                                         style: TextStyle(
-                                          color: Colors.white60,
+                                          color: context.colors.ink.withValues(alpha: 0.60),
                                           fontSize: 13,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const Icon(
+ Icon(
                                   Icons.chevron_right,
-                                  color: Colors.white54,
+                                  color: context.colors.ink.withValues(alpha: 0.54),
                                 ),
                               ],
                             ),
@@ -532,12 +533,12 @@ class _ChatMainPageState extends State<ChatMainPage> {
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(
+                            color: context.colors.ink.withValues(
                               alpha: _hasActiveSubscription ? 0.14 : 0.1,
                             ),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: Colors.white.withValues(
+                              color: context.colors.ink.withValues(
                                 alpha: _hasActiveSubscription ? 0.28 : 0.14,
                               ),
                             ),
@@ -550,10 +551,10 @@ class _ChatMainPageState extends State<ChatMainPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
+ Text(
                                       'Talk to a Listener',
                                       style: TextStyle(
-                                        color: Colors.white,
+                                        color: context.colors.ink,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
@@ -563,7 +564,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
                                           ? 'Premium access active'
                                           : 'Premium required',
                                       style: TextStyle(
-                                        color: Colors.white60,
+                                        color: context.colors.ink.withValues(alpha: 0.60),
                                         fontSize: 13,
                                       ),
                                     ),
@@ -574,7 +575,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
                                 _hasActiveSubscription
                                     ? Icons.chevron_right
                                     : Icons.lock_outline,
-                                color: Colors.white38,
+                                color: context.colors.ink.withValues(alpha: 0.38),
                               ),
                             ],
                           ),
@@ -583,14 +584,14 @@ class _ChatMainPageState extends State<ChatMainPage> {
                     ),
 
                     if (_activeListenerSessions.isNotEmpty) ...[
-                      const Padding(
+ Padding(
                         padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
                             'Your Listener Chats',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: context.colors.ink.withValues(alpha: 0.70),
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -612,14 +613,14 @@ class _ChatMainPageState extends State<ChatMainPage> {
 
                     // Sessions list
                     if (_controller.sessions.isNotEmpty) ...[
-                      const Padding(
+ Padding(
                         padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
                             'Your Companions',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: context.colors.ink.withValues(alpha: 0.70),
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -648,17 +649,17 @@ class _ChatMainPageState extends State<ChatMainPage> {
                                   height: 80,
                                 ),
                               const SizedBox(height: 12),
-                              const Text(
+ Text(
                                 'No conversations yet',
                                 style: TextStyle(
-                                  color: Colors.white54,
+                                  color: context.colors.ink.withValues(alpha: 0.54),
                                   fontSize: 15,
                                 ),
                               ),
-                              const Text(
+ Text(
                                 'Tap + to start chatting',
                                 style: TextStyle(
-                                  color: Colors.white38,
+                                  color: context.colors.ink.withValues(alpha: 0.38),
                                   fontSize: 13,
                                 ),
                               ),
@@ -711,9 +712,9 @@ class _ChatMainPageState extends State<ChatMainPage> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: context.colors.ink.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          border: Border.all(color: context.colors.ink.withValues(alpha: 0.14)),
         ),
         child: Row(
           children: [
@@ -725,11 +726,11 @@ class _ChatMainPageState extends State<ChatMainPage> {
             else
               CircleAvatar(
                 radius: 24,
-                backgroundColor: Colors.white.withValues(alpha: 0.18),
+                backgroundColor: context.colors.ink.withValues(alpha: 0.18),
                 child: Text(
                   firstLetter,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
                   ),
@@ -742,8 +743,8 @@ class _ChatMainPageState extends State<ChatMainPage> {
                 children: [
                   Text(
                     listenerName,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),
@@ -755,16 +756,16 @@ class _ChatMainPageState extends State<ChatMainPage> {
                         : 'Waiting for this listener to accept your request.',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
+ style: TextStyle(
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontSize: 12.5,
                       height: 1.3,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+ Text(
                     'Waiting for acceptance...',
-                    style: TextStyle(color: Colors.white60, fontSize: 12.5),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 12.5),
                   ),
                 ],
               ),
@@ -822,9 +823,9 @@ class _ChatMainPageState extends State<ChatMainPage> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: context.colors.ink.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          border: Border.all(color: context.colors.ink.withValues(alpha: 0.14)),
         ),
         child: Row(
           children: [
@@ -836,11 +837,11 @@ class _ChatMainPageState extends State<ChatMainPage> {
             else
               CircleAvatar(
                 radius: 22,
-                backgroundColor: Colors.white.withValues(alpha: 0.18),
+                backgroundColor: context.colors.ink.withValues(alpha: 0.18),
                 child: Text(
                   firstLetter,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -853,21 +854,21 @@ class _ChatMainPageState extends State<ChatMainPage> {
                 children: [
                   Text(
                     listenerName,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+ Text(
                     'Active listener session',
-                    style: TextStyle(color: Colors.white60, fontSize: 12.5),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 12.5),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.white38),
+ Icon(Icons.chevron_right, color: context.colors.ink.withValues(alpha: 0.38)),
           ],
         ),
       ),
@@ -884,37 +885,37 @@ class _ChatMainPageState extends State<ChatMainPage> {
         padding: const EdgeInsets.only(right: 20),
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: Colors.redAccent.withValues(alpha: 0.3),
+          color: context.colors.danger.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.delete_outline, color: Colors.redAccent),
+ child: Icon(Icons.delete_outline, color: context.colors.danger),
       ),
       confirmDismiss: (_) async {
         return await showDialog<bool>(
           context: context,
           builder: (_) => AlertDialog(
-            backgroundColor: const Color(0xFF1A2340),
-            title: const Text(
+            backgroundColor: context.colors.dialogSurface,
+ title: Text(
               'Delete conversation?',
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.ink),
             ),
             content: Text(
               'Your chat with ${_labelForAnimal(animal)} will be deleted.',
-              style: const TextStyle(color: Colors.white70),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text(
+ child: Text(
                   'Cancel',
-                  style: TextStyle(color: Colors.white54),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                 ),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text(
+ child: Text(
                   'Delete',
-                  style: TextStyle(color: Colors.redAccent),
+                  style: TextStyle(color: context.colors.danger),
                 ),
               ),
             ],
@@ -937,9 +938,9 @@ class _ChatMainPageState extends State<ChatMainPage> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: context.colors.ink.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            border: Border.all(color: context.colors.ink.withValues(alpha: 0.14)),
           ),
           child: Row(
             children: [
@@ -951,22 +952,22 @@ class _ChatMainPageState extends State<ChatMainPage> {
                   children: [
                     Text(
                       'Mindly ${_labelForAnimal(animal)}',
-                      style: const TextStyle(
-                        color: Colors.white,
+ style: TextStyle(
+                        color: context.colors.ink,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
                       _formatDate(session.createdAt),
-                      style: const TextStyle(
-                        color: Colors.white38,
+ style: TextStyle(
+                        color: context.colors.ink.withValues(alpha: 0.38),
                         fontSize: 12,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Colors.white38, size: 20),
+ Icon(Icons.chevron_right, color: context.colors.ink.withValues(alpha: 0.38), size: 20),
             ],
           ),
         ),

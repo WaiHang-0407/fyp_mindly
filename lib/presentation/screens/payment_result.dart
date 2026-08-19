@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 
 import '../../widgets/gradient_background.dart';
 import 'chat_main.dart';
@@ -12,7 +13,7 @@ class PaymentResultPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = isSuccess ? Icons.check_circle_outline : Icons.cancel_outlined;
-    final color = isSuccess ? Colors.greenAccent : Colors.redAccent;
+    final color = isSuccess ? Colors.greenAccent : context.colors.danger;
     final title = isSuccess ? 'Payment Successful' : 'Payment Cancelled';
     final message = isSuccess
         ? 'Your Mindly Premium access is being activated.'
@@ -33,8 +34,8 @@ class PaymentResultPage extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -43,8 +44,8 @@ class PaymentResultPage extends StatelessWidget {
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white70,
+ style: TextStyle(
+                    color: context.colors.ink.withValues(alpha: 0.70),
                     fontSize: 15,
                     height: 1.4,
                   ),
@@ -69,9 +70,9 @@ class PaymentResultPage extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Text(
+ child: Text(
                     'Back to Home',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
                 ),
               ],

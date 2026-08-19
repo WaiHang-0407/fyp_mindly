@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../presentation/screens/activity_history.dart';
@@ -8,6 +9,7 @@ import '../presentation/screens/profile.dart';
 import '../presentation/screens/profile_post_list.dart';
 import '../repositories/user_role_repository.dart';
 import '../services/auth_service.dart';
+import '../theme/theme_mode_controller.dart';
 
 /// Avatar button shown in every main tab's app bar (top right, next to the
 /// notification bell). Tapping it opens the shared profile bottom sheet
@@ -45,13 +47,13 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         final name = data?['name'] ?? 'A';
         return CircleAvatar(
           radius: 16,
-          backgroundColor: Colors.white24,
+          backgroundColor: context.colors.ink.withValues(alpha: 0.24),
           backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
           child: avatarUrl == null
               ? Text(
                   name[0].toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -65,7 +67,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
   void _showProfileMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -85,7 +87,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: context.colors.ink.withValues(alpha: 0.24),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -104,13 +106,13 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   ),
 
                 ListTile(
-                  leading: const Icon(
+ leading: Icon(
                     Icons.person_outline,
-                    color: Colors.white70,
+                    color: context.colors.ink.withValues(alpha: 0.70),
                   ),
-                  title: const Text(
+ title: Text(
                     'View My Profile',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
                   onTap: () => _openMenuPage(
                     ProfilePage(useListenerBottomNav: widget.useListenerBottomNav),
@@ -118,43 +120,67 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 ),
 
                 ListTile(
-                  leading: const Icon(Icons.history, color: Colors.white70),
-                  title: const Text(
+ leading: Icon(Icons.history, color: context.colors.ink.withValues(alpha: 0.70)),
+ title: Text(
                     'Activity History',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
                   onTap: () => _openMenuPage(const ActivityHistoryPage()),
                 ),
 
                 ListTile(
-                  leading: const Icon(
+ leading: Icon(
                     Icons.bookmark_border,
-                    color: Colors.white70,
+                    color: context.colors.ink.withValues(alpha: 0.70),
                   ),
-                  title: const Text(
+ title: Text(
                     'Saved Posts',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
                   onTap: () => _openMenuPage(const SavedPostsPage()),
                 ),
 
                 ListTile(
-                  leading: const Icon(
+ leading: Icon(
                     Icons.archive_outlined,
-                    color: Colors.white70,
+                    color: context.colors.ink.withValues(alpha: 0.70),
                   ),
-                  title: const Text(
+ title: Text(
                     'Archived Posts',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
                   onTap: () => _openMenuPage(const ArchivedPostsPage()),
                 ),
 
+                ListenableBuilder(
+                  listenable: ThemeModeController.instance,
+                  builder: (context, _) {
+                    final isDark =
+                        ThemeModeController.instance.mode == ThemeMode.dark;
+                    return SwitchListTile(
+                      secondary: Icon(
+                        isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                        color: context.colors.ink.withValues(alpha: 0.70),
+                      ),
+                      title: Text(
+                        'Dark Mode',
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
+                      ),
+                      value: isDark,
+                      onChanged: (value) {
+                        ThemeModeController.instance.setMode(
+                          value ? ThemeMode.dark : ThemeMode.light,
+                        );
+                      },
+                    );
+                  },
+                ),
+
                 ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.redAccent),
-                  title: const Text(
+ leading: Icon(Icons.logout, color: context.colors.danger),
+ title: Text(
                     'Logout',
-                    style: TextStyle(color: Colors.redAccent),
+                    style: TextStyle(color: context.colors.danger),
                   ),
                   onTap: _logout,
                 ),

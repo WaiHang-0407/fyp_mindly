@@ -36,9 +36,9 @@ class ActivityLogDetailPage extends StatelessWidget {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Activity',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: ListView(
@@ -46,8 +46,8 @@ class ActivityLogDetailPage extends StatelessWidget {
           children: [
             Text(
               log.displayAction,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -55,11 +55,14 @@ class ActivityLogDetailPage extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               _formatDate(log.createdAt),
-              style: const TextStyle(color: Colors.white54, fontSize: 13),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 13),
             ),
             const SizedBox(height: 18),
-            _statusPanel(),
-            if (post != null) ...[const SizedBox(height: 18), _postPreview()],
+            _statusPanel(context),
+            if (post != null) ...[
+              const SizedBox(height: 18),
+              _postPreview(context),
+            ],
             const SizedBox(height: 24),
             if (canOpenPost && post != null)
               SizedBox(
@@ -75,16 +78,16 @@ class ActivityLogDetailPage extends StatelessWidget {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: context.colors.ink,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'View Post',
                     style: TextStyle(
-                      color: Colors.black87,
+                      color: context.colors.inkInverse,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -96,14 +99,14 @@ class ActivityLogDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _statusPanel() {
+  Widget _statusPanel(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, color: Colors.white70, size: 20),
+ Icon(Icons.info_outline, color: context.colors.ink.withValues(alpha: 0.70), size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -111,8 +114,8 @@ class ActivityLogDetailPage extends StatelessWidget {
               children: [
                 Text(
                   statusTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -120,7 +123,7 @@ class ActivityLogDetailPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   statusMessage,
-                  style: const TextStyle(color: Colors.white60, fontSize: 13),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 13),
                 ),
               ],
             ),
@@ -130,11 +133,11 @@ class ActivityLogDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _postPreview() {
+  Widget _postPreview(BuildContext context) {
     final p = post!;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -142,18 +145,18 @@ class ActivityLogDetailPage extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.white24,
+                backgroundColor: context.colors.ink.withValues(alpha: 0.24),
                 child: Text(
                   (p.authorName ?? 'A')[0].toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+ style: TextStyle(color: context.colors.ink, fontSize: 12),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   p.authorName ?? 'Anonymous',
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -161,7 +164,7 @@ class ActivityLogDetailPage extends StatelessWidget {
               if (p.isDeleted || p.isArchived)
                 Text(
                   p.isDeleted ? 'Deleted' : 'Archived',
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
                 ),
             ],
           ),
@@ -170,7 +173,7 @@ class ActivityLogDetailPage extends StatelessWidget {
             p.content,
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 14),
           ),
         ],
       ),

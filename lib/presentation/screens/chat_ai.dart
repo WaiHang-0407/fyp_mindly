@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import '../../controllers/chat_controller.dart';
@@ -107,7 +108,7 @@ class _ChatAiPageState extends State<ChatAiPage> {
   void _showImageOptions() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -116,10 +117,10 @@ class _ChatAiPageState extends State<ChatAiPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.white),
-              title: const Text(
+ leading: Icon(Icons.camera_alt, color: context.colors.ink),
+ title: Text(
                 'Take a photo',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.ink),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -127,10 +128,10 @@ class _ChatAiPageState extends State<ChatAiPage> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.white),
-              title: const Text(
+ leading: Icon(Icons.photo_library, color: context.colors.ink),
+ title: Text(
                 'Choose from gallery',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.ink),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -164,15 +165,15 @@ class _ChatAiPageState extends State<ChatAiPage> {
                 children: [
                   Text(
                     'Mindly $_animalLabel',
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
-                  const Text(
+ Text(
                     'Always here for you',
-                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 11),
                   ),
                 ],
               ),
@@ -214,13 +215,13 @@ class _ChatAiPageState extends State<ChatAiPage> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
+                        color: context.colors.ink.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
                         '$_animalLabel is typing...',
-                        style: const TextStyle(
-                          color: Colors.white54,
+ style: TextStyle(
+                          color: context.colors.ink.withValues(alpha: 0.54),
                           fontStyle: FontStyle.italic,
                           fontSize: 13,
                         ),
@@ -244,13 +245,13 @@ class _ChatAiPageState extends State<ChatAiPage> {
                   config: Config(
                     height: 280,
                     emojiViewConfig: EmojiViewConfig(
-                      backgroundColor: const Color(0xFF1A2340),
+                      backgroundColor: context.colors.dialogSurface,
                     ),
-                    categoryViewConfig: const CategoryViewConfig(
-                      backgroundColor: Color(0xFF1A2340),
-                      iconColor: Colors.white54,
-                      iconColorSelected: Colors.white,
-                      indicatorColor: Colors.white,
+ categoryViewConfig: CategoryViewConfig(
+                      backgroundColor: context.colors.dialogSurface,
+                      iconColor: context.colors.ink.withValues(alpha: 0.54),
+                      iconColorSelected: context.colors.ink,
+                      indicatorColor: context.colors.ink,
                     ),
                   ),
                 ),
@@ -268,7 +269,7 @@ class _ChatAiPageState extends State<ChatAiPage> {
                       _showEmoji
                           ? Icons.keyboard
                           : Icons.emoji_emotions_outlined,
-                      color: Colors.white70,
+                      color: context.colors.ink.withValues(alpha: 0.70),
                     ),
                     onPressed: () {
                       setState(() => _showEmoji = !_showEmoji);
@@ -278,9 +279,9 @@ class _ChatAiPageState extends State<ChatAiPage> {
 
                   // Image button
                   IconButton(
-                    icon: const Icon(
+ icon: Icon(
                       Icons.image_outlined,
-                      color: Colors.white70,
+                      color: context.colors.ink.withValues(alpha: 0.70),
                     ),
                     onPressed: _showImageOptions,
                   ),
@@ -289,21 +290,21 @@ class _ChatAiPageState extends State<ChatAiPage> {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
+                        color: context.colors.ink.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.2),
+                          color: context.colors.ink.withOpacity(0.2),
                         ),
                       ),
                       child: TextField(
                         controller: _textController,
-                        style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                         maxLines: null,
                         textCapitalization: TextCapitalization.sentences,
                         onTap: () => setState(() => _showEmoji = false),
-                        decoration: const InputDecoration(
+ decoration: InputDecoration(
                           hintText: 'Type a message...',
-                          hintStyle: TextStyle(color: Colors.white38),
+                          hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 16,
@@ -325,15 +326,15 @@ class _ChatAiPageState extends State<ChatAiPage> {
                       height: 46,
                       decoration: BoxDecoration(
                         color: widget.controller.isSending
-                            ? Colors.white24
-                            : Colors.white,
+                            ? context.colors.ink.withValues(alpha: 0.24)
+                            : context.colors.ink,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.send_rounded,
                         color: widget.controller.isSending
-                            ? Colors.white54
-                            : Colors.black87,
+                            ? context.colors.ink.withValues(alpha: 0.54)
+                            : context.colors.inkInverse,
                         size: 20,
                       ),
                     ),
@@ -361,19 +362,19 @@ class _ChatAiPageState extends State<ChatAiPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: context.colors.ink.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
+                border: Border.all(color: context.colors.ink.withOpacity(0.1)),
               ),
-              child: const Row(
+ child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.block, color: Colors.white30, size: 14),
+                  Icon(Icons.block, color: context.colors.ink.withValues(alpha: 0.30), size: 14),
                   SizedBox(width: 6),
                   Text(
                     'Message deleted',
                     style: TextStyle(
-                      color: Colors.white30,
+                      color: context.colors.ink.withValues(alpha: 0.30),
                       fontStyle: FontStyle.italic,
                       fontSize: 13,
                     ),
@@ -407,8 +408,8 @@ class _ChatAiPageState extends State<ChatAiPage> {
                     : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: isUser
-                      ? Colors.white.withOpacity(0.25)
-                      : Colors.white.withOpacity(0.1),
+                      ? context.colors.ink.withOpacity(0.25)
+                      : context.colors.ink.withOpacity(0.1),
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(16),
                     topRight: const Radius.circular(16),
@@ -417,8 +418,8 @@ class _ChatAiPageState extends State<ChatAiPage> {
                   ),
                   border: Border.all(
                     color: isUser
-                        ? Colors.white.withOpacity(0.3)
-                        : Colors.white.withOpacity(0.1),
+                        ? context.colors.ink.withOpacity(0.3)
+                        : context.colors.ink.withOpacity(0.1),
                   ),
                 ),
                 child: msg.imageUrl != null
@@ -442,8 +443,8 @@ class _ChatAiPageState extends State<ChatAiPage> {
                       )
                     : Text(
                         msg.content,
-                        style: const TextStyle(
-                          color: Colors.white,
+ style: TextStyle(
+                          color: context.colors.ink,
                           fontSize: 14,
                         ),
                       ),
@@ -460,7 +461,7 @@ class _ChatAiPageState extends State<ChatAiPage> {
     final isUser = msg.role == 'user';
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -474,19 +475,19 @@ class _ChatAiPageState extends State<ChatAiPage> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.ink.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             if (isUser)
               ListTile(
-                leading: const Icon(
+ leading: Icon(
                   Icons.delete_outline,
-                  color: Colors.redAccent,
+                  color: context.colors.danger,
                 ),
-                title: const Text(
+ title: Text(
                   'Delete message',
-                  style: TextStyle(color: Colors.redAccent),
+                  style: TextStyle(color: context.colors.danger),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -495,17 +496,17 @@ class _ChatAiPageState extends State<ChatAiPage> {
               )
             else
               ListTile(
-                leading: const Icon(
+ leading: Icon(
                   Icons.visibility_off_outlined,
-                  color: Colors.white70,
+                  color: context.colors.ink.withValues(alpha: 0.70),
                 ),
-                title: const Text(
+ title: Text(
                   'Hide this reply',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                 ),
-                subtitle: const Text(
+ subtitle: Text(
                   'Only hidden from view, not deleted',
-                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -523,21 +524,21 @@ class _ChatAiPageState extends State<ChatAiPage> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Delete message?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'This message will be marked as deleted.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
+ child: Text(
               'Cancel',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
@@ -545,9 +546,9 @@ class _ChatAiPageState extends State<ChatAiPage> {
               Navigator.pop(context);
               widget.controller.deleteMessage(msg.id);
             },
-            child: const Text(
+ child: Text(
               'Delete',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
@@ -564,8 +565,8 @@ class _ChatAiPageState extends State<ChatAiPage> {
           const SizedBox(height: 16),
           Text(
             "Hi! I'm your $_animalLabel",
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -575,7 +576,7 @@ class _ChatAiPageState extends State<ChatAiPage> {
             "I'm here to listen and support you.\nFeel free to share anything.",
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withOpacity(0.6),
+              color: context.colors.ink.withOpacity(0.6),
               fontSize: 14,
             ),
           ),

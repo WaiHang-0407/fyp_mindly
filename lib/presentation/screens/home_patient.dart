@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../controllers/community_activity_controller.dart';
+import '../../models/community_activity.dart';
 import '../../models/daily_mood.dart';
 import '../../models/user_daily_activity.dart';
+import '../../repositories/community_activity_table_repository.dart';
 import '../../repositories/daily_activity_repository.dart';
 import '../../repositories/daily_mood_repository.dart';
 import '../../repositories/user_role_repository.dart';
@@ -14,8 +17,10 @@ import '../../widgets/gradient_background.dart';
 import '../../widgets/notification_bell_button.dart';
 import '../../widgets/profile_menu_button.dart';
 import 'apply_listener.dart';
+import 'community_activity_detail.dart';
 import 'daily_activity_timer.dart';
 import 'subscription_plans.dart';
+import 'weekly_report.dart';
 
 class HomePatientPage extends StatefulWidget {
   const HomePatientPage({super.key});
@@ -30,6 +35,8 @@ class _HomePatientPageState extends State<HomePatientPage> {
       DailyActivityRepository();
   final SubscriptionService _subscriptionService = SubscriptionService();
   final UserRoleRepository _userRoleRepository = UserRoleRepository();
+  final CommunityActivityRepository _communityActivityRepository =
+      CommunityActivityRepository();
   late final Future<SelectedAffirmation?> _affirmationFuture;
   String? _selectedDailyMood;
   bool _isDailyMoodSaving = false;
@@ -39,6 +46,8 @@ class _HomePatientPageState extends State<HomePatientPage> {
   bool _hasActiveSubscription = false;
   bool _isCheckingListenerMode = true;
   bool _canAccessListenerMode = false;
+  CommunityActivity? _suggestedActivity;
+  bool _isLoadingSuggestedActivity = true;
 
   static const List<_DailyMoodOption> _dailyMoodOptions = [
     _DailyMoodOption('Low', Icons.cloud_outlined, Color(0xFFFF8A8A)),
@@ -56,6 +65,40 @@ class _HomePatientPageState extends State<HomePatientPage> {
     _loadDailyActivities();
     _loadSubscriptionStatus();
     _loadListenerModeAccess();
+    _loadSuggestedActivity();
+  }
+
+  Future<void> _loadSuggestedActivity() async {
+    try {
+      final activity =
+          await _communityActivityRepository.getSuggestedOpenActivity();
+      if (!mounted) return;
+      setState(() {
+        _suggestedActivity = activity;
+        _isLoadingSuggestedActivity = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoadingSuggestedActivity = false);
+    }
+  }
+
+  void _openSuggestedActivity() {
+    final activity = _suggestedActivity;
+    if (activity == null) return;
+
+    final controller = CommunityActivityController();
+    controller.activities = [activity];
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CommunityActivityDetailPage(
+          activity: activity,
+          controller: controller,
+        ),
+      ),
+    );
   }
 
   Future<void> _loadSubscriptionStatus() async {
@@ -88,6 +131,13 @@ class _HomePatientPageState extends State<HomePatientPage> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const ApplyListenerPage()),
+    );
+  }
+
+  void _openWeeklyReport() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const WeeklyReportPage()),
     );
   }
 
@@ -196,10 +246,10 @@ class _HomePatientPageState extends State<HomePatientPage> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            title: const Text(
+ title: Text(
               'Home',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -219,12 +269,12 @@ class _HomePatientPageState extends State<HomePatientPage> {
                     future: _affirmationFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const _AffirmationPanel(
+ return _AffirmationPanel(
                           child: SizedBox(
                             height: 96,
                             child: Center(
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: context.colors.ink,
                               ),
                             ),
                           ),
@@ -245,12 +295,12 @@ class _HomePatientPageState extends State<HomePatientPage> {
                                   width: 38,
                                   height: 38,
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.12),
+                                    color: context.colors.ink.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: const Icon(
+ child: Icon(
                                     Icons.auto_awesome_rounded,
-                                    color: Colors.white,
+                                    color: context.colors.ink,
                                     size: 20,
                                   ),
                                 ),
@@ -260,10 +310,10 @@ class _HomePatientPageState extends State<HomePatientPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
+ Text(
                                         "Today's affirmation",
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: context.colors.ink,
                                           fontSize: 15,
                                           fontWeight: FontWeight.w800,
                                         ),
@@ -271,8 +321,8 @@ class _HomePatientPageState extends State<HomePatientPage> {
                                       const SizedBox(height: 4),
                                       Text(
                                         _weatherLabel(selected),
-                                        style: const TextStyle(
-                                          color: Colors.white70,
+ style: TextStyle(
+                                          color: context.colors.ink.withValues(alpha: 0.70),
                                           fontSize: 12.5,
                                           height: 1.25,
                                           fontWeight: FontWeight.w500,
@@ -286,8 +336,8 @@ class _HomePatientPageState extends State<HomePatientPage> {
                             const SizedBox(height: 18),
                             Text(
                               '"${selected.affirmation.text}"',
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 20,
                                 height: 1.38,
                                 fontWeight: FontWeight.w800,
@@ -312,6 +362,16 @@ class _HomePatientPageState extends State<HomePatientPage> {
                     onUndo: _toggleDailyActivity,
                     onStart: _openActivityTimer,
                   ),
+                  const SizedBox(height: 18),
+                  _WeeklyReportLinkCard(onTap: _openWeeklyReport),
+                  if (!_isLoadingSuggestedActivity &&
+                      _suggestedActivity != null) ...[
+                    const SizedBox(height: 18),
+                    _CommunitySuggestionSection(
+                      activity: _suggestedActivity!,
+                      onTap: _openSuggestedActivity,
+                    ),
+                  ],
                   if (!_isCheckingSubscription && !_hasActiveSubscription) ...[
                     const SizedBox(height: 18),
                     _SubscriptionPromoSection(onViewPlans: _openSubscriptionPlans),
@@ -355,7 +415,7 @@ class _AffirmationPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: child,
     );
   }
@@ -387,29 +447,29 @@ class _DailyMoodSelector extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+ Expanded(
                 child: Text(
                   'How are you feeling today?',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.colors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
               if (isSaving)
-                const SizedBox(
+ SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white70,
+                    color: context.colors.ink.withValues(alpha: 0.70),
                   ),
                 ),
             ],
@@ -457,7 +517,7 @@ class _DailyMoodBox extends StatelessWidget {
     return Material(
       color: selected
           ? option.color.withValues(alpha: 0.26)
-          : Colors.white.withValues(alpha: 0.1),
+          : context.colors.ink.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(AppCard.smallRadius),
       child: InkWell(
         onTap: enabled ? onTap : null,
@@ -472,7 +532,7 @@ class _DailyMoodBox extends StatelessWidget {
               border: Border.all(
                 color: selected
                     ? option.color
-                    : Colors.white.withValues(alpha: 0.14),
+                    : context.colors.ink.withValues(alpha: 0.14),
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -481,7 +541,7 @@ class _DailyMoodBox extends StatelessWidget {
               children: [
                 Icon(
                   option.icon,
-                  color: selected ? option.color : Colors.white70,
+                  color: selected ? option.color : context.colors.ink.withValues(alpha: 0.70),
                   size: 21,
                 ),
                 const SizedBox(height: 6),
@@ -491,7 +551,7 @@ class _DailyMoodBox extends StatelessWidget {
                     option.label,
                     maxLines: 1,
                     style: TextStyle(
-                      color: selected ? Colors.white : Colors.white70,
+                      color: selected ? context.colors.ink : context.colors.ink.withValues(alpha: 0.70),
                       fontSize: 11.5,
                       fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                     ),
@@ -499,6 +559,146 @@ class _DailyMoodBox extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeeklyReportLinkCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _WeeklyReportLinkCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: AppCard.decoration(context),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppCard.radius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppCard.radius),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Weekly Report',
+                  style: TextStyle(
+                    color: context.colors.ink,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  'See all',
+                  style: TextStyle(
+                    color: context.colors.ink.withValues(alpha: 0.72),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CommunitySuggestionSection extends StatelessWidget {
+  final CommunityActivity activity;
+  final VoidCallback onTap;
+
+  const _CommunitySuggestionSection({required this.activity, required this.onTap});
+
+  String _formatDate(DateTime dt) =>
+      '${dt.day}/${dt.month}/${dt.year} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final spotsLeft = activity.maxParticipants == null
+        ? null
+        : activity.maxParticipants! - activity.registeredCount;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: AppCard.decoration(context),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppCard.radius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppCard.radius),
+          onTap: onTap,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: context.colors.accentSecondary.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.event_available_outlined,
+                  color: context.colors.accentSecondary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Still open for registration',
+                      style: TextStyle(
+                        color: context.colors.ink.withValues(alpha: 0.60),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      activity.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.colors.ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        if (activity.eventDate != null)
+                          _formatDate(activity.eventDate!),
+                        if (spotsLeft != null) '$spotsLeft spots left',
+                      ].join(' · '),
+                      style: TextStyle(
+                        color: context.colors.ink.withValues(alpha: 0.68),
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: context.colors.ink.withValues(alpha: 0.54),
+              ),
+            ],
           ),
         ),
       ),
@@ -516,7 +716,7 @@ class _SubscriptionPromoSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -524,12 +724,12 @@ class _SubscriptionPromoSection extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF9FE7D3).withValues(alpha: 0.18),
+              color: context.colors.accent.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+ child: Icon(
               Icons.workspace_premium_outlined,
-              color: Color(0xFF9FE7D3),
+              color: context.colors.accent,
               size: 22,
             ),
           ),
@@ -538,10 +738,10 @@ class _SubscriptionPromoSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+ Text(
                   'Unlock Mindly Premium',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.colors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -550,7 +750,7 @@ class _SubscriptionPromoSection extends StatelessWidget {
                 Text(
                   'Get 1-on-1 listener support and guided activity paths.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.68),
+                    color: context.colors.ink.withValues(alpha: 0.68),
                     fontSize: 12.5,
                     height: 1.3,
                   ),
@@ -561,9 +761,9 @@ class _SubscriptionPromoSection extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: onViewPlans,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: context.colors.ink,
                       side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: context.colors.ink.withValues(alpha: 0.35),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -595,7 +795,7 @@ class _ApplyListenerSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -617,10 +817,10 @@ class _ApplyListenerSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+ Text(
                   'Become a Listener',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.colors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -629,7 +829,7 @@ class _ApplyListenerSection extends StatelessWidget {
                 Text(
                   'Support others on their mental health journey.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.68),
+                    color: context.colors.ink.withValues(alpha: 0.68),
                     fontSize: 12.5,
                     height: 1.3,
                   ),
@@ -640,9 +840,9 @@ class _ApplyListenerSection extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: onApply,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: context.colors.ink,
                       side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: context.colors.ink.withValues(alpha: 0.35),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -682,47 +882,47 @@ class _DailyActivitiesSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+ Expanded(
                 child: Text(
                   "Today's activities",
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.colors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
               if (isLoading)
-                const SizedBox(
+ SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white70,
+                    color: context.colors.ink.withValues(alpha: 0.70),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+ Text(
             'Suggested for you — tap one to start its timer.',
             style: TextStyle(
-              color: Colors.white70,
+              color: context.colors.ink.withValues(alpha: 0.70),
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 16),
           if (!isLoading && activities.isEmpty)
-            const Text(
+ Text(
               'No activities available right now.',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 13),
             )
           else
             for (var i = 0; i < activities.length; i++)
@@ -750,12 +950,11 @@ class _DailyActivityRow extends StatelessWidget {
     required this.onTap,
   });
 
-  static const Color _completedColor = Color(0xFF7CF29C);
-
   @override
   Widget build(BuildContext context) {
+    final completedColor = context.colors.success;
     final completed = item.isCompleted;
-    final accentColor = completed ? _completedColor : Colors.white70;
+    final accentColor = completed ? completedColor : context.colors.ink.withValues(alpha: 0.70);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -767,7 +966,7 @@ class _DailyActivityRow extends StatelessWidget {
               height: 18,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: completed ? _completedColor : Colors.transparent,
+                color: completed ? completedColor : Colors.transparent,
                 border: Border.all(color: accentColor, width: 2),
               ),
               child: completed
@@ -779,7 +978,7 @@ class _DailyActivityRow extends StatelessWidget {
                 width: 2,
                 height: 54,
                 margin: const EdgeInsets.symmetric(vertical: 4),
-                color: Colors.white.withValues(alpha: 0.24),
+                color: context.colors.ink.withValues(alpha: 0.24),
               ),
           ],
         ),
@@ -789,8 +988,8 @@ class _DailyActivityRow extends StatelessWidget {
             padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
             child: Material(
               color: completed
-                  ? _completedColor.withValues(alpha: 0.16)
-                  : Colors.white.withValues(alpha: 0.1),
+                  ? completedColor.withValues(alpha: 0.16)
+                  : context.colors.ink.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppCard.smallRadius),
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppCard.smallRadius),
@@ -805,8 +1004,8 @@ class _DailyActivityRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppCard.smallRadius),
                     border: Border.all(
                       color: completed
-                          ? _completedColor
-                          : Colors.white.withValues(alpha: 0.14),
+                          ? completedColor
+                          : context.colors.ink.withValues(alpha: 0.14),
                       width: completed ? 1.5 : 1,
                     ),
                   ),
@@ -830,8 +1029,8 @@ class _DailyActivityRow extends StatelessWidget {
                               ),
                             Text(
                               item.activity.title,
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -843,7 +1042,7 @@ class _DailyActivityRow extends StatelessWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.68),
+                                  color: context.colors.ink.withValues(alpha: 0.68),
                                   fontSize: 12.5,
                                   height: 1.3,
                                 ),
@@ -857,7 +1056,7 @@ class _DailyActivityRow extends StatelessWidget {
                         completed
                             ? Icons.check_circle
                             : Icons.radio_button_unchecked,
-                        color: completed ? _completedColor : Colors.white54,
+                        color: completed ? completedColor : context.colors.ink.withValues(alpha: 0.54),
                       ),
                     ],
                   ),

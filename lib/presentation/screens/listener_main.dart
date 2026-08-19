@@ -69,7 +69,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
 
     final confirm = await showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -84,8 +84,8 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
 
             Text(
               listener.name,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -102,8 +102,8 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
                 listener.bio?.trim().isNotEmpty == true
                     ? listener.bio!
                     : 'This listener has not added a bio yet.',
-                style: const TextStyle(
-                  color: Colors.white70,
+ style: TextStyle(
+                  color: context.colors.ink.withValues(alpha: 0.70),
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -196,11 +196,11 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
 
     return CircleAvatar(
       radius: 26,
-      backgroundColor: Colors.white.withValues(alpha: 0.18),
+      backgroundColor: context.colors.ink.withValues(alpha: 0.18),
       child: Text(
         firstLetter,
-        style: const TextStyle(
-          color: Colors.white,
+ style: TextStyle(
+          color: context.colors.ink,
           fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
@@ -220,13 +220,13 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
         const SizedBox(width: 4),
         Text(
           rating.toStringAsFixed(1),
-          style: const TextStyle(color: Colors.white60, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 12),
         ),
         if (totalReviews != null) ...[
           const SizedBox(width: 4),
           Text(
             totalReviews == 1 ? '(1 review)' : '($totalReviews reviews)',
-            style: const TextStyle(color: Colors.white38, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
           ),
         ],
       ],
@@ -236,7 +236,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
   void _showFullBio(ListenerModel listener) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -248,8 +248,8 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
           children: [
             Text(
               listener.name,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -261,8 +261,8 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
               listener.bio?.trim().isNotEmpty == true
                   ? listener.bio!
                   : 'This listener has not added a bio yet.',
-              style: const TextStyle(
-                color: Colors.white70,
+ style: TextStyle(
+                color: context.colors.ink.withValues(alpha: 0.70),
                 fontSize: 14,
                 height: 1.4,
               ),
@@ -286,9 +286,9 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Talk to a Listener',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: _isLoading
@@ -296,14 +296,14 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
             : !_hasActiveSubscription
             ? _buildLockedState()
             : _listeners.isEmpty
-            ? const Center(
+ ? Center(
                 child: Padding(
                   padding: EdgeInsets.all(26),
                   child: Text(
                     'No listeners are available right now.\nPlease check again later.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: context.colors.ink.withValues(alpha: 0.54),
                       fontSize: 15,
                       height: 1.4,
                     ),
@@ -313,10 +313,10 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
                 children: [
-                  const Text(
+ Text(
                     'Available listeners',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -329,7 +329,7 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
-                        decoration: AppCard.decoration(
+                        decoration: AppCard.decoration(context, 
                           radius: AppCard.smallRadius,
                         ),
                         child: Row(
@@ -342,8 +342,8 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
                                 children: [
                                   Text(
                                     listener.name,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+ style: TextStyle(
+                                      color: context.colors.ink,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
@@ -353,17 +353,17 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
                                   const SizedBox(height: 6),
                                   Text(
                                     _shortBio(listener.bio),
-                                    style: const TextStyle(
-                                      color: Colors.white60,
+ style: TextStyle(
+                                      color: context.colors.ink.withValues(alpha: 0.60),
                                       fontSize: 13,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const Icon(
+ Icon(
                               Icons.chevron_right,
-                              color: Colors.white38,
+                              color: context.colors.ink.withValues(alpha: 0.38),
                             ),
                           ],
                         ),
@@ -383,23 +383,23 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.lock_outline, color: Colors.white70, size: 56),
+ Icon(Icons.lock_outline, color: context.colors.ink.withValues(alpha: 0.70), size: 56),
             const SizedBox(height: 16),
-            const Text(
+ Text(
               'Mindly Premium Required',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+ Text(
               'Subscribe before accessing listener support.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white60,
+                color: context.colors.ink.withValues(alpha: 0.60),
                 fontSize: 14,
                 height: 1.4,
               ),
@@ -422,9 +422,9 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
             const SizedBox(height: 10),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
+ child: Text(
                 'Back to Chat',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
               ),
             ),
           ],

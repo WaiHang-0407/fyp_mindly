@@ -242,16 +242,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
       case 'listener_request_rejected':
       case 'listener_application_rejected':
       case 'activity_cancelled':
-        return Colors.redAccent;
+        return context.colors.danger;
       case 'post_liked':
       case 'comment_liked':
-        return Colors.redAccent;
+        return context.colors.danger;
       case 'listener_request_accepted':
       case 'listener_application_approved':
       case 'activity_registered':
-        return const Color(0xFF7CF29C);
+        return context.colors.success;
       default:
-        return Colors.white70;
+        return context.colors.ink.withValues(alpha: 0.70);
     }
   }
 
@@ -278,17 +278,17 @@ class _NotificationsPageState extends State<NotificationsPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Notifications',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
           actions: [
             if (_controller.unreadCount > 0)
               TextButton(
                 onPressed: _controller.markAllAsRead,
-                child: const Text(
+ child: Text(
                   'Mark all read',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 13),
                 ),
               ),
           ],
@@ -322,14 +322,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
           children: [
             Icon(
               Icons.notifications_none_rounded,
-              color: Colors.white.withValues(alpha: 0.5),
+              color: context.colors.ink.withValues(alpha: 0.5),
               size: 56,
             ),
             const SizedBox(height: 16),
-            const Text(
+ Text(
               'No notifications yet',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
@@ -338,7 +338,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Text(
               'Likes, comments, listener messages and more will show up here.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), height: 1.35),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.6), height: 1.35),
             ),
           ],
         ),
@@ -357,7 +357,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           onTap: () => _handleTap(notification),
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: AppCard.decoration(emphasized: !notification.isRead),
+            decoration: AppCard.decoration(context, emphasized: !notification.isRead),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -365,7 +365,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: context.colors.ink.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppCard.smallRadius),
                   ),
                   child: Icon(
@@ -384,7 +384,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: context.colors.ink,
                           fontSize: 14.5,
                           fontWeight: notification.isRead
                               ? FontWeight.w600
@@ -397,7 +397,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.68),
+                          color: context.colors.ink.withValues(alpha: 0.68),
                           fontSize: 13,
                           height: 1.3,
                         ),
@@ -406,7 +406,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       Text(
                         _timeAgo(notification.createdAt),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.42),
+                          color: context.colors.ink.withValues(alpha: 0.42),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -419,8 +419,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     margin: const EdgeInsets.only(left: 8, top: 4),
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF7CF29C),
+ decoration: BoxDecoration(
+                      color: context.colors.success,
                       shape: BoxShape.circle,
                     ),
                   ),

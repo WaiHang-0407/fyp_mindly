@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 Future<String?> showReportReasonDialog(
   BuildContext context, {
@@ -17,8 +18,8 @@ Future<String?> showReportReasonDialog(
     context: context,
     builder: (_) => StatefulBuilder(
       builder: (ctx, setS) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: Text(title, style: const TextStyle(color: Colors.white)),
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(title, style: TextStyle(color: context.colors.ink)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -35,15 +36,15 @@ Future<String?> showReportReasonDialog(
                         isSelected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
-                        color: isSelected ? Colors.white : Colors.white54,
+                        color: isSelected ? context.colors.ink : context.colors.ink.withValues(alpha: 0.54),
                         size: 20,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           r,
-                          style: const TextStyle(
-                            color: Colors.white70,
+ style: TextStyle(
+                            color: context.colors.ink.withValues(alpha: 0.70),
                             fontSize: 14,
                           ),
                         ),
@@ -57,18 +58,18 @@ Future<String?> showReportReasonDialog(
               const SizedBox(height: 8),
               TextField(
                 controller: otherReasonController,
-                style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                 maxLines: 3,
                 minLines: 1,
                 decoration: InputDecoration(
                   hintText: 'Type your reason...',
-                  hintStyle: const TextStyle(color: Colors.white38),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(color: Colors.white24),
+ borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.24)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: const BorderSide(color: Colors.white70),
+ borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.70)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   contentPadding: const EdgeInsets.all(12),
@@ -81,9 +82,9 @@ Future<String?> showReportReasonDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
+ child: Text(
               'Cancel',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
@@ -98,9 +99,9 @@ Future<String?> showReportReasonDialog(
                         : selected!;
                     Navigator.pop(context, reason);
                   },
-            child: const Text(
+ child: Text(
               'Submit',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],

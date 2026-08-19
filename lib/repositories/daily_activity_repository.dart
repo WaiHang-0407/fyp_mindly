@@ -8,7 +8,7 @@ import '../models/user_daily_activity.dart';
 class DailyActivityRepository {
   static const int _dailyActivityCount = 3;
   static const _activitySelectColumns =
-      'id, is_completed, daily_activities(id, title, description, duration_minutes)';
+      'id, is_completed, daily_activities(id, title, description, duration_minutes, video_url)';
 
   final SupabaseClient supabase;
   final Random _random;

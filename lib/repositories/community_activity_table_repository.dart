@@ -65,6 +65,32 @@ class CommunityActivityRepository {
     }).toList();
   }
 
+  /// One upcoming activity that's still open to register for (not full,
+  /// registration deadline not passed, not already joined by this user) —
+  /// the soonest such activity, for a single home-page suggestion.
+  Future<CommunityActivity?> getSuggestedOpenActivity() async {
+    final activities = await getActivities();
+    final now = DateTime.now();
+
+    for (final activity in activities) {
+      if (activity.isRegistered) continue;
+      if (activity.eventDate == null || !activity.eventDate!.isAfter(now)) {
+        continue;
+      }
+      if (activity.registrationDeadline != null &&
+          !activity.registrationDeadline!.isAfter(now)) {
+        continue;
+      }
+      final isFull = activity.maxParticipants != null &&
+          activity.registeredCount >= activity.maxParticipants!;
+      if (isFull) continue;
+
+      return activity;
+    }
+
+    return null;
+  }
+
   Future<CommunityActivity?> getActivityById(String activityId) async {
     final row = await _activitiesTable.getVisibleActivityById(activityId);
     if (row == null) return null;

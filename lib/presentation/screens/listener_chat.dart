@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../theme/app_colors.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -160,19 +161,19 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1A2340),
-          title: const Text(
+          backgroundColor: context.colors.dialogSurface,
+ title: Text(
             'Session ended',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.ink),
           ),
           content: Text(
             '${widget.listener.name} has ended the listener session.',
-            style: const TextStyle(color: Colors.white70, height: 1.4),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), height: 1.4),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('OK', style: TextStyle(color: Colors.white)),
+ child: Text('OK', style: TextStyle(color: context.colors.ink)),
             ),
           ],
         );
@@ -274,26 +275,26 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'End session?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'This will close the listener session. The patient will need to request a new session next time.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+ child: Text(
               'Cancel',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('End', style: TextStyle(color: Colors.redAccent)),
+ child: Text('End', style: TextStyle(color: context.colors.danger)),
           ),
         ],
       ),
@@ -369,11 +370,11 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
           if (!isMine) ...[
             CircleAvatar(
               radius: 14,
-              backgroundColor: Colors.white.withValues(alpha: 0.18),
+              backgroundColor: context.colors.ink.withValues(alpha: 0.18),
               child: Text(
                 oppositeAvatarText,
-                style: const TextStyle(
-                  color: Colors.white,
+ style: TextStyle(
+                  color: context.colors.ink,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -386,8 +387,8 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: isMine
-                    ? Colors.white.withValues(alpha: 0.25)
-                    : Colors.white.withValues(alpha: 0.1),
+                    ? context.colors.ink.withValues(alpha: 0.25)
+                    : context.colors.ink.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
@@ -396,14 +397,14 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                 ),
                 border: Border.all(
                   color: isMine
-                      ? Colors.white.withValues(alpha: 0.3)
-                      : Colors.white.withValues(alpha: 0.1),
+                      ? context.colors.ink.withValues(alpha: 0.3)
+                      : context.colors.ink.withValues(alpha: 0.1),
                 ),
               ),
               child: Text(
                 msg.message,
-                style: const TextStyle(
-                  color: Colors.white,
+ style: TextStyle(
+                  color: context.colors.ink,
                   fontSize: 14,
                   height: 1.35,
                 ),
@@ -427,8 +428,8 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                 ? 'You accepted this request'
                 : 'You are now connected with ${widget.listener.name}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontSize: 19,
               fontWeight: FontWeight.bold,
             ),
@@ -440,7 +441,7 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                 : 'Feel free to share what is on your mind.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
+              color: context.colors.ink.withValues(alpha: 0.6),
               fontSize: 14,
             ),
           ),
@@ -479,11 +480,11 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: Colors.white.withValues(alpha: 0.18),
+                  backgroundColor: context.colors.ink.withValues(alpha: 0.18),
                   child: Text(
                     avatarText,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -494,15 +495,15 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                   children: [
                     Text(
                       titleText,
-                      style: const TextStyle(
-                        color: Colors.white,
+ style: TextStyle(
+                        color: context.colors.ink,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
                     ),
-                    const Text(
+ Text(
                       'Active listener session',
-                      style: TextStyle(color: Colors.white54, fontSize: 11),
+                      style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 11),
                     ),
                   ],
                 ),
@@ -511,11 +512,11 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
             actions: [
               if (!_isClosed && !widget.readOnly)
                 IconButton(
-                  icon: const Icon(Icons.more_vert, color: Colors.white),
+ icon: Icon(Icons.more_vert, color: context.colors.ink),
                   onPressed: () {
                     showModalBottomSheet(
                       context: context,
-                      backgroundColor: const Color(0xFF1A2340),
+                      backgroundColor: context.colors.dialogSurface,
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(16),
@@ -523,13 +524,13 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                       ),
                       builder: (_) => SafeArea(
                         child: ListTile(
-                          leading: const Icon(
+ leading: Icon(
                             Icons.call_end,
-                            color: Colors.redAccent,
+                            color: context.colors.danger,
                           ),
-                          title: const Text(
+ title: Text(
                             'End Session',
-                            style: TextStyle(color: Colors.redAccent),
+                            style: TextStyle(color: context.colors.danger),
                           ),
                           onTap: () {
                             Navigator.pop(context);
@@ -571,14 +572,14 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                     },
                     config: Config(
                       height: 280,
-                      emojiViewConfig: const EmojiViewConfig(
-                        backgroundColor: Color(0xFF1A2340),
+ emojiViewConfig: EmojiViewConfig(
+                        backgroundColor: context.colors.dialogSurface,
                       ),
-                      categoryViewConfig: const CategoryViewConfig(
-                        backgroundColor: Color(0xFF1A2340),
-                        iconColor: Colors.white54,
-                        iconColorSelected: Colors.white,
-                        indicatorColor: Colors.white,
+ categoryViewConfig: CategoryViewConfig(
+                        backgroundColor: context.colors.dialogSurface,
+                        iconColor: context.colors.ink.withValues(alpha: 0.54),
+                        iconColorSelected: context.colors.ink,
+                        indicatorColor: context.colors.ink,
                       ),
                     ),
                   ),
@@ -590,7 +591,7 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                   child: Text(
                     widget.readOnlyMessage ?? 'This session has ended.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white54),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                   ),
                 )
               else
@@ -604,7 +605,7 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                           _showEmoji
                               ? Icons.keyboard
                               : Icons.emoji_emotions_outlined,
-                          color: Colors.white70,
+                          color: context.colors.ink.withValues(alpha: 0.70),
                         ),
                         onPressed: () {
                           setState(() => _showEmoji = !_showEmoji);
@@ -614,21 +615,21 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: context.colors.ink.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
+                              color: context.colors.ink.withValues(alpha: 0.2),
                             ),
                           ),
                           child: TextField(
                             controller: _textController,
-                            style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                             maxLines: null,
                             textCapitalization: TextCapitalization.sentences,
                             onTap: () => setState(() => _showEmoji = false),
-                            decoration: const InputDecoration(
+ decoration: InputDecoration(
                               hintText: 'Type a message...',
-                              hintStyle: TextStyle(color: Colors.white38),
+                              hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -647,12 +648,12 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(
-                            color: _isSending ? Colors.white24 : Colors.white,
+                            color: _isSending ? context.colors.ink.withValues(alpha: 0.24) : context.colors.ink,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.send_rounded,
-                            color: _isSending ? Colors.white54 : Colors.black87,
+                            color: _isSending ? context.colors.ink.withValues(alpha: 0.54) : context.colors.inkInverse,
                             size: 20,
                           ),
                         ),
@@ -678,17 +679,17 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
       builder: (_) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            backgroundColor: const Color(0xFF1A2340),
+            backgroundColor: context.colors.dialogSurface,
             title: Row(
               children: [
-                const Expanded(
+ Expanded(
                   child: Text(
                     'Rate your listener',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(color: context.colors.ink),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white54),
+ icon: Icon(Icons.close, color: context.colors.ink.withValues(alpha: 0.54)),
                   onPressed: () => Navigator.pop(context, false),
                 ),
               ],
@@ -719,13 +720,13 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
                 const SizedBox(height: 14),
                 TextField(
                   controller: remarkController,
-                  style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                   maxLines: 3,
                   decoration: InputDecoration(
                     hintText: 'Optional remark...',
-                    hintStyle: const TextStyle(color: Colors.white38),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.08),
+                    fillColor: context.colors.ink.withValues(alpha: 0.08),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -756,9 +757,9 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
 
                         Navigator.pop(context, true);
                       },
-                child: const Text(
+ child: Text(
                   'Submit',
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(color: context.colors.ink),
                 ),
               ),
             ],

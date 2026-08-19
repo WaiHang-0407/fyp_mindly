@@ -112,13 +112,13 @@ class _CommunityActivityDetailPageState
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Activity Details',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.more_vert, color: Colors.white),
+ icon: Icon(Icons.more_vert, color: context.colors.ink),
               onPressed: _showActivityOptions,
             ),
           ],
@@ -147,8 +147,8 @@ class _CommunityActivityDetailPageState
                   const SizedBox(height: 14),
                   Text(
                     activity.title,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontSize: 24,
                       height: 1.15,
                       fontWeight: FontWeight.w900,
@@ -159,8 +159,8 @@ class _CommunityActivityDetailPageState
                     const SizedBox(height: 12),
                     Text(
                       activity.description!,
-                      style: const TextStyle(
-                        color: Colors.white70,
+ style: TextStyle(
+                        color: context.colors.ink.withValues(alpha: 0.70),
                         fontSize: 15,
                         height: 1.45,
                       ),
@@ -237,7 +237,7 @@ class _CommunityActivityDetailPageState
             Text(
               'Created ${_formatDate(activity.createdAt)}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
             ),
             const SizedBox(height: 18),
             SizedBox(
@@ -251,8 +251,8 @@ class _CommunityActivityDetailPageState
                     : _handleRegistrationAction,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: activity.isRegistered
-                      ? Colors.redAccent.withValues(alpha: 0.8)
-                      : Colors.white,
+                      ? context.colors.danger.withValues(alpha: 0.8)
+                      : context.colors.ink,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -272,8 +272,8 @@ class _CommunityActivityDetailPageState
                       : 'Register Now',
                   style: TextStyle(
                     color: activity.isRegistered
-                        ? Colors.white
-                        : Colors.black87,
+                        ? context.colors.ink
+                        : context.colors.inkInverse,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -338,15 +338,15 @@ class _CommunityActivityDetailPageState
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1A2340),
+              backgroundColor: context.colors.dialogSurface,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(22),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                side: BorderSide(color: context.colors.ink.withValues(alpha: 0.12)),
               ),
               title: const Text('Add phone number'),
-              titleTextStyle: const TextStyle(
-                color: Colors.white,
+ titleTextStyle: TextStyle(
+                color: context.colors.ink,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -357,7 +357,7 @@ class _CommunityActivityDetailPageState
                   Text(
                     'We need your phone number before registering you for this community activity.',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: context.colors.ink.withValues(alpha: 0.72),
                       height: 1.35,
                     ),
                   ),
@@ -366,34 +366,34 @@ class _CommunityActivityDetailPageState
                     controller: controller,
                     keyboardType: TextInputType.phone,
                     autofocus: true,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontWeight: FontWeight.w600,
                     ),
-                    cursorColor: const Color(0xFF9FE7D3),
+                    cursorColor: context.colors.accent,
                     decoration: InputDecoration(
                       labelText: 'Phone number',
                       hintText: 'Enter your phone number',
                       errorText: errorText,
                       labelStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.68),
+                        color: context.colors.ink.withValues(alpha: 0.68),
                       ),
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: context.colors.ink.withValues(alpha: 0.35),
                       ),
                       errorStyle: const TextStyle(color: Color(0xFFFFB4AB)),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.08),
+                      fillColor: context.colors.ink.withValues(alpha: 0.08),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.16),
+                          color: context.colors.ink.withValues(alpha: 0.16),
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: Color(0xFF9FE7D3),
+ borderSide: BorderSide(
+                          color: context.colors.accent,
                           width: 1.5,
                         ),
                       ),
@@ -415,7 +415,7 @@ class _CommunityActivityDetailPageState
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                  style: TextButton.styleFrom(foregroundColor: context.colors.ink.withValues(alpha: 0.70)),
                   child: const Text('Cancel'),
                 ),
                 FilledButton(
@@ -431,8 +431,8 @@ class _CommunityActivityDetailPageState
                     Navigator.pop(dialogContext, phoneNumber);
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF112650),
+                    backgroundColor: context.colors.ink,
+                    foregroundColor: context.colors.inkInverse,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -450,16 +450,16 @@ class _CommunityActivityDetailPageState
   void _showActivityOptions() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => SafeArea(
         child: ListTile(
-          leading: const Icon(Icons.flag_outlined, color: Colors.redAccent),
-          title: const Text(
+ leading: Icon(Icons.flag_outlined, color: context.colors.danger),
+ title: Text(
             'Report this activity',
-            style: TextStyle(color: Colors.redAccent),
+            style: TextStyle(color: context.colors.danger),
           ),
           onTap: () {
             Navigator.pop(context);
@@ -532,8 +532,8 @@ class _CommunityActivityDetailPageState
                         : 'Date to be announced',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -564,7 +564,7 @@ class _CommunityActivityDetailPageState
           ],
         ),
       ),
-      child: const Icon(Icons.event_outlined, color: Colors.white, size: 56),
+ child: Icon(Icons.event_outlined, color: context.colors.ink, size: 56),
     );
   }
 
@@ -572,15 +572,15 @@ class _CommunityActivityDetailPageState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null) ...[
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
               ),
@@ -606,7 +606,7 @@ class _CommunityActivityDetailPageState
         border: isLast
             ? null
             : Border(
-                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                bottom: BorderSide(color: context.colors.ink.withValues(alpha: 0.08)),
               ),
       ),
       child: Row(
@@ -616,10 +616,10 @@ class _CommunityActivityDetailPageState
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: context.colors.ink.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: Colors.white70, size: 18),
+            child: Icon(icon, color: context.colors.ink.withValues(alpha: 0.70), size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -628,13 +628,13 @@ class _CommunityActivityDetailPageState
               children: [
                 Text(
                   label,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 12),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 14,
                     height: 1.3,
                     fontWeight: FontWeight.w700,
@@ -655,19 +655,19 @@ class _CommunityActivityDetailPageState
         vertical: compact ? 5 : 7,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
+        color: context.colors.ink.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        border: Border.all(color: context.colors.ink.withValues(alpha: 0.16)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: compact ? 9 : 15),
+          Icon(icon, color: context.colors.ink, size: compact ? 9 : 15),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.ink,
               fontSize: compact ? 11 : 12,
               fontWeight: FontWeight.w800,
             ),
@@ -728,9 +728,9 @@ class _CommunityActivityDetailPageState
     }
 
     if (_sponsors.isEmpty) {
-      return const Text(
+ return Text(
         'No sponsorships are assigned to this activity yet.',
-        style: TextStyle(color: Colors.white60, fontSize: 13, height: 1.35),
+        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 13, height: 1.35),
       );
     }
 
@@ -754,8 +754,8 @@ class _CommunityActivityDetailPageState
             _isSubmittingRating ? 'Submitting...' : 'Rate this activity',
           ),
           style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
+            foregroundColor: context.colors.ink,
+            side: BorderSide(color: context.colors.ink.withValues(alpha: 0.35)),
           ),
         ),
       );
@@ -785,8 +785,8 @@ class _CommunityActivityDetailPageState
           const SizedBox(height: 8),
           Text(
             remark,
-            style: const TextStyle(
-              color: Colors.white70,
+ style: TextStyle(
+              color: context.colors.ink.withValues(alpha: 0.70),
               fontSize: 13,
               height: 1.4,
             ),
@@ -837,23 +837,23 @@ class _CommunityActivityDetailPageState
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+ Icon(
                 Icons.handshake_outlined,
-                color: Colors.white70,
+                color: context.colors.ink.withValues(alpha: 0.70),
                 size: 18,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   item.sponsor.sponsorName,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -866,7 +866,7 @@ class _CommunityActivityDetailPageState
             const SizedBox(height: 8),
             Text(
               item.sponsor.description!,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70), fontSize: 13),
             ),
           ],
           if (item.products.isNotEmpty) ...[
@@ -904,12 +904,12 @@ class _CommunityActivityDetailPageState
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: context.colors.ink.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
+ child: Icon(
                 Icons.card_giftcard,
-                color: Colors.white54,
+                color: context.colors.ink.withValues(alpha: 0.54),
                 size: 22,
               ),
             ),
@@ -920,8 +920,8 @@ class _CommunityActivityDetailPageState
               children: [
                 Text(
                   product.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -931,8 +931,8 @@ class _CommunityActivityDetailPageState
                   const SizedBox(height: 3),
                   Text(
                     product.description!,
-                    style: const TextStyle(
-                      color: Colors.white60,
+ style: TextStyle(
+                      color: context.colors.ink.withValues(alpha: 0.60),
                       fontSize: 12,
                       height: 1.3,
                     ),
@@ -961,11 +961,11 @@ class _CommunityActivityDetailPageState
                 child: Image.network(
                   imageUrl,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Padding(
+ errorBuilder: (_, __, ___) => Padding(
                     padding: EdgeInsets.all(32),
                     child: Text(
                       'Image unavailable',
-                      style: TextStyle(color: Colors.white70),
+                      style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                     ),
                   ),
                 ),

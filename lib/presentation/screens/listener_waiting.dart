@@ -108,28 +108,28 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Cancel request?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'This will remove your pending listener request.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+ child: Text(
               'Keep it',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Cancel request',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
@@ -184,9 +184,9 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Listener Request',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: Center(
@@ -194,20 +194,20 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
             padding: const EdgeInsets.all(28),
             child: Container(
               padding: const EdgeInsets.all(24),
-              decoration: AppCard.decoration(),
+              decoration: AppCard.decoration(context, ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+ Icon(
                     Icons.headphones_rounded,
-                    color: Colors.white,
+                    color: context.colors.ink,
                     size: 52,
                   ),
                   const SizedBox(height: 16),
                   Text(
                     widget.listener.name,
-                    style: const TextStyle(
-                      color: Colors.white,
+ style: TextStyle(
+                      color: context.colors.ink,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -216,8 +216,8 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
                   Text(
                     _statusText(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white70,
+ style: TextStyle(
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontSize: 15,
                       height: 1.4,
                     ),
@@ -229,9 +229,9 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
                     OutlinedButton(
                       onPressed: _cancelRequest,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
+                        foregroundColor: context.colors.ink,
                         side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.35),
+                          color: context.colors.ink.withValues(alpha: 0.35),
                         ),
                       ),
                       child: const Text('Cancel Request'),

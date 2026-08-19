@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 import '../presentation/screens/community.dart';
 import '../presentation/screens/listener_dashboard.dart';
@@ -72,7 +73,7 @@ class _ListenerBottomNavBarState extends State<ListenerBottomNavBar> {
             (itemWidth * _selectedIndex) + ((itemWidth - indicatorWidth) / 2);
 
         return Container(
-          color: const Color(0xFF1A2340),
+          color: context.colors.dialogSurface,
           child: Stack(
             children: [
               AnimatedPositioned(
@@ -84,7 +85,7 @@ class _ListenerBottomNavBarState extends State<ListenerBottomNavBar> {
                   width: indicatorWidth,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.colors.ink,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -93,8 +94,8 @@ class _ListenerBottomNavBarState extends State<ListenerBottomNavBar> {
                 currentIndex: _selectedIndex,
                 onTap: (index) => _onTap(context, index),
                 type: BottomNavigationBarType.fixed,
-                selectedItemColor: Colors.white,
-                unselectedItemColor: Colors.white54,
+                selectedItemColor: context.colors.ink,
+                unselectedItemColor: context.colors.ink.withValues(alpha: 0.54),
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 showSelectedLabels: true,

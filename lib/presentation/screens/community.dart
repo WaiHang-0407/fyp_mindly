@@ -75,10 +75,10 @@ class _CommunityPageState extends State<CommunityPage>
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          backgroundColor: const Color(0xFF1A2340),
-          title: const Text(
+          backgroundColor: context.colors.dialogSurface,
+ title: Text(
             'Report Post',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.ink),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -96,15 +96,15 @@ class _CommunityPageState extends State<CommunityPage>
                           isSelected
                               ? Icons.radio_button_checked
                               : Icons.radio_button_unchecked,
-                          color: isSelected ? Colors.white : Colors.white54,
+                          color: isSelected ? context.colors.ink : context.colors.ink.withValues(alpha: 0.54),
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             r,
-                            style: const TextStyle(
-                              color: Colors.white70,
+ style: TextStyle(
+                              color: context.colors.ink.withValues(alpha: 0.70),
                               fontSize: 14,
                             ),
                           ),
@@ -118,18 +118,18 @@ class _CommunityPageState extends State<CommunityPage>
                 const SizedBox(height: 8),
                 TextField(
                   controller: otherReasonController,
-                  style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                   maxLines: 3,
                   minLines: 1,
                   decoration: InputDecoration(
                     hintText: 'Type your reason...',
-                    hintStyle: const TextStyle(color: Colors.white38),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                     enabledBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: Colors.white24),
+ borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.24)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: Colors.white70),
+ borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.70)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     contentPadding: const EdgeInsets.all(12),
@@ -142,9 +142,9 @@ class _CommunityPageState extends State<CommunityPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
+ child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
               ),
             ),
             TextButton(
@@ -176,9 +176,9 @@ class _CommunityPageState extends State<CommunityPage>
                         await _askHideReportedPost(post);
                       }
                     },
-              child: const Text(
+ child: Text(
                 'Submit',
-                style: TextStyle(color: Colors.redAccent),
+                style: TextStyle(color: context.colors.danger),
               ),
             ),
           ],
@@ -192,25 +192,25 @@ class _CommunityPageState extends State<CommunityPage>
     final hide = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Hide this post?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'You reported this post. Do you also want to hide it from your feed?',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('No', style: TextStyle(color: Colors.white54)),
+ child: Text('No', style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Hide',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
@@ -236,10 +236,10 @@ class _CommunityPageState extends State<CommunityPage>
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            title: const Text(
+ title: Text(
               'Community',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -249,10 +249,10 @@ class _CommunityPageState extends State<CommunityPage>
             ],
             bottom: TabBar(
               controller: _tabController,
-              indicatorColor: Colors.white,
+              indicatorColor: context.colors.ink,
               indicatorWeight: 3,
-              labelColor: Colors.white,
-              unselectedLabelColor: Colors.white54,
+              labelColor: context.colors.ink,
+              unselectedLabelColor: context.colors.ink.withValues(alpha: 0.54),
               tabs: const [
                 Tab(text: 'Posts'),
                 Tab(text: 'Activities'),
@@ -261,7 +261,7 @@ class _CommunityPageState extends State<CommunityPage>
           ),
           floatingActionButton: _selectedTabIndex == 0
               ? FloatingActionButton(
-                  backgroundColor: Colors.white,
+                  backgroundColor: context.colors.ink,
                   onPressed: () async {
                     await Navigator.push(
                       context,
@@ -271,7 +271,7 @@ class _CommunityPageState extends State<CommunityPage>
                       ),
                     );
                   },
-                  child: const Icon(Icons.add, color: Colors.black87),
+                  child: Icon(Icons.add, color: context.colors.inkInverse),
                 )
               : null,
           bottomNavigationBar: widget.useListenerBottomNav
@@ -297,16 +297,16 @@ class _CommunityPageState extends State<CommunityPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: Colors.white38, size: 40),
+ Icon(Icons.error_outline, color: context.colors.ink.withValues(alpha: 0.38), size: 40),
             const SizedBox(height: 8),
-            const Text(
+ Text(
               'Failed to load posts',
-              style: TextStyle(color: Colors.white54),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: _postController.loadFeed,
-              child: const Text('Retry', style: TextStyle(color: Colors.white)),
+ child: Text('Retry', style: TextStyle(color: context.colors.ink)),
             ),
           ],
         ),
@@ -342,7 +342,7 @@ class _CommunityPageState extends State<CommunityPage>
     final isOwn = post.patientId == _uid;
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -355,7 +355,7 @@ class _CommunityPageState extends State<CommunityPage>
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.ink.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -366,17 +366,17 @@ class _CommunityPageState extends State<CommunityPage>
                   post.isArchived
                       ? Icons.unarchive_outlined
                       : Icons.archive_outlined,
-                  color: Colors.white70,
+                  color: context.colors.ink.withValues(alpha: 0.70),
                 ),
                 title: Text(
                   post.isArchived ? 'Unarchive post' : 'Archive post',
-                  style: const TextStyle(color: Colors.white70),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                 ),
                 subtitle: Text(
                   post.isArchived
                       ? 'Make this post visible again'
                       : 'Hide from feed (only you can see it)',
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.38), fontSize: 12),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -393,13 +393,13 @@ class _CommunityPageState extends State<CommunityPage>
                 },
               ),
               ListTile(
-                leading: const Icon(
+ leading: Icon(
                   Icons.delete_outline,
-                  color: Colors.redAccent,
+                  color: context.colors.danger,
                 ),
-                title: const Text(
+ title: Text(
                   'Delete post',
-                  style: TextStyle(color: Colors.redAccent),
+                  style: TextStyle(color: context.colors.danger),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -408,10 +408,10 @@ class _CommunityPageState extends State<CommunityPage>
               ),
             ] else
               ListTile(
-                leading: const Icon(Icons.flag_outlined, color: Colors.white70),
-                title: const Text(
+ leading: Icon(Icons.flag_outlined, color: context.colors.ink.withValues(alpha: 0.70)),
+ title: Text(
                   'Report post',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -429,7 +429,7 @@ class _CommunityPageState extends State<CommunityPage>
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppCard.radius),
@@ -452,7 +452,7 @@ class _CommunityPageState extends State<CommunityPage>
                     GestureDetector(
                       onTap: () => _openPublicProfile(post),
                       child: CircleAvatar(
-                        backgroundColor: Colors.white.withValues(alpha: 0.16),
+                        backgroundColor: context.colors.ink.withValues(alpha: 0.16),
                         radius: 21,
                         backgroundImage:
                             post.authorAvatarUrl?.trim().isNotEmpty == true
@@ -462,8 +462,8 @@ class _CommunityPageState extends State<CommunityPage>
                             ? null
                             : Text(
                                 authorName[0].toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white,
+ style: TextStyle(
+                                  color: context.colors.ink,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -483,8 +483,8 @@ class _CommunityPageState extends State<CommunityPage>
                                     authorName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+ style: TextStyle(
+                                      color: context.colors.ink,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -503,7 +503,7 @@ class _CommunityPageState extends State<CommunityPage>
                             Text(
                               _timeAgo(post.createdAt),
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.52),
+                                color: context.colors.ink.withValues(alpha: 0.52),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -519,13 +519,13 @@ class _CommunityPageState extends State<CommunityPage>
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: context.colors.ink.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           'Archived',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.72),
+                            color: context.colors.ink.withValues(alpha: 0.72),
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),
@@ -534,7 +534,7 @@ class _CommunityPageState extends State<CommunityPage>
                     IconButton(
                       icon: Icon(
                         Icons.more_horiz,
-                        color: Colors.white.withValues(alpha: 0.72),
+                        color: context.colors.ink.withValues(alpha: 0.72),
                       ),
                       onPressed: () => _showPostOptions(post),
                     ),
@@ -543,8 +543,8 @@ class _CommunityPageState extends State<CommunityPage>
                 const SizedBox(height: 14),
                 Text(
                   post.content,
-                  style: const TextStyle(
-                    color: Colors.white,
+ style: TextStyle(
+                    color: context.colors.ink,
                     fontSize: 15,
                     height: 1.42,
                     fontWeight: FontWeight.w500,
@@ -563,15 +563,15 @@ class _CommunityPageState extends State<CommunityPage>
                           : Icons.favorite_border_rounded,
                       label: '${post.likeCount}',
                       color: post.isLiked
-                          ? Colors.redAccent
-                          : Colors.white.withValues(alpha: 0.72),
+                          ? context.colors.danger
+                          : context.colors.ink.withValues(alpha: 0.72),
                       onTap: () => _postController.toggleLike(post),
                     ),
                     const SizedBox(width: 14),
                     _postAction(
                       icon: Icons.chat_bubble_outline_rounded,
                       label: '${post.commentCount}',
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: context.colors.ink.withValues(alpha: 0.72),
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -592,7 +592,7 @@ class _CommunityPageState extends State<CommunityPage>
                             : Icons.bookmark_border_rounded,
                         color: post.isSaved
                             ? const Color(0xFFFFB020)
-                            : Colors.white.withValues(alpha: 0.72),
+                            : context.colors.ink.withValues(alpha: 0.72),
                       ),
                       onPressed: () => _postController.toggleSave(post),
                     ),
@@ -650,8 +650,8 @@ class _CommunityPageState extends State<CommunityPage>
                     child: Center(
                       child: Text(
                         '+${imageUrls.length - 4}',
-                        style: const TextStyle(
-                          color: Colors.white,
+ style: TextStyle(
+                          color: context.colors.ink,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -694,16 +694,16 @@ class _CommunityPageState extends State<CommunityPage>
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 34),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.white70, size: 44),
+          Icon(icon, color: context.colors.ink.withValues(alpha: 0.70), size: 44),
           const SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -712,7 +712,7 @@ class _CommunityPageState extends State<CommunityPage>
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white60, height: 1.35),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), height: 1.35),
           ),
         ],
       ),
@@ -755,11 +755,11 @@ class _CommunityPageState extends State<CommunityPage>
   }
 
   Widget _premiumIcon() {
-    return const Tooltip(
+ return Tooltip(
       message: 'Mindly Premium member',
       child: Icon(
         Icons.workspace_premium_outlined,
-        color: Color(0xFF9FE7D3),
+        color: context.colors.accent,
         size: 16,
       ),
     );
@@ -838,19 +838,19 @@ class _CommunityPageState extends State<CommunityPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, color: Colors.white70, size: 42),
+ Icon(Icons.error_outline, color: context.colors.ink.withValues(alpha: 0.70), size: 42),
               const SizedBox(height: 12),
               Text(
                 _activityController.errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _activityController.loadActivities,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
+                  foregroundColor: context.colors.ink,
+                  side: BorderSide(color: context.colors.ink.withValues(alpha: 0.35)),
                 ),
                 child: const Text('Retry'),
               ),
@@ -944,17 +944,17 @@ class _CommunityPageState extends State<CommunityPage>
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(4),
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: TabBar(
         controller: _activityTabController,
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.ink,
           borderRadius: BorderRadius.circular(12),
         ),
-        labelColor: const Color(0xFF10182E),
-        unselectedLabelColor: Colors.white70,
+        labelColor: context.colors.inkInverse,
+        unselectedLabelColor: context.colors.ink.withValues(alpha: 0.70),
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         unselectedLabelStyle: const TextStyle(
           fontSize: 13,
@@ -1001,19 +1001,19 @@ class _CommunityPageState extends State<CommunityPage>
         ? 'Full'
         : 'Open';
     final statusColor = isCompleted
-        ? Colors.white.withValues(alpha: 0.14)
+        ? context.colors.ink.withValues(alpha: 0.14)
         : activity.isRegistered
-        ? const Color(0xFF7CF29C).withValues(alpha: 0.22)
+        ? context.colors.success.withValues(alpha: 0.22)
         : isFull
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.white.withValues(alpha: 0.18);
+        ? context.colors.ink.withValues(alpha: 0.08)
+        : context.colors.ink.withValues(alpha: 0.18);
     final statusForeground = activity.isRegistered
-        ? const Color(0xFF7CF29C)
-        : Colors.white;
+        ? context.colors.success
+        : context.colors.ink;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppCard.radius),
@@ -1045,10 +1045,10 @@ class _CommunityPageState extends State<CommunityPage>
                     : Container(
                         width: double.infinity,
                         height: 126,
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: context.colors.ink.withValues(alpha: 0.08),
                         child: Icon(
                           Icons.event_available_outlined,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: context.colors.ink.withValues(alpha: 0.6),
                           size: 44,
                         ),
                       ),
@@ -1068,7 +1068,7 @@ class _CommunityPageState extends State<CommunityPage>
                         const Spacer(),
                         Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: context.colors.ink.withValues(alpha: 0.6),
                           size: 15,
                         ),
                       ],
@@ -1078,8 +1078,8 @@ class _CommunityPageState extends State<CommunityPage>
                       activity.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+ style: TextStyle(
+                        color: context.colors.ink,
                         fontWeight: FontWeight.w900,
                         fontSize: 18,
                         height: 1.18,
@@ -1108,7 +1108,7 @@ class _CommunityPageState extends State<CommunityPage>
                         Text(
                           'View details',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: context.colors.ink.withValues(alpha: 0.85),
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),

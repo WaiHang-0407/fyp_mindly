@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_colors.dart';
+export 'app_colors.dart';
+
 /// Shared frosted-glass card styling used across every screen so cards,
 /// panels and list tiles share one background/border/radius language on
-/// top of [GradientBackground].
+/// top of [GradientBackground]. Fill/border tint from [AppColors.ink], so
+/// it reads as a light frost on dark backgrounds and a soft ink tint on
+/// light backgrounds.
 class AppCard {
   static const double radius = 20;
   static const double smallRadius = 14;
@@ -13,17 +18,17 @@ class AppCard {
   static const double _emphasizedBgAlpha = 0.14;
   static const double _emphasizedBorderAlpha = 0.28;
 
-  static BoxDecoration decoration({
+  static BoxDecoration decoration(
+    BuildContext context, {
     bool emphasized = false,
     double radius = AppCard.radius,
   }) {
+    final ink = context.colors.ink;
     return BoxDecoration(
-      color: Colors.white.withValues(
-        alpha: emphasized ? _emphasizedBgAlpha : _baseBgAlpha,
-      ),
+      color: ink.withValues(alpha: emphasized ? _emphasizedBgAlpha : _baseBgAlpha),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
-        color: Colors.white.withValues(
+        color: ink.withValues(
           alpha: emphasized ? _emphasizedBorderAlpha : _baseBorderAlpha,
         ),
       ),
@@ -32,36 +37,47 @@ class AppCard {
 }
 
 class AppTheme {
-  static ThemeData materialTheme = ThemeData(
-    textTheme: GoogleFonts.montserratTextTheme().apply(
-      bodyColor: Colors.white,
-      displayColor: Colors.white,
-    ),
-    primarySwatch: Colors.deepPurple,
-    scaffoldBackgroundColor: Colors.transparent,
-
-    appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
-      elevation: 0, // remove shadow
-      titleTextStyle: GoogleFonts.montserrat(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: Colors.white,
+  static ThemeData _themeFor(AppColors colors, Brightness brightness) {
+    return ThemeData(
+      brightness: brightness,
+      textTheme: GoogleFonts.montserratTextTheme().apply(
+        bodyColor: colors.ink,
+        displayColor: colors.ink,
       ),
-      iconTheme: const IconThemeData(color: Colors.white),
-    ),
+      primarySwatch: Colors.deepPurple,
+      scaffoldBackgroundColor: Colors.transparent,
+      extensions: [colors],
 
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        textStyle: GoogleFonts.montserrat(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Colors.white,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0, // remove shadow
+        titleTextStyle: GoogleFonts.montserrat(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: colors.ink,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+        iconTheme: IconThemeData(color: colors.ink),
+      ),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          textStyle: GoogleFonts.montserrat(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: colors.ink,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  static ThemeData darkTheme = _themeFor(AppColors.dark, Brightness.dark);
+  static ThemeData lightTheme = _themeFor(AppColors.light, Brightness.light);
+
+  /// Kept for any code that still references the old single-theme name;
+  /// resolves to the dark theme so existing behavior is unchanged.
+  static ThemeData materialTheme = darkTheme;
 }

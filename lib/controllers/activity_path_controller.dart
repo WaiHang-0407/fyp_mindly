@@ -12,12 +12,25 @@ class ActivityPathController extends ChangeNotifier {
   List<ActivityPath> paths = [];
   bool isLoading = false;
   String? errorMessage;
+  bool _disposed = false;
 
   List<ActivityPath> get selectedPaths =>
       paths.where((path) => path.isSelected).toList();
 
   List<ActivityPath> get savedPaths =>
       paths.where((path) => path.isSaved).toList();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (_disposed) return;
+    super.notifyListeners();
+  }
 
   Future<void> loadPaths() async {
     isLoading = true;

@@ -69,9 +69,9 @@ class _PostCreatePageState extends State<PostCreatePage> {
       Navigator.pop(context);
     } else if (!success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+ SnackBar(
           content: Text('Failed to post. Please try again.'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: context.colors.danger,
         ),
       );
     }
@@ -90,9 +90,9 @@ class _PostCreatePageState extends State<PostCreatePage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: isSaving ? null : () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'New Post',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
           actions: [
             Padding(
@@ -100,18 +100,18 @@ class _PostCreatePageState extends State<PostCreatePage> {
               child: TextButton(
                 onPressed: isSaving ? null : _submit,
                 child: isSaving
-                    ? const SizedBox(
+ ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.colors.ink,
                         ),
                       )
-                    : const Text(
+ : Text(
                         'Post',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: context.colors.ink,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -127,14 +127,14 @@ class _PostCreatePageState extends State<PostCreatePage> {
               TextField(
                 controller: _contentController,
                 maxLines: 6,
-                style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                 autofocus: true,
                 enabled: !isSaving,
                 decoration: InputDecoration(
                   hintText: "Share something meaningful...",
-                  hintStyle: const TextStyle(color: Colors.white38),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                   filled: true,
-                  fillColor: Colors.white.withOpacity(0.08),
+                  fillColor: context.colors.ink.withOpacity(0.08),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -176,9 +176,9 @@ class _PostCreatePageState extends State<PostCreatePage> {
                                 color: Colors.black54,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+ child: Icon(
                                 Icons.close,
-                                color: Colors.white,
+                                color: context.colors.ink,
                                 size: 14,
                               ),
                             ),
@@ -196,16 +196,16 @@ class _PostCreatePageState extends State<PostCreatePage> {
                 onTap: isSaving ? null : _pickImages,
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: AppCard.decoration(radius: AppCard.smallRadius),
+                  decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
                   child: Row(
                     children: [
-                      const Icon(Icons.image_outlined, color: Colors.white70),
+ Icon(Icons.image_outlined, color: context.colors.ink.withValues(alpha: 0.70)),
                       const SizedBox(width: 10),
                       Text(
                         _selectedImages.isEmpty
                             ? 'Add images (up to $_maxImages)'
                             : 'Add more images (${_selectedImages.length}/$_maxImages)',
-                        style: const TextStyle(color: Colors.white70),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                       ),
                     ],
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 import '../presentation/screens/home_patient.dart';
 import '../presentation/screens/journal_main.dart';
 import '../presentation/screens/chat_main.dart';
@@ -442,13 +443,13 @@ class _BottomNavBarState extends State<BottomNavBar> {
     }
 
     return Container(
-      color: const Color(0xFF1A2340),
+      color: context.colors.dialogSurface,
       child: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => _onTap(context, index),
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.white54,
+        selectedItemColor: context.colors.ink,
+        unselectedItemColor: context.colors.ink.withValues(alpha: 0.54),
         backgroundColor: Colors.transparent,
         elevation: 0,
         showSelectedLabels: true,

@@ -10,7 +10,6 @@ import '../../widgets/notification_bell_button.dart';
 import '../../widgets/profile_menu_button.dart';
 
 import 'journal_detail.dart';
-import 'weekly_report.dart';
 
 class JournalMainPage extends StatefulWidget {
   const JournalMainPage({super.key});
@@ -57,13 +56,6 @@ class _JournalMainPageState extends State<JournalMainPage> {
     }
   }
 
-  void _openWeeklyReport() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const WeeklyReportPage()),
-    );
-  }
-
   void _toggleJournalSelection(String journalId) {
     setState(() {
       if (_selectedJournalIds.contains(journalId)) {
@@ -86,32 +78,32 @@ class _JournalMainPageState extends State<JournalMainPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Delete Journals',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'Are you sure you want to delete $count selected journal(s)?',
-          style: const TextStyle(color: Colors.white70),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+ child: Text(
               'Cancel',
               style: TextStyle(
-                color: Colors.white54,
+                color: context.colors.ink.withValues(alpha: 0.54),
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Delete',
               style: TextStyle(
-                color: Colors.redAccent,
+                color: context.colors.danger,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -181,14 +173,14 @@ class _JournalMainPageState extends State<JournalMainPage> {
   }
 
   BoxDecoration _cardDecoration({bool selected = false}) {
-    final base = AppCard.decoration(emphasized: selected);
+    final base = AppCard.decoration(context, emphasized: selected);
     if (!selected) return base;
-    return base.copyWith(border: Border.all(color: Colors.white, width: 2));
+    return base.copyWith(border: Border.all(color: context.colors.ink, width: 2));
   }
 
   TextStyle get _cardTitleStyle {
-    return const TextStyle(
-      color: Colors.white,
+ return TextStyle(
+      color: context.colors.ink,
       fontSize: 18,
       fontWeight: FontWeight.bold,
     );
@@ -196,7 +188,7 @@ class _JournalMainPageState extends State<JournalMainPage> {
 
   TextStyle get _cardBodyStyle {
     return TextStyle(
-      color: Colors.white.withValues(alpha: 0.72),
+      color: context.colors.ink.withValues(alpha: 0.72),
       fontSize: 14,
       fontWeight: FontWeight.w500,
     );
@@ -215,18 +207,18 @@ class _JournalMainPageState extends State<JournalMainPage> {
             title: _selectionMode
                 ? Text(
                     '${_selectedJournalIds.length} selected',
-                    style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                   )
-                : const Text(
+ : Text(
                     'Journal',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.colors.ink,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
             leading: _selectionMode
                 ? IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
+ icon: Icon(Icons.close, color: context.colors.ink),
                     onPressed: _clearSelection,
                   )
                 : null,
@@ -248,35 +240,15 @@ class _JournalMainPageState extends State<JournalMainPage> {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 100),
                   children: [
-                    const Text(
+ Text(
                       "Let's start journalling!",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.colors.ink,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 20),
-
-                    GestureDetector(
-                      onTap: _selectionMode ? null : _openWeeklyReport,
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: _cardDecoration(),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Weekly Report',
-                              style: _cardTitleStyle.copyWith(fontSize: 20),
-                            ),
-                            Text('See all', style: _cardBodyStyle),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 30),
 
                     if (!_hasJournalToday())
                       GestureDetector(
@@ -328,8 +300,8 @@ class _JournalMainPageState extends State<JournalMainPage> {
                                       ? Icons.check_circle
                                       : Icons.circle_outlined,
                                   color: isSelected
-                                      ? Colors.white
-                                      : Colors.white.withValues(alpha: 0.6),
+                                      ? context.colors.ink
+                                      : context.colors.ink.withValues(alpha: 0.6),
                                 ),
                                 const SizedBox(width: 12),
                               ],

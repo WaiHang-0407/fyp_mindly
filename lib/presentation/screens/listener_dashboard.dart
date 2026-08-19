@@ -186,11 +186,11 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
 
     return CircleAvatar(
       radius: 18,
-      backgroundColor: Colors.white.withValues(alpha: 0.18),
+      backgroundColor: context.colors.ink.withValues(alpha: 0.18),
       child: Text(
         name.isNotEmpty ? name[0].toUpperCase() : 'P',
-        style: const TextStyle(
-          color: Colors.white,
+ style: TextStyle(
+          color: context.colors.ink,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -209,9 +209,9 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Listener Dashboard',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
           actions: const [NotificationBellButton()],
         ),
@@ -219,13 +219,13 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _listenerProfile == null
-            ? const Center(
+ ? Center(
                 child: Padding(
                   padding: EdgeInsets.all(26),
                   child: Text(
                     'You are not registered as a listener.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54, fontSize: 15),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 15),
                   ),
                 ),
               )
@@ -234,18 +234,18 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: AppCard.decoration(),
+                    decoration: AppCard.decoration(context, ),
                     child: Row(
                       children: [
                         CircleAvatar(
                           radius: 24,
-                          backgroundColor: Colors.white.withValues(alpha: 0.18),
+                          backgroundColor: context.colors.ink.withValues(alpha: 0.18),
                           child: Text(
                             _listenerProfile!.name.isNotEmpty
                                 ? _listenerProfile!.name[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
-                              color: Colors.white,
+ style: TextStyle(
+                              color: context.colors.ink,
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                             ),
@@ -258,16 +258,16 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                             children: [
                               Text(
                                 _listenerProfile!.name,
-                                style: const TextStyle(
-                                  color: Colors.white,
+ style: TextStyle(
+                                  color: context.colors.ink,
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               Text(
                                 'Status: ${_listenerProfile!.status}',
-                                style: const TextStyle(
-                                  color: Colors.white60,
+ style: TextStyle(
+                                  color: context.colors.ink.withValues(alpha: 0.60),
                                   fontSize: 13,
                                 ),
                               ),
@@ -285,8 +285,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
 
                                   Text(
                                     _stats['average_rating'].toStringAsFixed(1),
-                                    style: const TextStyle(
-                                      color: Colors.white,
+ style: TextStyle(
+                                      color: context.colors.ink,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -295,8 +295,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
 
                                   Text(
                                     '(${_stats['total_reviews']} Reviews)',
-                                    style: const TextStyle(
-                                      color: Colors.white54,
+ style: TextStyle(
+                                      color: context.colors.ink.withValues(alpha: 0.54),
                                     ),
                                   ),
                                 ],
@@ -318,9 +318,9 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                               await _loadDashboard();
                             }
                           },
-                          icon: const Icon(
+ icon: Icon(
                             Icons.edit_outlined,
-                            color: Colors.white70,
+                            color: context.colors.ink.withValues(alpha: 0.70),
                           ),
                         ),
                       ],
@@ -332,21 +332,21 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   // ===== Statistics Card =====
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: AppCard.decoration(),
+                    decoration: AppCard.decoration(context, ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         Column(
                           children: [
-                            const Text(
+ Text(
                               'Completed',
-                              style: TextStyle(color: Colors.white54),
+                              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               _stats['completed_sessions'].toString(),
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -355,9 +355,9 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                         ),
                         Column(
                           children: [
-                            const Text(
+ Text(
                               'Rating',
-                              style: TextStyle(color: Colors.white54),
+                              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                             ),
                             const SizedBox(height: 6),
                             Text(
@@ -373,15 +373,15 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                         ),
                         Column(
                           children: [
-                            const Text(
+ Text(
                               'Reviews',
-                              style: TextStyle(color: Colors.white54),
+                              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               _stats['total_reviews'].toString(),
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -394,10 +394,10 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
 
                   const SizedBox(height: 24),
 
-                  const Text(
+ Text(
                     'Pending Requests',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -408,12 +408,12 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   if (_pendingRequests.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: AppCard.decoration(
+                      decoration: AppCard.decoration(context, 
                         radius: AppCard.smallRadius,
                       ),
-                      child: const Text(
+ child: Text(
                         'No pending requests right now.',
-                        style: TextStyle(color: Colors.white54, fontSize: 14),
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 14),
                       ),
                     )
                   else
@@ -423,7 +423,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
-                        decoration: AppCard.decoration(
+                        decoration: AppCard.decoration(context, 
                           radius: AppCard.smallRadius,
                         ),
                         child: Column(
@@ -437,8 +437,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                                   child: Text(
                                     request['patients']?['name']?.toString() ??
                                         'Patient request',
-                                    style: const TextStyle(
-                                      color: Colors.white,
+ style: TextStyle(
+                                      color: context.colors.ink,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
                                     ),
@@ -449,8 +449,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                             const SizedBox(height: 4),
                             Text(
                               'Requested on ${_formatDate(request['started_at'])}',
-                              style: const TextStyle(
-                                color: Colors.white54,
+ style: TextStyle(
+                                color: context.colors.ink.withValues(alpha: 0.54),
                                 fontSize: 12,
                               ),
                             ),
@@ -480,10 +480,10 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                     }),
                   const SizedBox(height: 24),
 
-                  const Text(
+ Text(
                     'Active Sessions',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -493,12 +493,12 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   if (_activeSessions.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: AppCard.decoration(
+                      decoration: AppCard.decoration(context, 
                         radius: AppCard.smallRadius,
                       ),
-                      child: const Text(
+ child: Text(
                         'No active sessions.',
-                        style: TextStyle(color: Colors.white54),
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                       ),
                     )
                   else
@@ -508,7 +508,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(14),
-                        decoration: AppCard.decoration(
+                        decoration: AppCard.decoration(context, 
                           radius: AppCard.smallRadius,
                         ),
                         child: Column(
@@ -522,8 +522,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                                   child: Text(
                                     session['patients']?['name']?.toString() ??
                                         'Active Conversation',
-                                    style: const TextStyle(
-                                      color: Colors.white,
+ style: TextStyle(
+                                      color: context.colors.ink,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
                                     ),
@@ -536,7 +536,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
 
                             Text(
                               'Started ${_formatDate(session['accepted_at'])}',
-                              style: const TextStyle(color: Colors.white54),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                             ),
 
                             const SizedBox(height: 12),
@@ -565,10 +565,10 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                     }),
                   const SizedBox(height: 24),
 
-                  const Text(
+ Text(
                     'Completed Sessions',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: context.colors.ink.withValues(alpha: 0.70),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -579,12 +579,12 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                   if (_completedSessions.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: AppCard.decoration(
+                      decoration: AppCard.decoration(context, 
                         radius: AppCard.smallRadius,
                       ),
-                      child: const Text(
+ child: Text(
                         'No completed sessions yet.',
-                        style: TextStyle(color: Colors.white54),
+                        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                       ),
                     )
                   else
@@ -608,7 +608,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(14),
-                          decoration: AppCard.decoration(
+                          decoration: AppCard.decoration(context, 
                             radius: AppCard.smallRadius,
                           ),
                           child: Column(
@@ -622,8 +622,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                                     child: Text(
                                       session['patients']?['name']?.toString() ??
                                           'Completed Conversation',
-                                      style: const TextStyle(
-                                        color: Colors.white,
+ style: TextStyle(
+                                        color: context.colors.ink,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 15,
                                       ),
@@ -636,7 +636,7 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
 
                               Text(
                                 'Ended ${_formatDate(session['ended_at'])}',
-                                style: const TextStyle(color: Colors.white54),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
                               ),
 
                               if (rating != null) ...[
@@ -659,8 +659,8 @@ class _ListenerDashboardPageState extends State<ListenerDashboardPage> {
                                 const SizedBox(height: 8),
                                 Text(
                                   remark.toString(),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+ style: TextStyle(
+                                    color: context.colors.ink.withValues(alpha: 0.70),
                                     fontSize: 13,
                                   ),
                                 ),

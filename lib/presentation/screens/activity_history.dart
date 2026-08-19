@@ -81,9 +81,9 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Activity History',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: _controller.isLoading
@@ -127,7 +127,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -137,23 +137,23 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF9FE7D3).withValues(alpha: 0.18),
+                  color: context.colors.accent.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(AppCard.smallRadius),
                 ),
-                child: const Icon(
+ child: Icon(
                   Icons.history_outlined,
-                  color: Color(0xFF9FE7D3),
+                  color: context.colors.accent,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+ Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Your app journey',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: context.colors.ink,
                         fontSize: 19,
                         fontWeight: FontWeight.w900,
                       ),
@@ -161,7 +161,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                     SizedBox(height: 3),
                     Text(
                       'Posts, chats, profile updates, and activity actions.',
-                      style: TextStyle(color: Colors.white60, fontSize: 12),
+                      style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), fontSize: 12),
                     ),
                   ],
                 ),
@@ -192,14 +192,14 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
   Widget _summaryMetric(String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: AppCard.decoration(radius: AppCard.smallRadius),
+      decoration: AppCard.decoration(context, radius: AppCard.smallRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontSize: 18,
               fontWeight: FontWeight.w900,
             ),
@@ -207,7 +207,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 11),
           ),
         ],
       ),
@@ -230,13 +230,13 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
             onSelected: (_) => setState(() => _filter = filter),
             showCheckmark: false,
             labelStyle: TextStyle(
-              color: selected ? const Color(0xFF10182E) : Colors.white,
+              color: selected ? context.colors.inkInverse : context.colors.ink,
               fontWeight: FontWeight.w800,
               fontSize: 12,
             ),
-            selectedColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+            selectedColor: context.colors.ink,
+            backgroundColor: context.colors.ink.withValues(alpha: 0.1),
+            side: BorderSide(color: context.colors.ink.withValues(alpha: 0.14)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(999),
             ),
@@ -261,8 +261,8 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
             children: [
               Text(
                 entry.key,
-                style: const TextStyle(
-                  color: Colors.white,
+ style: TextStyle(
+                  color: context.colors.ink,
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
                 ),
@@ -271,7 +271,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
               Expanded(
                 child: Container(
                   height: 1,
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: context.colors.ink.withValues(alpha: 0.1),
                 ),
               ),
             ],
@@ -294,7 +294,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
-          decoration: AppCard.decoration(),
+          decoration: AppCard.decoration(context, ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -314,8 +314,8 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                   children: [
                     Text(
                       log.displayAction,
-                      style: const TextStyle(
-                        color: Colors.white,
+ style: TextStyle(
+                        color: context.colors.ink,
                         fontSize: 14,
                         height: 1.25,
                         fontWeight: FontWeight.w800,
@@ -326,8 +326,8 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                       meta.subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white54,
+ style: TextStyle(
+                        color: context.colors.ink.withValues(alpha: 0.54),
                         fontSize: 12,
                         height: 1.25,
                       ),
@@ -339,8 +339,8 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                         const SizedBox(width: 8),
                         Text(
                           _timeAgo(log.createdAt),
-                          style: const TextStyle(
-                            color: Colors.white38,
+ style: TextStyle(
+                            color: context.colors.ink.withValues(alpha: 0.38),
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -351,7 +351,7 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right, color: Colors.white38, size: 20),
+ Icon(Icons.chevron_right, color: context.colors.ink.withValues(alpha: 0.38), size: 20),
             ],
           ),
         ),
@@ -388,29 +388,29 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: context.colors.ink.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+ child: Icon(
                 Icons.history_toggle_off_outlined,
-                color: Colors.white60,
+                color: context.colors.ink.withValues(alpha: 0.60),
                 size: 34,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+ Text(
               'No activity yet',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontSize: 19,
                 fontWeight: FontWeight.w900,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+ Text(
               'Your posts, comments, chats, profile updates, and activity actions will appear here.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white60, height: 1.35),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), height: 1.35),
             ),
           ],
         ),
@@ -421,15 +421,15 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
   Widget _emptyFilteredState() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         children: [
-          const Icon(Icons.filter_alt_off_outlined, color: Colors.white54),
+ Icon(Icons.filter_alt_off_outlined, color: context.colors.ink.withValues(alpha: 0.54)),
           const SizedBox(height: 10),
           Text(
             'No ${_filter.label.toLowerCase()} activity found.',
-            style: const TextStyle(
-              color: Colors.white70,
+ style: TextStyle(
+              color: context.colors.ink.withValues(alpha: 0.70),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -462,17 +462,17 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
 
   _ActivityMeta _metaFor(UserActivityLog log) {
     if (log.action.startsWith('post_')) {
-      return const _ActivityMeta(
+ return _ActivityMeta(
         icon: Icons.article_outlined,
-        color: Color(0xFF9FE7D3),
+        color: context.colors.accent,
         label: 'Post',
         subtitle: 'Community post activity',
       );
     }
     if (log.action.startsWith('comment_')) {
-      return const _ActivityMeta(
+ return _ActivityMeta(
         icon: Icons.mode_comment_outlined,
-        color: Color(0xFFB9C7FF),
+        color: context.colors.accentSecondary,
         label: 'Comment',
         subtitle: 'Comment or reply activity',
       );
@@ -504,9 +504,9 @@ class _ActivityHistoryPageState extends State<ActivityHistoryPage> {
         subtitle: 'Profile or preference change',
       );
     }
-    return const _ActivityMeta(
+ return _ActivityMeta(
       icon: Icons.history_outlined,
-      color: Colors.white70,
+      color: context.colors.ink.withValues(alpha: 0.70),
       label: 'Other',
       subtitle: 'Account activity',
     );

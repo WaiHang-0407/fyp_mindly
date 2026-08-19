@@ -87,7 +87,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final isOwn = comment.patientId == _uid;
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2340),
+      backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -100,15 +100,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: context.colors.ink.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.reply, color: Colors.white70),
-              title: const Text(
+ leading: Icon(Icons.reply, color: context.colors.ink.withValues(alpha: 0.70)),
+ title: Text(
                 'Reply',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -120,13 +120,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
             ),
             if (isOwn)
               ListTile(
-                leading: const Icon(
+ leading: Icon(
                   Icons.delete_outline,
-                  color: Colors.redAccent,
+                  color: context.colors.danger,
                 ),
-                title: const Text(
+ title: Text(
                   'Delete',
-                  style: TextStyle(color: Colors.redAccent),
+                  style: TextStyle(color: context.colors.danger),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -135,10 +135,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
               )
             else
               ListTile(
-                leading: const Icon(Icons.flag_outlined, color: Colors.white70),
-                title: const Text(
+ leading: Icon(Icons.flag_outlined, color: context.colors.ink.withValues(alpha: 0.70)),
+ title: Text(
                   'Report',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -160,10 +160,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          backgroundColor: const Color(0xFF1A2340),
-          title: const Text(
+          backgroundColor: context.colors.dialogSurface,
+ title: Text(
             'Report Comment',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.ink),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -181,14 +181,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           isSelected
                               ? Icons.radio_button_checked
                               : Icons.radio_button_unchecked,
-                          color: isSelected ? Colors.white : Colors.white54,
+                          color: isSelected ? context.colors.ink : context.colors.ink.withValues(alpha: 0.54),
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Text(
                           r,
-                          style: const TextStyle(
-                            color: Colors.white70,
+ style: TextStyle(
+                            color: context.colors.ink.withValues(alpha: 0.70),
                             fontSize: 14,
                           ),
                         ),
@@ -201,18 +201,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: otherReasonController,
-                  style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                   maxLines: 3,
                   minLines: 1,
                   decoration: InputDecoration(
                     hintText: 'Type your reason...',
-                    hintStyle: const TextStyle(color: Colors.white38),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                     enabledBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: Colors.white24),
+ borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.24)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: Colors.white70),
+ borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.70)),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     contentPadding: const EdgeInsets.all(12),
@@ -225,9 +225,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
+ child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.white54),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
               ),
             ),
             TextButton(
@@ -259,9 +259,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         await _askHideReportedComment(comment);
                       }
                     },
-              child: const Text(
+ child: Text(
                 'Submit',
-                style: TextStyle(color: Colors.redAccent),
+                style: TextStyle(color: context.colors.danger),
               ),
             ),
           ],
@@ -275,25 +275,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final hide = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2340),
-        title: const Text(
+        backgroundColor: context.colors.dialogSurface,
+ title: Text(
           'Hide this comment?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: context.colors.ink),
         ),
-        content: const Text(
+ content: Text(
           'You reported this comment. Do you also want to hide it from this post?',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('No', style: TextStyle(color: Colors.white54)),
+ child: Text('No', style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+ child: Text(
               'Hide',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
@@ -321,9 +321,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Post',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
           ),
         ),
         body: SafeArea(
@@ -358,7 +358,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final post = _currentPost;
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -383,8 +383,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               post.authorName ?? 'Anonymous',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+ style: TextStyle(
+                                color: context.colors.ink,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
                               ),
@@ -424,7 +424,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     Text(
                       _timeAgo(post.createdAt),
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.52),
+                        color: context.colors.ink.withValues(alpha: 0.52),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -437,8 +437,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
           const SizedBox(height: 16),
           Text(
             post.content,
-            style: const TextStyle(
-              color: Colors.white,
+ style: TextStyle(
+              color: context.colors.ink,
               fontSize: 15,
               height: 1.42,
               fontWeight: FontWeight.w500,
@@ -455,15 +455,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 icon: post.isLiked ? Icons.favorite : Icons.favorite_border,
                 text: '${post.likeCount}',
                 color: post.isLiked
-                    ? Colors.redAccent
-                    : Colors.white.withValues(alpha: 0.72),
+                    ? context.colors.danger
+                    : context.colors.ink.withValues(alpha: 0.72),
                 onTap: () => widget.postController.toggleLike(post),
               ),
               const SizedBox(width: 12),
               _postMetric(
                 icon: Icons.chat_bubble_outline,
                 text: '${_visibleCommentCount()}',
-                color: Colors.white.withValues(alpha: 0.72),
+                color: context.colors.ink.withValues(alpha: 0.72),
                 onTap: () => _commentFocusNode.requestFocus(),
               ),
             ],
@@ -526,8 +526,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     child: Center(
                       child: Text(
                         '+${post.imageUrls.length - 4}',
-                        style: const TextStyle(
-                          color: Colors.white,
+ style: TextStyle(
+                          color: context.colors.ink,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -554,7 +554,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: context.colors.ink.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(999),
         ),
         child: Row(
@@ -580,10 +580,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final count = _visibleCommentCount();
     return Row(
       children: [
-        const Text(
+ Text(
           'Comments',
           style: TextStyle(
-            color: Colors.white,
+            color: context.colors.ink,
             fontSize: 18,
             fontWeight: FontWeight.w900,
           ),
@@ -592,13 +592,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: context.colors.ink.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
             '$count',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.82),
+              color: context.colors.ink.withValues(alpha: 0.82),
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -615,14 +615,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
         children: [
           Icon(
             Icons.chat_bubble_outline,
-            color: Colors.white.withValues(alpha: 0.55),
+            color: context.colors.ink.withValues(alpha: 0.55),
             size: 34,
           ),
           const SizedBox(height: 10),
-          const Text(
+ Text(
             'No comments yet',
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.ink,
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -632,7 +632,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
             'Start the conversation with something kind or helpful.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.55),
+              color: context.colors.ink.withValues(alpha: 0.55),
               fontSize: 13,
               height: 1.35,
             ),
@@ -646,9 +646,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF10182E).withValues(alpha: 0.58),
+        color: context.colors.inkInverse.withValues(alpha: 0.58),
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          top: BorderSide(color: context.colors.ink.withValues(alpha: 0.06)),
         ),
       ),
       child: Column(
@@ -659,14 +659,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.07),
+                color: context.colors.ink.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.reply_rounded,
-                    color: Colors.white.withValues(alpha: 0.62),
+                    color: context.colors.ink.withValues(alpha: 0.62),
                     size: 16,
                   ),
                   const SizedBox(width: 8),
@@ -676,7 +676,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.72),
+                        color: context.colors.ink.withValues(alpha: 0.72),
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -692,7 +692,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       padding: const EdgeInsets.all(4),
                       child: Icon(
                         Icons.close,
-                        color: Colors.white.withValues(alpha: 0.52),
+                        color: context.colors.ink.withValues(alpha: 0.52),
                         size: 16,
                       ),
                     ),
@@ -705,13 +705,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: context.colors.ink.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: TextField(
                     controller: _commentInput,
                     focusNode: _commentFocusNode,
-                    style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                     minLines: 1,
                     maxLines: 4,
                     decoration: InputDecoration(
@@ -719,7 +719,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           ? 'Write a reply...'
                           : 'Add a comment...',
                       hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.42),
+                        color: context.colors.ink.withValues(alpha: 0.42),
                       ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(
@@ -732,17 +732,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
               ),
               const SizedBox(width: 8),
               Material(
-                color: Colors.white,
+                color: context.colors.ink,
                 shape: const CircleBorder(),
                 child: InkWell(
                   onTap: _submitComment,
                   customBorder: const CircleBorder(),
-                  child: const SizedBox(
+ child: SizedBox(
                     width: 44,
                     height: 44,
                     child: Icon(
                       Icons.send_rounded,
-                      color: Color(0xFF10182E),
+                      color: context.colors.inkInverse,
                       size: 18,
                     ),
                   ),
@@ -757,12 +757,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   Widget _initialAvatar(String? name, {required double radius}) {
     return CircleAvatar(
-      backgroundColor: Colors.white.withValues(alpha: 0.16),
+      backgroundColor: context.colors.ink.withValues(alpha: 0.16),
       radius: radius,
       child: Text(
         (name == null || name.isEmpty ? 'A' : name[0]).toUpperCase(),
         style: TextStyle(
-          color: Colors.white,
+          color: context.colors.ink,
           fontWeight: FontWeight.w900,
           fontSize: radius * 0.72,
         ),
@@ -775,7 +775,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     if (avatarUrl != null && avatarUrl.trim().isNotEmpty) {
       return CircleAvatar(
         radius: radius,
-        backgroundColor: Colors.white.withValues(alpha: 0.16),
+        backgroundColor: context.colors.ink.withValues(alpha: 0.16),
         backgroundImage: NetworkImage(avatarUrl),
       );
     }
@@ -789,7 +789,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     required VoidCallback onTap,
     Color? color,
   }) {
-    final actionColor = color ?? Colors.white.withValues(alpha: 0.48);
+    final actionColor = color ?? context.colors.ink.withValues(alpha: 0.48);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -867,7 +867,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   ? Text(
                                       'Deleted comment',
                                       style: TextStyle(
-                                        color: Colors.white.withValues(
+                                        color: context.colors.ink.withValues(
                                           alpha: 0.35,
                                         ),
                                         fontSize: 13,
@@ -883,8 +883,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         comment.authorName ?? 'Anonymous',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
+ style: TextStyle(
+                                          color: context.colors.ink,
                                           fontWeight: FontWeight.w800,
                                           fontSize: 13,
                                         ),
@@ -894,7 +894,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             Text(
                               _timeAgo(comment.createdAt),
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.35),
+                                color: context.colors.ink.withValues(alpha: 0.35),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -908,8 +908,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               : comment.content,
                           style: TextStyle(
                             color: isDeleted
-                                ? Colors.white.withValues(alpha: 0.34)
-                                : Colors.white.withValues(alpha: 0.78),
+                                ? context.colors.ink.withValues(alpha: 0.34)
+                                : context.colors.ink.withValues(alpha: 0.78),
                             fontStyle: isDeleted
                                 ? FontStyle.italic
                                 : FontStyle.normal,
@@ -927,7 +927,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     : Icons.favorite_border,
                                 label: '${comment.likeCount}',
                                 color: comment.isLiked
-                                    ? Colors.redAccent
+                                    ? context.colors.danger
                                     : null,
                                 onTap: () => _commentController.toggleLike(
                                   comment.id,
@@ -963,7 +963,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 decoration: BoxDecoration(
                   border: Border(
                     left: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: context.colors.ink.withValues(alpha: 0.12),
                     ),
                   ),
                 ),
@@ -1015,7 +1015,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   ? Text(
                                       'Deleted reply',
                                       style: TextStyle(
-                                        color: Colors.white.withValues(
+                                        color: context.colors.ink.withValues(
                                           alpha: 0.32,
                                         ),
                                         fontWeight: FontWeight.w700,
@@ -1026,8 +1026,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                       reply.authorName ?? 'Anonymous',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+ style: TextStyle(
+                                        color: context.colors.ink,
                                         fontWeight: FontWeight.w800,
                                         fontSize: 12,
                                       ),
@@ -1036,7 +1036,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             Text(
                               _timeAgo(reply.createdAt),
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.32),
+                                color: context.colors.ink.withValues(alpha: 0.32),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1050,8 +1050,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               : reply.content,
                           style: TextStyle(
                             color: reply.isDeleted
-                                ? Colors.white.withValues(alpha: 0.32)
-                                : Colors.white.withValues(alpha: 0.72),
+                                ? context.colors.ink.withValues(alpha: 0.32)
+                                : context.colors.ink.withValues(alpha: 0.72),
                             fontStyle: reply.isDeleted
                                 ? FontStyle.italic
                                 : FontStyle.normal,
@@ -1068,7 +1068,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? Icons.favorite
                                     : Icons.favorite_border,
                                 label: '${reply.likeCount}',
-                                color: reply.isLiked ? Colors.redAccent : null,
+                                color: reply.isLiked ? context.colors.danger : null,
                                 onTap: () => _commentController.toggleLike(
                                   reply.id,
                                   reply.isLiked,
@@ -1103,7 +1103,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 decoration: BoxDecoration(
                   border: Border(
                     left: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: context.colors.ink.withValues(alpha: 0.1),
                     ),
                   ),
                 ),

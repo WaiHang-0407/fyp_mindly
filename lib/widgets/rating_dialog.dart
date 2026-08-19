@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 class RatingResult {
   final int rating;
@@ -24,14 +25,14 @@ Future<RatingResult?> showRatingDialog(
     builder: (_) => StatefulBuilder(
       builder: (context, setDialogState) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1A2340),
+          backgroundColor: context.colors.dialogSurface,
           title: Row(
             children: [
               Expanded(
-                child: Text(title, style: const TextStyle(color: Colors.white)),
+ child: Text(title, style: TextStyle(color: context.colors.ink)),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.white54),
+ icon: Icon(Icons.close, color: context.colors.ink.withValues(alpha: 0.54)),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -43,7 +44,7 @@ Future<RatingResult?> showRatingDialog(
                 Text(
                   subtitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.68),
+                    color: context.colors.ink.withValues(alpha: 0.68),
                     height: 1.35,
                   ),
                 ),
@@ -70,13 +71,13 @@ Future<RatingResult?> showRatingDialog(
               const SizedBox(height: 14),
               TextField(
                 controller: remarkController,
-                style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: 'Optional comment...',
-                  hintStyle: const TextStyle(color: Colors.white38),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.38)),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.08),
+                  fillColor: context.colors.ink.withValues(alpha: 0.08),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
@@ -98,7 +99,7 @@ Future<RatingResult?> showRatingDialog(
                             : remarkController.text.trim(),
                       ),
                     ),
-              child: Text(submitLabel, style: const TextStyle(color: Colors.white)),
+ child: Text(submitLabel, style: TextStyle(color: context.colors.ink)),
             ),
           ],
         );

@@ -100,7 +100,7 @@ class _NameQueryState extends State<NameQuery>
 
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.redAccent),
+      SnackBar(content: Text(msg), backgroundColor: context.colors.danger),
     );
   }
 
@@ -165,8 +165,8 @@ class _NameQueryState extends State<NameQuery>
                       height: 8,
                       decoration: BoxDecoration(
                         color: _step == i
-                            ? Colors.white
-                            : Colors.white.withOpacity(0.35),
+                            ? context.colors.ink
+                            : context.colors.ink.withOpacity(0.35),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -232,11 +232,11 @@ class _NameQueryState extends State<NameQuery>
   Widget _buildNameStep() {
     return Column(
       children: [
-        const Text(
+ Text(
           "What's your name?",
           style: TextStyle(
             fontSize: 22,
-            color: Colors.white,
+            color: context.colors.ink,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -244,12 +244,12 @@ class _NameQueryState extends State<NameQuery>
         TextField(
           controller: _nameController,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
           decoration: InputDecoration(
             hintText: "Enter your name",
-            hintStyle: const TextStyle(color: Colors.white60),
+ hintStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.60)),
             filled: true,
-            fillColor: Colors.white.withOpacity(0.1),
+            fillColor: context.colors.ink.withOpacity(0.1),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -268,11 +268,11 @@ class _NameQueryState extends State<NameQuery>
     ];
     return Column(
       children: [
-        const Text(
+ Text(
           "What's your gender?",
           style: TextStyle(
             fontSize: 22,
-            color: Colors.white,
+            color: context.colors.ink,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -287,11 +287,11 @@ class _NameQueryState extends State<NameQuery>
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withOpacity(0.25)
-                    : Colors.white.withOpacity(0.08),
+                    ? context.colors.ink.withOpacity(0.25)
+                    : context.colors.ink.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(AppCard.smallRadius),
                 border: Border.all(
-                  color: isSelected ? Colors.white : Colors.transparent,
+                  color: isSelected ? context.colors.ink : Colors.transparent,
                   width: 1.5,
                 ),
               ),
@@ -301,11 +301,11 @@ class _NameQueryState extends State<NameQuery>
                   const SizedBox(width: 16),
                   Text(
                     g.$3,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+ style: TextStyle(color: context.colors.ink, fontSize: 16),
                   ),
                   const Spacer(),
                   if (isSelected)
-                    const Icon(Icons.check_circle, color: Colors.white),
+ Icon(Icons.check_circle, color: context.colors.ink),
                 ],
               ),
             ),
@@ -318,11 +318,11 @@ class _NameQueryState extends State<NameQuery>
   Widget _buildDobStep() {
     return Column(
       children: [
-        const Text(
+ Text(
           "When's your birthday?",
           style: TextStyle(
             fontSize: 22,
-            color: Colors.white,
+            color: context.colors.ink,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -334,24 +334,24 @@ class _NameQueryState extends State<NameQuery>
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
             decoration: BoxDecoration(
               color: _selectedDob != null
-                  ? Colors.white.withOpacity(0.25)
-                  : Colors.white.withOpacity(0.08),
+                  ? context.colors.ink.withOpacity(0.25)
+                  : context.colors.ink.withOpacity(0.08),
               borderRadius: BorderRadius.circular(AppCard.smallRadius),
               border: Border.all(
-                color: _selectedDob != null ? Colors.white : Colors.transparent,
+                color: _selectedDob != null ? context.colors.ink : Colors.transparent,
                 width: 1.5,
               ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.cake_outlined, color: Colors.white70),
+ Icon(Icons.cake_outlined, color: context.colors.ink.withValues(alpha: 0.70)),
                 const SizedBox(width: 16),
                 Text(
                   _selectedDob != null
                       ? _formatDate(_selectedDob!)
                       : "Select your date of birth",
                   style: TextStyle(
-                    color: _selectedDob != null ? Colors.white : Colors.white60,
+                    color: _selectedDob != null ? context.colors.ink : context.colors.ink.withValues(alpha: 0.60),
                     fontSize: 16,
                   ),
                 ),

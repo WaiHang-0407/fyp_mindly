@@ -280,14 +280,14 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
             icon: Image.asset('assets/images/back.png', height: 24, width: 24),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
+ title: Text(
             'Apply to be a Listener',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+            style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.w700),
           ),
         ),
         body: SafeArea(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
+ ? Center(child: CircularProgressIndicator(color: context.colors.ink))
               : _buildBody(),
         ),
       ),
@@ -314,7 +314,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
     if (application != null && application.status == 'approved') {
       return _StatusOnlyView(
         icon: Icons.check_circle_outline_rounded,
-        iconColor: const Color(0xFF7CF29C),
+        iconColor: context.colors.success,
         title: "You're already a listener!",
         message:
             'Congratulations! Your application to become a listener has been approved.',
@@ -345,9 +345,9 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
             const SizedBox(height: 16),
           ],
           if (application != null && application.status == 'withdrawn') ...[
-            const _StatusBanner(
+ _StatusBanner(
               icon: Icons.info_outline_rounded,
-              color: Colors.white70,
+              color: context.colors.ink.withValues(alpha: 0.70),
               title: 'You withdrew your previous application',
               message: null,
             ),
@@ -384,8 +384,8 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white,
+ style: TextStyle(
+          color: context.colors.ink,
           fontSize: 16,
           fontWeight: FontWeight.w800,
         ),
@@ -397,7 +397,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: child,
     );
   }
@@ -408,7 +408,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
         children: [
           TextField(
             controller: _fullNameController,
-            style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
             decoration: _fieldDecoration('Full name'),
           ),
           const SizedBox(height: 12),
@@ -421,8 +421,8 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
                   : '${_dob!.day}/${_dob!.month}/${_dob!.year}',
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+              foregroundColor: context.colors.ink,
+              side: BorderSide(color: context.colors.ink.withValues(alpha: 0.24)),
               minimumSize: const Size.fromHeight(48),
               alignment: Alignment.centerLeft,
             ),
@@ -430,8 +430,8 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _gender,
-            dropdownColor: const Color(0xFF1A2340),
-            style: const TextStyle(color: Colors.white),
+            dropdownColor: context.colors.dialogSurface,
+ style: TextStyle(color: context.colors.ink),
             decoration: _fieldDecoration('Gender'),
             items: [
               for (final option in _genderOptions)
@@ -452,8 +452,8 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
         children: [
           DropdownButtonFormField<String>(
             initialValue: _currentStatus,
-            dropdownColor: const Color(0xFF1A2340),
-            style: const TextStyle(color: Colors.white),
+            dropdownColor: context.colors.dialogSurface,
+ style: TextStyle(color: context.colors.ink),
             decoration: _fieldDecoration('Current status'),
             items: const [
               DropdownMenuItem(value: 'student', child: Text('Student')),
@@ -469,13 +469,13 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
             const SizedBox(height: 12),
             TextField(
               controller: _institutionController,
-              style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
               decoration: _fieldDecoration('Institution'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _courseController,
-              style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
               decoration: _fieldDecoration('Course / programme'),
             ),
           ],
@@ -483,13 +483,13 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
             const SizedBox(height: 12),
             TextField(
               controller: _occupationController,
-              style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
               decoration: _fieldDecoration('Occupation'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _industryController,
-              style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
               decoration: _fieldDecoration('Industry / company (optional)'),
             ),
           ],
@@ -515,7 +515,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
               hint: 'Please briefly describe your experience.',
             ),
           ],
-          const Divider(color: Colors.white24, height: 28),
+ Divider(color: context.colors.ink.withValues(alpha: 0.24), height: 28),
           _yesNoQuestion(
             question:
                 'Have you ever experienced significant personal or emotional challenges?',
@@ -529,7 +529,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
               hint: 'How did you handle the situation and overcome it?',
             ),
           ],
-          const Divider(color: Colors.white24, height: 28),
+ Divider(color: context.colors.ink.withValues(alpha: 0.24), height: 28),
           _yesNoQuestion(
             question:
                 'Have you received any training related to counselling, peer support, mentoring, mental-health awareness, volunteering, or similar areas?',
@@ -555,23 +555,23 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
         children: [
           Text(
             'Training certificate, volunteer certificate, or other relevant qualification. PDF, JPG or PNG, up to 10 MB.',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.68), fontSize: 12.5),
+            style: TextStyle(color: context.colors.ink.withValues(alpha: 0.68), fontSize: 12.5),
           ),
           const SizedBox(height: 12),
           if (_documentFileName != null)
             Row(
               children: [
-                const Icon(Icons.description_outlined, color: Colors.white70, size: 20),
+ Icon(Icons.description_outlined, color: context.colors.ink.withValues(alpha: 0.70), size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _documentFileName!,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white70, size: 20),
+ icon: Icon(Icons.close, color: context.colors.ink.withValues(alpha: 0.70), size: 20),
                   onPressed: _removeDocument,
                 ),
               ],
@@ -582,8 +582,8 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
               icon: const Icon(Icons.upload_file_outlined),
               label: const Text('Choose file'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                foregroundColor: context.colors.ink,
+                side: BorderSide(color: context.colors.ink.withValues(alpha: 0.24)),
                 minimumSize: const Size.fromHeight(48),
               ),
             ),
@@ -645,8 +645,8 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
       child: ElevatedButton(
         onPressed: _isSubmitting ? null : _submit,
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
+          backgroundColor: context.colors.ink,
+          foregroundColor: context.colors.inkInverse,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -666,20 +666,20 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
   InputDecoration _fieldDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.68)),
+      labelStyle: TextStyle(color: context.colors.ink.withValues(alpha: 0.68)),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.06),
+      fillColor: context.colors.ink.withValues(alpha: 0.06),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.14)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        borderSide: BorderSide(color: context.colors.ink.withValues(alpha: 0.14)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.white),
+ borderSide: BorderSide(color: context.colors.ink),
       ),
     );
   }
@@ -694,7 +694,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
       children: [
         Text(
           question,
-          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+ style: TextStyle(color: context.colors.ink, fontSize: 14, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         Row(
@@ -714,7 +714,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
 
   Widget _yesNoOption({required String label, required bool selected, required VoidCallback onTap}) {
     return Material(
-      color: selected ? Colors.white.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.06),
+      color: selected ? context.colors.ink.withValues(alpha: 0.22) : context.colors.ink.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(AppCard.smallRadius),
       child: InkWell(
         onTap: onTap,
@@ -724,12 +724,12 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppCard.smallRadius),
-            border: Border.all(color: selected ? Colors.white : Colors.white.withValues(alpha: 0.14)),
+            border: Border.all(color: selected ? context.colors.ink : context.colors.ink.withValues(alpha: 0.14)),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.ink,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
             ),
           ),
@@ -747,7 +747,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
         TextField(
           controller: controller,
           maxLines: 4,
-          style: const TextStyle(color: Colors.white),
+ style: TextStyle(color: context.colors.ink),
           decoration: _fieldDecoration(hint),
           onChanged: (_) => setState(() {}),
         ),
@@ -755,7 +755,7 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
         Text(
           '$count / $kListenerApplicationMaxDescriptionWords words',
           style: TextStyle(
-            color: overLimit ? const Color(0xFFFF8A8A) : Colors.white54,
+            color: overLimit ? const Color(0xFFFF8A8A) : context.colors.ink.withValues(alpha: 0.54),
             fontSize: 12,
             fontWeight: overLimit ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -774,10 +774,10 @@ class _ApplyListenerPageState extends State<ApplyListenerPage> {
       onChanged: onChanged,
       controlAffinity: ListTileControlAffinity.leading,
       contentPadding: EdgeInsets.zero,
-      activeColor: Colors.white,
-      checkColor: Colors.black,
-      side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
-      title: Text(label, style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.3)),
+      activeColor: context.colors.ink,
+      checkColor: context.colors.inkInverse,
+      side: BorderSide(color: context.colors.ink.withValues(alpha: 0.4)),
+ title: Text(label, style: TextStyle(color: context.colors.ink, fontSize: 13.5, height: 1.3)),
     );
   }
 }
@@ -800,7 +800,7 @@ class _StatusBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -812,13 +812,13 @@ class _StatusBanner extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13.5),
+ style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.w700, fontSize: 13.5),
                 ),
                 if (message != null && message!.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     message!,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 12.5, height: 1.3),
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.72), fontSize: 12.5, height: 1.3),
                   ),
                 ],
               ],
@@ -864,19 +864,19 @@ class _StatusOnlyView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+ style: TextStyle(color: context.colors.ink, fontSize: 18, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13.5, height: 1.4),
+              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.72), fontSize: 13.5, height: 1.4),
             ),
             if (submittedAt != null) ...[
               const SizedBox(height: 6),
               Text(
                 'Submitted ${submittedAt!.day}/${submittedAt!.month}/${submittedAt!.year}',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+                style: TextStyle(color: context.colors.ink.withValues(alpha: 0.5), fontSize: 12),
               ),
             ],
             const SizedBox(height: 24),
@@ -885,8 +885,8 @@ class _StatusOnlyView extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: isSubmitting ? null : onAction,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
+                  foregroundColor: context.colors.ink,
+                  side: BorderSide(color: context.colors.ink.withValues(alpha: 0.35)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),

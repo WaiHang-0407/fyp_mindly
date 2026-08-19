@@ -152,10 +152,10 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
-              title: const Text(
+ title: Text(
                 'Activity',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.ink,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -185,23 +185,23 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.lock_outline, color: Colors.white70, size: 56),
+ Icon(Icons.lock_outline, color: context.colors.ink.withValues(alpha: 0.70), size: 56),
             const SizedBox(height: 16),
-            const Text(
+ Text(
               'Mindly Premium Required',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.ink,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+ Text(
               'Subscribe to unlock guided activity paths.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white60,
+                color: context.colors.ink.withValues(alpha: 0.60),
                 fontSize: 14,
                 height: 1.4,
               ),
@@ -236,10 +236,10 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+ Text(
                           'Choose a Guided Path',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.colors.ink,
                             fontSize: 28,
                             height: 1.08,
                             fontWeight: FontWeight.w900,
@@ -249,7 +249,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                         Text(
                           'Follow short pages at your own pace, with images and reflection prompts prepared by the team.',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.72),
+                            color: context.colors.ink.withValues(alpha: 0.72),
                             fontSize: 14,
                             height: 1.35,
                           ),
@@ -261,38 +261,38 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
                       controller: _searchController,
-                      style: const TextStyle(color: Colors.white),
-                      cursorColor: const Color(0xFF9FE7D3),
+ style: TextStyle(color: context.colors.ink),
+                      cursorColor: context.colors.accent,
                       decoration: InputDecoration(
                         hintText: 'Search paths',
                         hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.52),
+                          color: context.colors.ink.withValues(alpha: 0.52),
                         ),
-                        prefixIcon: const Icon(
+ prefixIcon: Icon(
                           Icons.search,
-                          color: Colors.white70,
+                          color: context.colors.ink.withValues(alpha: 0.70),
                         ),
                         suffixIcon: _searchQuery.isEmpty
                             ? null
                             : IconButton(
                                 onPressed: _searchController.clear,
-                                icon: const Icon(
+ icon: Icon(
                                   Icons.close,
-                                  color: Colors.white70,
+                                  color: context.colors.ink.withValues(alpha: 0.70),
                                 ),
                               ),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.08),
+                        fillColor: context.colors.ink.withValues(alpha: 0.08),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: context.colors.ink.withValues(alpha: 0.1),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF9FE7D3),
+ borderSide: BorderSide(
+                            color: context.colors.accent,
                           ),
                         ),
                       ),
@@ -303,18 +303,18 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: AppCard.decoration(
+                      decoration: AppCard.decoration(context, 
                         radius: AppCard.smallRadius,
                       ),
                       child: TabBar(
                         dividerColor: Colors.transparent,
                         indicatorSize: TabBarIndicatorSize.tab,
                         indicator: BoxDecoration(
-                          color: Colors.white,
+                          color: context.colors.ink,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        labelColor: const Color(0xFF10182E),
-                        unselectedLabelColor: Colors.white,
+                        labelColor: context.colors.inkInverse,
+                        unselectedLabelColor: context.colors.ink,
                         labelStyle: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
@@ -473,7 +473,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: AppCard.decoration(),
+      decoration: AppCard.decoration(context, ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppCard.radius),
@@ -498,14 +498,14 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF9FE7D3).withValues(alpha: 0.35),
-                        const Color(0xFFB9C7FF).withValues(alpha: 0.22),
+                        context.colors.accent.withValues(alpha: 0.35),
+                        context.colors.accentSecondary.withValues(alpha: 0.22),
                       ],
                     ),
                   ),
-                  child: const Icon(
+ child: Icon(
                     Icons.route_outlined,
-                    color: Colors.white,
+                    color: context.colors.ink,
                     size: 46,
                   ),
                 ),
@@ -522,13 +522,13 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: context.colors.ink.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             '${path.pages.length} page${path.pages.length == 1 ? '' : 's'}',
-                            style: const TextStyle(
-                              color: Colors.white,
+ style: TextStyle(
+                              color: context.colors.ink,
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                             ),
@@ -542,7 +542,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF9FE7D3),
+                              color: context.colors.accent,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
@@ -563,7 +563,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
+                              color: context.colors.ink.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Row(
@@ -577,8 +577,8 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                                 const SizedBox(width: 4),
                                 Text(
                                   '${path.averageRating!.toStringAsFixed(1)} (${path.ratingCount})',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+ style: TextStyle(
+                                    color: context.colors.ink,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -597,13 +597,13 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                                 ? Icons.bookmark
                                 : Icons.bookmark_border,
                             color: path.isSaved
-                                ? const Color(0xFF9FE7D3)
-                                : Colors.white.withValues(alpha: 0.82),
+                                ? context.colors.accent
+                                : context.colors.ink.withValues(alpha: 0.82),
                           ),
                         ),
                         Icon(
                           Icons.arrow_forward,
-                          color: Colors.white.withValues(alpha: 0.82),
+                          color: context.colors.ink.withValues(alpha: 0.82),
                           size: 20,
                         ),
                       ],
@@ -613,8 +613,8 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                       path.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+ style: TextStyle(
+                        color: context.colors.ink,
                         fontSize: 18,
                         height: 1.16,
                         fontWeight: FontWeight.w900,
@@ -627,7 +627,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.68),
+                          color: context.colors.ink.withValues(alpha: 0.68),
                           height: 1.35,
                           fontSize: 13,
                         ),
@@ -640,9 +640,9 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                         child: LinearProgressIndicator(
                           value: path.progressFraction,
                           minHeight: 8,
-                          backgroundColor: Colors.white.withValues(alpha: 0.16),
-                          valueColor: const AlwaysStoppedAnimation(
-                            Color(0xFF9FE7D3),
+                          backgroundColor: context.colors.ink.withValues(alpha: 0.16),
+ valueColor: AlwaysStoppedAnimation(
+                            context.colors.accent,
                           ),
                         ),
                       ),
@@ -650,7 +650,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                       Text(
                         '${(path.progressFraction * 100).round()}% completed',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.62),
+                          color: context.colors.ink.withValues(alpha: 0.62),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -675,7 +675,7 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                             Text(
                               'Rate this path',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.62),
+                                color: context.colors.ink.withValues(alpha: 0.62),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -702,8 +702,8 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
                       child: ElevatedButton(
                         onPressed: () => _openPath(path),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF112650),
+                          backgroundColor: context.colors.ink,
+                          foregroundColor: context.colors.inkInverse,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -738,13 +738,13 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Colors.white70, size: 42),
+            Icon(icon, color: context.colors.ink.withValues(alpha: 0.70), size: 42),
             const SizedBox(height: 12),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white,
+ style: TextStyle(
+                color: context.colors.ink,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
@@ -753,15 +753,15 @@ class _ActivityMainPageState extends State<ActivityMainPage> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white60, height: 1.35),
+ style: TextStyle(color: context.colors.ink.withValues(alpha: 0.60), height: 1.35),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: onAction,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
+                  foregroundColor: context.colors.ink,
+                  side: BorderSide(color: context.colors.ink.withValues(alpha: 0.35)),
                 ),
                 child: Text(actionLabel),
               ),
