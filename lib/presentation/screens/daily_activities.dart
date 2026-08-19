@@ -21,6 +21,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _durationController = TextEditingController();
+  final _videoUrlController = TextEditingController();
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
     _titleController.dispose();
     _descriptionController.dispose();
     _durationController.dispose();
+    _videoUrlController.dispose();
     super.dispose();
   }
 
@@ -57,6 +59,9 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         durationMinutes: int.tryParse(_durationController.text.trim()),
+        videoUrl: _videoUrlController.text.trim().isEmpty
+            ? null
+            : _videoUrlController.text.trim(),
         createdBy: userId,
       ),
     );
@@ -65,6 +70,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
     _titleController.clear();
     _descriptionController.clear();
     _durationController.clear();
+    _videoUrlController.clear();
   }
 
   @override
@@ -129,6 +135,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
                       titleController: _titleController,
                       descriptionController: _descriptionController,
                       durationController: _durationController,
+                      videoUrlController: _videoUrlController,
                       isSaving: controller.isSaving,
                       onSubmit: _submit,
                     ),
@@ -155,6 +162,7 @@ class _DailyActivityForm extends StatelessWidget {
     required this.titleController,
     required this.descriptionController,
     required this.durationController,
+    required this.videoUrlController,
     required this.isSaving,
     required this.onSubmit,
   });
@@ -162,6 +170,7 @@ class _DailyActivityForm extends StatelessWidget {
   final TextEditingController titleController;
   final TextEditingController descriptionController;
   final TextEditingController durationController;
+  final TextEditingController videoUrlController;
   final bool isSaving;
   final VoidCallback onSubmit;
 
@@ -213,6 +222,16 @@ class _DailyActivityForm extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'Duration',
                 suffixText: 'mins',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: videoUrlController,
+              decoration: const InputDecoration(
+                labelText: 'YouTube video URL (optional)',
+                hintText: 'https://www.youtube.com/watch?v=...',
+                prefixIcon: Icon(Icons.smart_display_outlined),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -284,6 +303,9 @@ class _DailyActivitiesList extends StatelessWidget {
     final durationController = TextEditingController(
       text: activity.durationMinutes?.toString() ?? '',
     );
+    final videoUrlController = TextEditingController(
+      text: activity.videoUrl ?? '',
+    );
 
     await showDialog<void>(
       context: context,
@@ -323,6 +345,16 @@ class _DailyActivitiesList extends StatelessWidget {
                           border: OutlineInputBorder(),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: videoUrlController,
+                        decoration: const InputDecoration(
+                          labelText: 'YouTube video URL (optional)',
+                          hintText: 'https://www.youtube.com/watch?v=...',
+                          prefixIcon: Icon(Icons.smart_display_outlined),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -345,6 +377,9 @@ class _DailyActivitiesList extends StatelessWidget {
                               durationMinutes: int.tryParse(
                                 durationController.text.trim(),
                               ),
+                              videoUrl: videoUrlController.text.trim().isEmpty
+                                  ? null
+                                  : videoUrlController.text.trim(),
                               isActive: activity.isActive,
                               createdBy: activity.createdBy,
                               createdAt: activity.createdAt,
@@ -365,6 +400,7 @@ class _DailyActivitiesList extends StatelessWidget {
     titleController.dispose();
     descriptionController.dispose();
     durationController.dispose();
+    videoUrlController.dispose();
   }
 }
 
@@ -432,6 +468,9 @@ class _DailyActivityRow extends StatelessWidget {
                 children: [
                   if (activity.durationMinutes != null)
                     _InfoChip('${activity.durationMinutes} min'),
+                  if (activity.videoUrl != null &&
+                      activity.videoUrl!.isNotEmpty)
+                    const _InfoChip('Has video'),
                 ],
               ),
             ],
