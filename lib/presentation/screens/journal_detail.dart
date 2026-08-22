@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../controllers/journal_controller.dart';
 import '../../../models/journal.dart';
+import '../../../services/crisis_detector.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/gradient_background.dart';
 import '../../../widgets/bottom_nav_bar.dart';
@@ -61,32 +63,37 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: context.colors.dialogSurface,
- title: Text(
+        title: Text(
           'Unsaved Changes',
-          style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: context.colors.ink,
+            fontWeight: FontWeight.bold,
+          ),
         ),
- content: Text(
+        content: Text(
           'Would you like to save your journal before leaving?',
           style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'cancel'),
- child: Text(
+            child: Text(
               'Cancel',
-              style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54)),
+              style: TextStyle(
+                color: context.colors.ink.withValues(alpha: 0.54),
+              ),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'discard'),
- child: Text(
+            child: Text(
               'Discard',
               style: TextStyle(color: context.colors.danger),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, 'save'),
- child: Text(
+            child: Text(
               'Save',
               style: TextStyle(
                 color: context.colors.ink,
@@ -145,7 +152,63 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
       return;
     }
 
+    if (await CrisisDetector.indicatesSelfHarmWithModel(content)) {
+      await _showCrisisSupportDialog();
+      if (!mounted) return;
+    }
+
     Navigator.pop(context, true);
+  }
+
+  Future<void> _showCrisisSupportDialog() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        backgroundColor: context.colors.dialogSurface,
+        title: Text(
+          'You do not have to face this alone',
+          style: TextStyle(
+            color: context.colors.ink,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          'Your journal sounds like you may be at risk of hurting yourself. '
+          'Please contact a mental health professional or a trusted person now. '
+          'If you are in immediate danger, call 999.',
+          style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => launchUrl(Uri.parse('tel:0376272929')),
+            child: Text(
+              'Befrienders KL\n03-7627 2929',
+              textAlign: TextAlign.right,
+              style: TextStyle(color: context.colors.ink),
+            ),
+          ),
+          TextButton(
+            onPressed: () => launchUrl(Uri.parse('tel:15555')),
+            child: Text(
+              'Talian HEAL\n15555',
+              textAlign: TextAlign.right,
+              style: TextStyle(color: context.colors.ink),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Close',
+              style: TextStyle(
+                color: context.colors.ink,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _confirmDelete() async {
@@ -158,18 +221,21 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: context.colors.dialogSurface,
- title: Text(
+        title: Text(
           'Delete Journal',
-          style: TextStyle(color: context.colors.ink, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: context.colors.ink,
+            fontWeight: FontWeight.bold,
+          ),
         ),
- content: Text(
+        content: Text(
           'Are you sure you want to delete this journal?',
           style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
- child: Text(
+            child: Text(
               'Cancel',
               style: TextStyle(
                 color: context.colors.ink.withValues(alpha: 0.54),
@@ -179,7 +245,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
- child: Text(
+            child: Text(
               'Delete',
               style: TextStyle(
                 color: context.colors.danger,
@@ -242,7 +308,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
 
                 const SizedBox(height: 4),
 
- Text(
+                Text(
                   'Daily reflection',
                   style: TextStyle(
                     color: context.colors.ink,
@@ -264,7 +330,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                 Container(
                   height: 420,
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-                  decoration: AppCard.decoration(context, ),
+                  decoration: AppCard.decoration(context),
                   child: Column(
                     children: [
                       Row(
@@ -273,7 +339,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                           Expanded(
                             child: TextField(
                               controller: _titleController,
- style: TextStyle(
+                              style: TextStyle(
                                 color: context.colors.ink,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
@@ -281,7 +347,9 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                               decoration: InputDecoration(
                                 hintText: 'Title',
                                 hintStyle: TextStyle(
-                                  color: context.colors.ink.withValues(alpha: 0.4),
+                                  color: context.colors.ink.withValues(
+                                    alpha: 0.4,
+                                  ),
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -306,7 +374,7 @@ class _JournalDetailPageState extends State<JournalDetailPage> {
                           maxLines: null,
                           expands: true,
                           textAlignVertical: TextAlignVertical.top,
- style: TextStyle(
+                          style: TextStyle(
                             color: context.colors.ink,
                             fontSize: 16,
                             height: 1.5,

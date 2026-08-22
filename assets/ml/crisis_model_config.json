@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "threshold": 0.5,
+  "validation_crisis_precision": 0.5555555555555556,
+  "validation_crisis_recall": 1.0,
+  "validation_not_crisis_recall": 0.2,
+  "gate": {
+    "minimum_crisis_recall": 0.9,
+    "minimum_crisis_precision": 0.8,
+    "minimum_not_crisis_recall": 0.85
+  }
+}

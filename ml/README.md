@@ -114,10 +114,68 @@ imbalanced set.
 ```bash
 cd ml
 pip install -r requirements.txt
-python label_mapping.py       # print the mapping table
-python prepare_dataset.py     # download GoEmotions, map, clean, split, write artifacts/processed/*.csv
+
+# emotion model (7 classes)
+python label_mapping.py       # print the 28 -> 7 mapping table
+python prepare_dataset.py     # download GoEmotions, map, clean, split -> artifacts/processed/*.csv
+python train.py               # vocab + BiLSTM -> artifacts/emotion_model.keras
+python evaluate.py            # metrics on GoEmotions test + the journal eval set
+python export_model.py        # -> assets/ml/{emotion_model.tflite,vocab.json,labels.json}
+
+# crisis model (binary, currently gated OFF -- see below)
+python crisis_train.py        # -> artifacts/crisis_* and assets/ml/crisis_model_config.json
+python crisis_export.py       # -> assets/ml/{crisis_model.tflite,crisis_vocab.json,crisis_labels.json}
 ```
 
-Nothing here has been run yet as of this commit — `pip install` and
-`python prepare_dataset.py` (which downloads GoEmotions) require your
-go-ahead before executing.
+`prepare_dataset.py` downloads GoEmotions and needs network access; every
+other step is offline. Inference in the app is offline in all cases.
+
+## Crisis-risk model
+
+A **separate** binary classifier (`crisis` / `not_crisis`) that decides whether
+a journal entry suggests risk of self-harm, so the app can surface Malaysian
+crisis support. Trained by `crisis_train.py` from `crisis_dataset.csv`,
+exported by `crisis_export.py`. It shares the tokenizer with the emotion model
+but has its own vocabulary; the two models are never mixed.
+
+### The app does not rely on this model
+
+`lib/services/crisis_detector.dart` applies three layers in order:
+
+1. **Denial guard** -- an explicit first-person denial ("I don't want to kill
+   myself", "saya tidak mahu membunuh diri") vetoes the alert before anything
+   else runs. Negation is handled with a deterministic rule, not learned,
+   because a small BiLSTM has no reliable grasp of negation scope: the denial
+   and the disclosure share every keyword.
+2. **Phrase layer** -- high-signal English and Malay wording. Deterministic and
+   always available; this is the baseline coverage and it survives any asset
+   failing to load.
+3. **Learned model** -- consulted only for text layer 2 did not already flag,
+   so it can add recall but never override the denial guard.
+
+### Release gate -- the model is currently DISABLED
+
+`crisis_train.py` writes `assets/ml/crisis_model_config.json`, and its
+`enabled` flag is computed, not hand-set. All three conditions must hold:
+
+| gate | required | measured |
+|---|---|---|
+| crisis recall | >= 0.90 | 1.00 |
+| crisis precision | >= 0.80 | **0.56** |
+| not_crisis recall (specificity) | >= 0.85 | **0.20** |
+
+So `enabled` is `false` and the shipped app runs on layers 1-2 only. The
+specificity number is why: at 0.20, roughly four in five ordinary journal
+entries would raise a crisis dialog. In a mental-health app a false alarm is
+not a cheap error -- it causes alarm fatigue, trains users to dismiss the
+dialog, and is distressing on its own. Recall alone does not justify shipping.
+
+The honest reason the numbers are poor is the dataset: `crisis_dataset.csv` has
+**135 hand-written rows** (70 crisis / 65 not_crisis), which leaves 20
+validation and 21 test examples. That is far too small to either train or
+trust. The gate stays; the fix is a substantially larger, clinically reviewed
+dataset, after which the model activates on its own with no code change.
+
+This is a supportive wellness feature, not a diagnosis, clinical assessment, or
+emergency service. Users at immediate risk should always be directed to
+professional or emergency support.

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 import '../models/emotion_prediction.dart';
+import 'crisis_detector.dart';
 
 /// Runs the local, on-device emotion classifier (trained in ml/, see
 /// ml/README.md) against journal text. Model, vocab, and label list are all
@@ -43,14 +44,17 @@ class EmotionDetector {
     _interpreter = await Interpreter.fromAsset(_modelAsset);
 
     final vocabJson =
-        jsonDecode(await rootBundle.loadString(_vocabAsset)) as Map<String, dynamic>;
-    _tokenToIndex = (vocabJson['token_to_index'] as Map<String, dynamic>)
-        .map((token, index) => MapEntry(token, index as int));
+        jsonDecode(await rootBundle.loadString(_vocabAsset))
+            as Map<String, dynamic>;
+    _tokenToIndex = (vocabJson['token_to_index'] as Map<String, dynamic>).map(
+      (token, index) => MapEntry(token, index as int),
+    );
     _padIndex = vocabJson['pad_index'] as int;
     _unkIndex = vocabJson['unk_index'] as int;
     _maxLen = vocabJson['max_len'] as int;
 
-    final labelsJson = jsonDecode(await rootBundle.loadString(_labelsAsset)) as List<dynamic>;
+    final labelsJson =
+        jsonDecode(await rootBundle.loadString(_labelsAsset)) as List<dynamic>;
     _labels = labelsJson.cast<String>();
 
     _isLoaded = true;
@@ -73,6 +77,16 @@ class EmotionDetector {
   /// Classifies [journalText] into one of the Mindly emotions (or
   /// "uncertain" if the model's confidence is below 0.5).
   Future<EmotionPrediction> predict(String journalText) async {
+    // An explicit self-harm denial ("I don't want to kill myself") is lexically
+    // almost identical to the disclosure, and the BiLSTM reliably got it wrong
+    // -- it classified that sentence as `angry`. Rather than pretend a 64-token
+    // model understands negation scope, the deterministic guard settles it and
+    // the entry is recorded as neutral. Confidence is 1.0 because this is a
+    // rule, not a model output; nothing below this line ran.
+    if (CrisisDetector.isExplicitSelfHarmDenial(journalText)) {
+      return const EmotionPrediction(emotion: 'neutral', confidence: 1.0);
+    }
+
     await load();
 
     final input = [_encode(journalText)];
@@ -90,7 +104,9 @@ class EmotionDetector {
     final confidence = probabilities[bestIndex];
 
     return EmotionPrediction(
-      emotion: confidence < _uncertaintyThreshold ? 'uncertain' : _labels[bestIndex],
+      emotion: confidence < _uncertaintyThreshold
+          ? 'uncertain'
+          : _labels[bestIndex],
       confidence: confidence,
     );
   }
