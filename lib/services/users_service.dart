@@ -3,11 +3,11 @@ import '../repositories/users_repository.dart';
 
 class UsersService {
   UsersService({UsersRepository? usersRepository})
-      : _usersRepository = usersRepository ?? UsersRepository();
+    : _usersRepository = usersRepository ?? UsersRepository();
 
   final UsersRepository _usersRepository;
 
-  Future<List<AdminUser>> fetchUsers() {
+  Future<({List<AdminUser> users, bool isTruncated})> fetchUsers() {
     return _usersRepository.fetchUsers();
   }
 
@@ -18,6 +18,30 @@ class UsersService {
     return _usersRepository.updateUserActiveStatus(
       userId: userId,
       isActive: isActive,
+    );
+  }
+
+  Future<void> updateUserRole({required String userId, required String role}) {
+    return _usersRepository.updateUserRole(userId: userId, role: role);
+  }
+
+  Future<String> createUser({
+    required String email,
+    required String password,
+    required String name,
+    required String role,
+    String? gender,
+    String? phoneNo,
+    DateTime? dob,
+  }) {
+    return _usersRepository.createUser(
+      email: email,
+      password: password,
+      name: name,
+      role: role,
+      gender: gender,
+      phoneNo: phoneNo,
+      dob: dob,
     );
   }
 }

@@ -8,16 +8,19 @@ import '../models/community_activity.dart';
 
 class AdminActivityLogsRepository {
   AdminActivityLogsRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
-  Future<List<AdminActivityLog>> fetchLogs({int limit = 100}) async {
+  Future<List<AdminActivityLog>> fetchLogs({
+    int limit = 50,
+    int offset = 0,
+  }) async {
     final rows = await _client
         .from(DatabaseTables.adminActivityLogs)
         .select()
         .order('created_at', ascending: false)
-        .limit(limit);
+        .range(offset, offset + limit - 1);
 
     return [
       for (final row in rows.cast<Map<String, dynamic>>())
@@ -218,8 +221,10 @@ class AdminActivityLogsRepository {
       reporterName: profiles[reporterId]?['name'],
       reporterAvatarUrl: profiles[reporterId]?['avatar_url'],
       reportedContent:
-          post?.content ?? comment?.content ?? activity?.title ??
-              activityPath?.title,
+          post?.content ??
+          comment?.content ??
+          activity?.title ??
+          activityPath?.title,
       post: post,
       comment: comment,
       activity: activity,

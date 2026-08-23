@@ -5,18 +5,25 @@ class CommunityActivitiesService {
   CommunityActivitiesService({
     CommunityActivitiesRepository? communityActivitiesRepository,
   }) : _communityActivitiesRepository =
-            communityActivitiesRepository ?? CommunityActivitiesRepository();
+           communityActivitiesRepository ?? CommunityActivitiesRepository();
 
   final CommunityActivitiesRepository _communityActivitiesRepository;
 
   DateTime minimumEventDate({DateTime? now}) {
     final base = now ?? DateTime.now();
-    return DateTime(base.year, base.month, base.day).add(const Duration(days: 10));
+    return DateTime(
+      base.year,
+      base.month,
+      base.day,
+    ).add(const Duration(days: 10));
   }
 
   DateTime registrationDeadlineFor(DateTime eventDate) {
-    return DateTime(eventDate.year, eventDate.month, eventDate.day)
-        .subtract(const Duration(days: 2));
+    return DateTime(
+      eventDate.year,
+      eventDate.month,
+      eventDate.day,
+    ).subtract(const Duration(days: 2));
   }
 
   void validateActivityInput(
@@ -41,7 +48,9 @@ class CommunityActivitiesService {
         input.eventDate.day,
       );
       if (eventDateOnly.isBefore(earliestDate)) {
-        throw ArgumentError('Activity date must be at least 10 days from today.');
+        throw ArgumentError(
+          'Activity date must be at least 10 days from today.',
+        );
       }
 
       final requiredDeadline = registrationDeadlineFor(input.eventDate);
@@ -91,9 +100,7 @@ class CommunityActivitiesService {
     }
   }
 
-  Future<void> createSponsorship({
-    required SponsorshipDraft sponsorship,
-  }) {
+  Future<void> createSponsorship({required SponsorshipDraft sponsorship}) {
     validateSponsorshipDraft(sponsorship);
     return _communityActivitiesRepository.createSponsorship(
       sponsorship: sponsorship,

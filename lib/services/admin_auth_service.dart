@@ -5,11 +5,12 @@ import '../repositories/admin_auth_repository.dart';
 
 class AdminAuthService {
   AdminAuthService({AdminAuthRepository? adminAuthRepository})
-      : _adminAuthRepository = adminAuthRepository ?? AdminAuthRepository();
+    : _adminAuthRepository = adminAuthRepository ?? AdminAuthRepository();
 
   final AdminAuthRepository _adminAuthRepository;
 
-  Stream<AuthState> get authStateChanges => _adminAuthRepository.authStateChanges;
+  Stream<AuthState> get authStateChanges =>
+      _adminAuthRepository.authStateChanges;
 
   Session? get currentSession => _adminAuthRepository.currentSession;
 

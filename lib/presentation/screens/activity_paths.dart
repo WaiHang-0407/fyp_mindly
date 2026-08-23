@@ -8,10 +8,8 @@ import '../../controllers/activity_paths_controller.dart';
 import '../../models/activity_path.dart';
 
 class ActivityPathsPage extends StatefulWidget {
-  ActivityPathsPage({
-    super.key,
-    ActivityPathsController? controller,
-  }) : controller = controller ?? ActivityPathsController();
+  ActivityPathsPage({super.key, ActivityPathsController? controller})
+    : controller = controller ?? ActivityPathsController();
 
   final ActivityPathsController controller;
 
@@ -88,7 +86,8 @@ class _ActivityPathsPageState extends State<ActivityPathsPage> {
     final controller = widget.controller;
     final currentPaths = _filteredPaths(controller.pathsFor(_statusFilter));
     final selectedPath = controller.selectedPath;
-    final selectedInCurrentTab = selectedPath != null &&
+    final selectedInCurrentTab =
+        selectedPath != null &&
         currentPaths.any((path) => path.id == selectedPath.id);
     if (selectedPath != null && !selectedInCurrentTab) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -121,7 +120,10 @@ class _ActivityPathsPageState extends State<ActivityPathsPage> {
                       SizedBox(height: 6),
                       Text(
                         'Create guided learning paths with multiple text and image pages.',
-                        style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
+                        style: TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
@@ -155,10 +157,12 @@ class _ActivityPathsPageState extends State<ActivityPathsPage> {
             _ActivityPathStatusTabs(
               selectedFilter: _statusFilter,
               activeCount: controller.countFor(ActivityPathStatusFilter.active),
-              archivedCount:
-                  controller.countFor(ActivityPathStatusFilter.archived),
-              deletedCount:
-                  controller.countFor(ActivityPathStatusFilter.deleted),
+              archivedCount: controller.countFor(
+                ActivityPathStatusFilter.archived,
+              ),
+              deletedCount: controller.countFor(
+                ActivityPathStatusFilter.deleted,
+              ),
               onSelected: _selectStatusFilter,
             ),
             const SizedBox(height: 16),
@@ -222,19 +226,32 @@ class _ActivityPathsPageState extends State<ActivityPathsPage> {
       if (query.isEmpty) {
         return true;
       }
-      return _pathSearchValues(path, _searchField).any(
-        (value) => value.toLowerCase().contains(query),
-      );
+      return _pathSearchValues(
+        path,
+        _searchField,
+      ).any((value) => value.toLowerCase().contains(query));
     }).toList();
 
     filtered.sort((left, right) {
       return switch (_sortOption) {
-        _ActivityPathSortOption.newest => _compareDateDesc(left.createdAt, right.createdAt),
-        _ActivityPathSortOption.oldest => _compareDateAsc(left.createdAt, right.createdAt),
-        _ActivityPathSortOption.titleAsc => left.title.toLowerCase().compareTo(right.title.toLowerCase()),
-        _ActivityPathSortOption.titleDesc => right.title.toLowerCase().compareTo(left.title.toLowerCase()),
-        _ActivityPathSortOption.selectedDesc => right.selectedUserCount.compareTo(left.selectedUserCount),
-        _ActivityPathSortOption.pageCountDesc => right.pages.length.compareTo(left.pages.length),
+        _ActivityPathSortOption.newest => _compareDateDesc(
+          left.createdAt,
+          right.createdAt,
+        ),
+        _ActivityPathSortOption.oldest => _compareDateAsc(
+          left.createdAt,
+          right.createdAt,
+        ),
+        _ActivityPathSortOption.titleAsc => left.title.toLowerCase().compareTo(
+          right.title.toLowerCase(),
+        ),
+        _ActivityPathSortOption.titleDesc =>
+          right.title.toLowerCase().compareTo(left.title.toLowerCase()),
+        _ActivityPathSortOption.selectedDesc =>
+          right.selectedUserCount.compareTo(left.selectedUserCount),
+        _ActivityPathSortOption.pageCountDesc => right.pages.length.compareTo(
+          left.pages.length,
+        ),
       };
     });
 
@@ -246,19 +263,16 @@ class _ActivityPathsPageState extends State<ActivityPathsPage> {
     _ActivityPathSearchField field,
   ) {
     final pageValues = [
-      for (final page in path.pages) ...[
-        page.title ?? '',
-        page.body,
-      ],
+      for (final page in path.pages) ...[page.title ?? '', page.body],
     ];
 
     return switch (field) {
       _ActivityPathSearchField.all => [
-          path.title,
-          path.description ?? '',
-          path.status,
-          ...pageValues,
-        ],
+        path.title,
+        path.description ?? '',
+        path.status,
+        ...pageValues,
+      ],
       _ActivityPathSearchField.title => [path.title],
       _ActivityPathSearchField.description => [path.description ?? ''],
       _ActivityPathSearchField.pageText => pageValues,
@@ -592,10 +606,7 @@ class _ActivityPathDetails extends StatelessWidget {
             Text(path.description!),
           ],
           const SizedBox(height: 20),
-          const Text(
-            'Pages',
-            style: TextStyle(fontWeight: FontWeight.w800),
-          ),
+          const Text('Pages', style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           if (path.pages.isEmpty)
             const _EmptyPanel(text: 'No pages added.')
@@ -656,10 +667,7 @@ class _PathPagePanel extends StatelessWidget {
 }
 
 class _ActivityPathFormDialog extends StatefulWidget {
-  const _ActivityPathFormDialog({
-    required this.controller,
-    this.activityPath,
-  });
+  const _ActivityPathFormDialog({required this.controller, this.activityPath});
 
   final ActivityPathsController controller;
   final ActivityPath? activityPath;
@@ -838,7 +846,9 @@ class _ActivityPathFormDialogState extends State<_ActivityPathFormDialog> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -890,8 +900,9 @@ class _ActivityPathFormDialogState extends State<_ActivityPathFormDialog> {
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF0F4F2),
-                          borderRadius:
-                              const BorderRadius.all(Radius.circular(8)),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(8),
+                          ),
                           border: Border.all(color: const Color(0xFFE8ECEA)),
                         ),
                         child: Row(
@@ -1198,10 +1209,7 @@ class _PageEditor extends StatelessWidget {
 }
 
 class _PickedImageChip extends StatelessWidget {
-  const _PickedImageChip({
-    required this.image,
-    required this.onRemove,
-  });
+  const _PickedImageChip({required this.image, required this.onRemove});
 
   final _PickedPathImage image;
   final VoidCallback onRemove;
@@ -1253,9 +1261,9 @@ class _PageEditorState {
     String title = '',
     String body = '',
     List<_PickedPathImage> images = const [],
-  })  : titleController = TextEditingController(text: title),
-        bodyController = TextEditingController(text: body),
-        images = [...images];
+  }) : titleController = TextEditingController(text: title),
+       bodyController = TextEditingController(text: body),
+       images = [...images];
 
   final TextEditingController titleController;
   final TextEditingController bodyController;
@@ -1327,8 +1335,8 @@ class _PathCoverImagePicker extends StatelessWidget {
               color: const Color(0xFFE8ECEA),
               child: hasImage
                   ? bytes != null
-                      ? Image.memory(bytes!, fit: BoxFit.cover)
-                      : Image.network(existingUrl!, fit: BoxFit.cover)
+                        ? Image.memory(bytes!, fit: BoxFit.cover)
+                        : Image.network(existingUrl!, fit: BoxFit.cover)
                   : const Center(
                       child: Icon(
                         Icons.image_outlined,
@@ -1437,10 +1445,7 @@ class _EmptyPanel extends StatelessWidget {
         color: Color(0xFFF6F7F8),
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(color: Color(0xFF66736F)),
-      ),
+      child: Text(text, style: const TextStyle(color: Color(0xFF66736F))),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/community_activity.dart';
 import '../services/admin_activity_logs_service.dart';
@@ -16,10 +17,10 @@ class CommunityActivitiesController extends ChangeNotifier {
   CommunityActivitiesController({
     CommunityActivitiesService? communityActivitiesService,
     AdminActivityLogsService? adminActivityLogsService,
-  })  : _communityActivitiesService =
-            communityActivitiesService ?? CommunityActivitiesService(),
-        _adminActivityLogsService =
-            adminActivityLogsService ?? AdminActivityLogsService();
+  }) : _communityActivitiesService =
+           communityActivitiesService ?? CommunityActivitiesService(),
+       _adminActivityLogsService =
+           adminActivityLogsService ?? AdminActivityLogsService();
 
   final CommunityActivitiesService _communityActivitiesService;
   final AdminActivityLogsService _adminActivityLogsService;
@@ -39,7 +40,8 @@ class CommunityActivitiesController extends ChangeNotifier {
   List<ActivitySponsorship> get sponsorships => _sponsorships;
   List<ActivityParticipant> get participants => _participants;
   String? get selectedActivityId => _selectedActivityId;
-  DateTime get minimumEventDate => _communityActivitiesService.minimumEventDate();
+  DateTime get minimumEventDate =>
+      _communityActivitiesService.minimumEventDate();
 
   List<CommunityActivity> activitiesFor(ActivityStatusFilter filter) {
     return _activities.where((activity) {
@@ -69,8 +71,7 @@ class CommunityActivitiesController extends ChangeNotifier {
   List<ActivitySponsorship> get availableSponsorships {
     return _sponsorships
         .where(
-          (sponsorship) =>
-              !sponsorship.isDeleted && !sponsorship.isArchived,
+          (sponsorship) => !sponsorship.isDeleted && !sponsorship.isArchived,
         )
         .toList();
   }
@@ -109,8 +110,10 @@ class CommunityActivitiesController extends ChangeNotifier {
           _selectedActivityId!,
         );
       }
-    } catch (_) {
-      _errorMessage = 'Unable to load community activities.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load community activities: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load community activities: $error';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -126,8 +129,10 @@ class CommunityActivitiesController extends ChangeNotifier {
       _participants = await _communityActivitiesService.fetchParticipants(
         activityId,
       );
-    } catch (_) {
-      _errorMessage = 'Unable to load participants.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load participants: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load participants: $error';
     } finally {
       notifyListeners();
     }
@@ -174,7 +179,9 @@ class CommunityActivitiesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final existingActivity = _activities.cast<CommunityActivity?>().firstWhere(
+      final existingActivity = _activities
+          .cast<CommunityActivity?>()
+          .firstWhere(
             (activity) => activity?.id == activityId,
             orElse: () => null,
           );
@@ -182,7 +189,8 @@ class CommunityActivitiesController extends ChangeNotifier {
         activityId: activityId,
         input: input,
         enforceScheduleRules:
-            enforceScheduleRules && existingActivity?.hasLockedRegistration != true,
+            enforceScheduleRules &&
+            existingActivity?.hasLockedRegistration != true,
       );
       await _adminActivityLogsService.log(
         action: 'community_activity_updated',
@@ -224,8 +232,11 @@ class CommunityActivitiesController extends ChangeNotifier {
     } on ArgumentError catch (error) {
       _errorMessage = error.message as String;
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to add sponsorship.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to add sponsorship: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to add sponsorship: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -256,8 +267,11 @@ class CommunityActivitiesController extends ChangeNotifier {
     } on ArgumentError catch (error) {
       _errorMessage = error.message as String;
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to update sponsorship.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update sponsorship: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to update sponsorship: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -371,8 +385,11 @@ class CommunityActivitiesController extends ChangeNotifier {
     } on ArgumentError catch (error) {
       _errorMessage = error.message as String;
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to update product.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update product: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to update product: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -398,8 +415,10 @@ class CommunityActivitiesController extends ChangeNotifier {
         targetId: targetId,
       );
       await loadActivities();
-    } catch (_) {
-      _errorMessage = 'Unable to update the selected record.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update the selected record: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to update the selected record: $error';
     } finally {
       _isSaving = false;
       notifyListeners();

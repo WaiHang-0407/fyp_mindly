@@ -6,12 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../controllers/community_activities_controller.dart';
 import '../../models/community_activity.dart';
+import '../widgets/mood_tag_selector.dart';
 
 class ActivitiesPage extends StatefulWidget {
-  ActivitiesPage({
-    super.key,
-    CommunityActivitiesController? controller,
-  }) : controller = controller ?? CommunityActivitiesController();
+  ActivitiesPage({super.key, CommunityActivitiesController? controller})
+    : controller = controller ?? CommunityActivitiesController();
 
   final CommunityActivitiesController controller;
 
@@ -57,7 +56,9 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
       _statusFilter = filter;
     });
 
-    final activities = _filteredActivities(widget.controller.activitiesFor(filter));
+    final activities = _filteredActivities(
+      widget.controller.activitiesFor(filter),
+    );
     if (activities.isNotEmpty) {
       widget.controller.selectActivity(activities.first.id);
     } else {
@@ -89,7 +90,8 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
       controller.activitiesFor(_statusFilter),
     );
     final selectedActivity = controller.selectedActivity;
-    final selectedInCurrentTab = selectedActivity != null &&
+    final selectedInCurrentTab =
+        selectedActivity != null &&
         currentActivities.any((activity) => activity.id == selectedActivity.id);
     if (selectedActivity != null && !selectedInCurrentTab) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -122,13 +124,18 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
                       SizedBox(height: 6),
                       Text(
                         'Create community activities, manage sponsorships, and view participants.',
-                        style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
+                        style: TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 IconButton.filledTonal(
-                  onPressed: controller.isLoading ? null : controller.loadActivities,
+                  onPressed: controller.isLoading
+                      ? null
+                      : controller.loadActivities,
                   tooltip: 'Refresh',
                   icon: const Icon(Icons.refresh),
                 ),
@@ -223,19 +230,35 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
       if (query.isEmpty) {
         return true;
       }
-      return _activitySearchValues(activity).any(
-        (value) => value.toLowerCase().contains(query),
-      );
+      return _activitySearchValues(
+        activity,
+      ).any((value) => value.toLowerCase().contains(query));
     }).toList();
 
     filtered.sort((left, right) {
       return switch (_sortOption) {
-        _ActivitySortOption.newest => _compareDateDesc(left.createdAt, right.createdAt),
-        _ActivitySortOption.oldest => _compareDateAsc(left.createdAt, right.createdAt),
-        _ActivitySortOption.titleAsc => left.title.toLowerCase().compareTo(right.title.toLowerCase()),
-        _ActivitySortOption.titleDesc => right.title.toLowerCase().compareTo(left.title.toLowerCase()),
-        _ActivitySortOption.eventSoonest => _compareDateAsc(left.eventDate, right.eventDate),
-        _ActivitySortOption.eventLatest => _compareDateDesc(left.eventDate, right.eventDate),
+        _ActivitySortOption.newest => _compareDateDesc(
+          left.createdAt,
+          right.createdAt,
+        ),
+        _ActivitySortOption.oldest => _compareDateAsc(
+          left.createdAt,
+          right.createdAt,
+        ),
+        _ActivitySortOption.titleAsc => left.title.toLowerCase().compareTo(
+          right.title.toLowerCase(),
+        ),
+        _ActivitySortOption.titleDesc => right.title.toLowerCase().compareTo(
+          left.title.toLowerCase(),
+        ),
+        _ActivitySortOption.eventSoonest => _compareDateAsc(
+          left.eventDate,
+          right.eventDate,
+        ),
+        _ActivitySortOption.eventLatest => _compareDateDesc(
+          left.eventDate,
+          right.eventDate,
+        ),
       };
     });
 
@@ -487,7 +510,8 @@ class _ActivitiesTable extends StatelessWidget {
         'No registration-closed community activities found.',
       ActivityStatusFilter.completed =>
         'No completed community activities found.',
-      ActivityStatusFilter.archived => 'No archived community activities found.',
+      ActivityStatusFilter.archived =>
+        'No archived community activities found.',
       ActivityStatusFilter.cancelled =>
         'No cancelled community activities found.',
     };
@@ -561,8 +585,9 @@ class _ActivityDetails extends StatelessWidget {
                 label: const Text('Edit'),
               ),
               TextButton.icon(
-                onPressed:
-                    activity.isDeleted ? null : () => onArchive(activity),
+                onPressed: activity.isDeleted
+                    ? null
+                    : () => onArchive(activity),
                 icon: Icon(
                   activity.isArchived
                       ? Icons.unarchive_outlined
@@ -586,10 +611,7 @@ class _ActivityDetails extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _ActivityDetailRow(label: 'Status', value: activity.status),
-          _ActivityDetailRow(
-            label: 'Description',
-            value: activity.description,
-          ),
+          _ActivityDetailRow(label: 'Description', value: activity.description),
           _ActivityDetailRow(label: 'Venue', value: activity.venue),
           _ActivityDetailRow(
             label: 'Event date',
@@ -635,9 +657,7 @@ class _ActivityDetails extends StatelessWidget {
             const _EmptyPanel(text: 'No sponsorships added.')
           else
             for (final sponsorship in activity.sponsorships)
-              _SponsorshipPanel(
-                sponsorship: sponsorship,
-              ),
+              _SponsorshipPanel(sponsorship: sponsorship),
         ],
       ),
     );
@@ -655,9 +675,7 @@ class _ActivityDetails extends StatelessWidget {
 }
 
 class _SponsorshipPanel extends StatelessWidget {
-  const _SponsorshipPanel({
-    required this.sponsorship,
-  });
+  const _SponsorshipPanel({required this.sponsorship});
 
   final ActivitySponsorship sponsorship;
 
@@ -703,10 +721,7 @@ class _SponsorshipPanel extends StatelessWidget {
 }
 
 class _ActivityDetailRow extends StatelessWidget {
-  const _ActivityDetailRow({
-    required this.label,
-    required this.value,
-  });
+  const _ActivityDetailRow({required this.label, required this.value});
 
   final String label;
   final String? value;
@@ -732,9 +747,7 @@ class _ActivityDetailRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              displayValue == null || displayValue.isEmpty
-                  ? '-'
-                  : displayValue,
+              displayValue == null || displayValue.isEmpty ? '-' : displayValue,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -745,9 +758,7 @@ class _ActivityDetailRow extends StatelessWidget {
 }
 
 class _ProductTile extends StatelessWidget {
-  const _ProductTile({
-    required this.product,
-  });
+  const _ProductTile({required this.product});
 
   final SponsorshipProduct product;
 
@@ -784,7 +795,10 @@ class _ProductTile extends StatelessWidget {
                 ),
                 Text(
                   product.status,
-                  style: const TextStyle(color: Color(0xFF66736F), fontSize: 12),
+                  style: const TextStyle(
+                    color: Color(0xFF66736F),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -796,10 +810,7 @@ class _ProductTile extends StatelessWidget {
 }
 
 class _ActivityFormDialog extends StatefulWidget {
-  const _ActivityFormDialog({
-    required this.controller,
-    this.activity,
-  });
+  const _ActivityFormDialog({required this.controller, this.activity});
 
   final CommunityActivitiesController controller;
   final CommunityActivity? activity;
@@ -815,6 +826,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
   final _venueController = TextEditingController();
   final _maxParticipantsController = TextEditingController();
   final Set<String> _selectedSponsorshipIds = {};
+  Set<String> _selectedMoodTags = {};
   Uint8List? _coverImageBytes;
   String? _coverImageFileName;
   String? _coverImageMimeType;
@@ -836,7 +848,8 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
     _titleController.text = activity.title;
     _descriptionController.text = activity.description ?? '';
     _venueController.text = activity.venue ?? '';
-    _maxParticipantsController.text = activity.maxParticipants?.toString() ?? '';
+    _maxParticipantsController.text =
+        activity.maxParticipants?.toString() ?? '';
     _existingCoverImageUrl = activity.imageUrl;
     _eventDate = activity.eventDate;
     _selectedSponsorshipIds.addAll(
@@ -844,6 +857,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
           .where((sponsorship) => !sponsorship.isDeleted)
           .map((sponsorship) => sponsorship.id),
     );
+    _selectedMoodTags = Set<String>.of(activity.moodTags);
   }
 
   @override
@@ -951,7 +965,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
           : eventDate,
       registrationDeadline: _isScheduleLocked
           ? widget.activity!.registrationDeadline ??
-              widget.controller.registrationDeadlineFor(eventDate)
+                widget.controller.registrationDeadlineFor(eventDate)
           : widget.controller.registrationDeadlineFor(eventDate),
       createdBy: userId,
       maxParticipants: _maxParticipantsForSubmit(),
@@ -960,13 +974,16 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
       coverImageFileName: _coverImageFileName,
       coverImageMimeType: _coverImageMimeType,
       sponsorshipIds: _isScheduleLocked
-          ? widget.activity?.sponsorships.map((sponsorship) => sponsorship.id).toList() ??
-              const []
+          ? widget.activity?.sponsorships
+                    .map((sponsorship) => sponsorship.id)
+                    .toList() ??
+                const []
           : _selectedSponsorshipIds.toList(),
+      moodTags: _selectedMoodTags.toList(),
     );
     final activity = widget.activity;
-    final scheduleChanged = activity != null &&
-        !_sameDateTime(activity.eventDate, eventDate);
+    final scheduleChanged =
+        activity != null && !_sameDateTime(activity.eventDate, eventDate);
     final success = activity == null
         ? await widget.controller.createActivity(input)
         : await widget.controller.updateActivity(
@@ -983,7 +1000,9 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   bool _validateLockedCapacity() {
@@ -1111,8 +1130,9 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             OutlinedButton.icon(
-                              onPressed:
-                                  _isScheduleLocked ? null : _pickEventDate,
+                              onPressed: _isScheduleLocked
+                                  ? null
+                                  : _pickEventDate,
                               icon: const Icon(Icons.calendar_month_outlined),
                               label: Text(
                                 eventDate == null
@@ -1171,9 +1191,8 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                                                     sponsorship.id,
                                                   );
                                                 } else {
-                                                  _selectedSponsorshipIds.remove(
-                                                    sponsorship.id,
-                                                  );
+                                                  _selectedSponsorshipIds
+                                                      .remove(sponsorship.id);
                                                 }
                                               });
                                             },
@@ -1195,6 +1214,16 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                               ),
                       );
 
+                      final suggestionsSection = _ActivityFormSection(
+                        icon: Icons.auto_awesome_outlined,
+                        title: 'Suggestions',
+                        child: MoodTagSelector(
+                          selectedMoods: _selectedMoodTags,
+                          onChanged: (tags) =>
+                              setState(() => _selectedMoodTags = tags),
+                        ),
+                      );
+
                       final content = twoColumns
                           ? Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1209,6 +1238,8 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                                       scheduleSection,
                                       const SizedBox(height: 14),
                                       capacitySection,
+                                      const SizedBox(height: 14),
+                                      suggestionsSection,
                                       const SizedBox(height: 14),
                                       sponsorshipSection,
                                     ],
@@ -1225,6 +1256,8 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                                 scheduleSection,
                                 const SizedBox(height: 14),
                                 capacitySection,
+                                const SizedBox(height: 14),
+                                suggestionsSection,
                                 const SizedBox(height: 14),
                                 sponsorshipSection,
                               ],
@@ -1278,7 +1311,8 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
 
   List<ActivitySponsorship> get _selectableSponsorships {
     final activity = widget.activity;
-    final current = activity?.sponsorships
+    final current =
+        activity?.sponsorships
             .where((sponsorship) => !sponsorship.isDeleted)
             .toList() ??
         const <ActivitySponsorship>[];
@@ -1294,8 +1328,9 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
 
   String _sponsorshipSubtitle(ActivitySponsorship sponsorship) {
     final assignmentCount = sponsorship.activityIds.length;
-    final assignmentLabel =
-        assignmentCount == 1 ? 'Used by 1 activity' : 'Used by $assignmentCount activities';
+    final assignmentLabel = assignmentCount == 1
+        ? 'Used by 1 activity'
+        : 'Used by $assignmentCount activities';
     return '$assignmentLabel | ${sponsorship.products.length} products';
   }
 
@@ -1341,8 +1376,8 @@ class _CoverImagePicker extends StatelessWidget {
             color: const Color(0xFFE8ECEA),
             child: hasImage
                 ? bytes != null
-                    ? Image.memory(bytes!, fit: BoxFit.cover)
-                    : Image.network(existingUrl!, fit: BoxFit.cover)
+                      ? Image.memory(bytes!, fit: BoxFit.cover)
+                      : Image.network(existingUrl!, fit: BoxFit.cover)
                 : const Center(
                     child: Icon(
                       Icons.image_outlined,
@@ -1467,10 +1502,7 @@ class _DeadlineSummary extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -1478,10 +1510,7 @@ class _DeadlineSummary extends StatelessWidget {
 }
 
 class _ParticipantRow extends StatelessWidget {
-  const _ParticipantRow({
-    required this.participant,
-    required this.onTap,
-  });
+  const _ParticipantRow({required this.participant, required this.onTap});
 
   final ActivityParticipant participant;
   final VoidCallback onTap;
@@ -1604,10 +1633,7 @@ class _ParticipantDetailsDialog extends StatelessWidget {
 }
 
 class _ParticipantDetailRow extends StatelessWidget {
-  const _ParticipantDetailRow({
-    required this.label,
-    required this.value,
-  });
+  const _ParticipantDetailRow({required this.label, required this.value});
 
   final String label;
   final String? value;
@@ -1633,9 +1659,7 @@ class _ParticipantDetailRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              displayValue == null || displayValue.isEmpty
-                  ? '-'
-                  : displayValue,
+              displayValue == null || displayValue.isEmpty ? '-' : displayValue,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -1654,29 +1678,29 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = switch (label) {
       'Active' => (
-          background: const Color(0xFFE8F3EF),
-          foreground: const Color(0xFF1F7A64),
-        ),
+        background: const Color(0xFFE8F3EF),
+        foreground: const Color(0xFF1F7A64),
+      ),
       'Registration Closed' => (
-          background: const Color(0xFFFFF3D6),
-          foreground: const Color(0xFF8A5A00),
-        ),
+        background: const Color(0xFFFFF3D6),
+        foreground: const Color(0xFF8A5A00),
+      ),
       'Completed' => (
-          background: const Color(0xFFE8EEF7),
-          foreground: const Color(0xFF2F5D9B),
-        ),
+        background: const Color(0xFFE8EEF7),
+        foreground: const Color(0xFF2F5D9B),
+      ),
       'Archived' => (
-          background: const Color(0xFFF0F4F2),
-          foreground: const Color(0xFF66736F),
-        ),
+        background: const Color(0xFFF0F4F2),
+        foreground: const Color(0xFF66736F),
+      ),
       'Cancelled' || 'Deleted' => (
-          background: const Color(0xFFF4EDEA),
-          foreground: const Color(0xFF8A4B38),
-        ),
+        background: const Color(0xFFF4EDEA),
+        foreground: const Color(0xFF8A4B38),
+      ),
       _ => (
-          background: const Color(0xFFF0F4F2),
-          foreground: const Color(0xFF66736F),
-        ),
+        background: const Color(0xFFF0F4F2),
+        foreground: const Color(0xFF66736F),
+      ),
     };
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1712,10 +1736,7 @@ class _EmptyPanel extends StatelessWidget {
         color: Color(0xFFF6F7F8),
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(color: Color(0xFF66736F)),
-      ),
+      child: Text(text, style: const TextStyle(color: Color(0xFF66736F))),
     );
   }
 }

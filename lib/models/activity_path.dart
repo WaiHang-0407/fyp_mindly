@@ -97,8 +97,9 @@ class ActivityPathPage {
       title: json['title'] as String?,
       body: json['body'] as String? ?? '',
       images: [
-        for (final row in (json['activity_path_page_images'] as List<dynamic>? ??
-            const []))
+        for (final row
+            in (json['activity_path_page_images'] as List<dynamic>? ??
+                const []))
           ActivityPathImage.fromJson(row as Map<String, dynamic>),
       ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
     );

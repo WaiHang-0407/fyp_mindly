@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/daily_activity.dart';
 import '../services/admin_activity_logs_service.dart';
@@ -8,11 +9,10 @@ class DailyActivitiesController extends ChangeNotifier {
   DailyActivitiesController({
     DailyActivitiesService? dailyActivitiesService,
     AdminActivityLogsService? adminActivityLogsService,
-  })
-      : _dailyActivitiesService =
-            dailyActivitiesService ?? DailyActivitiesService(),
-        _adminActivityLogsService =
-            adminActivityLogsService ?? AdminActivityLogsService();
+  }) : _dailyActivitiesService =
+           dailyActivitiesService ?? DailyActivitiesService(),
+       _adminActivityLogsService =
+           adminActivityLogsService ?? AdminActivityLogsService();
 
   final DailyActivitiesService _dailyActivitiesService;
   final AdminActivityLogsService _adminActivityLogsService;
@@ -33,10 +33,11 @@ class DailyActivitiesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _dailyActivities =
-          await _dailyActivitiesService.fetchDailyActivities();
-    } catch (_) {
-      _errorMessage = 'Unable to load daily activities.';
+      _dailyActivities = await _dailyActivitiesService.fetchDailyActivities();
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load daily activities: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load daily activities: $error';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -59,8 +60,11 @@ class DailyActivitiesController extends ChangeNotifier {
     } on ArgumentError catch (e) {
       _errorMessage = e.message?.toString() ?? 'Invalid daily activity.';
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to add daily activity.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to add daily activity: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to add daily activity: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -85,8 +89,11 @@ class DailyActivitiesController extends ChangeNotifier {
     } on ArgumentError catch (e) {
       _errorMessage = e.message?.toString() ?? 'Invalid daily activity.';
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to update daily activity.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update daily activity: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to update daily activity: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -115,10 +122,14 @@ class DailyActivitiesController extends ChangeNotifier {
         targetId: activityId,
       );
       await loadDailyActivities();
-    } catch (_) {
+    } on PostgrestException catch (error) {
       _errorMessage = isActive
-          ? 'Unable to restore daily activity.'
-          : 'Unable to deactivate daily activity.';
+          ? 'Unable to restore daily activity: ${error.message}'
+          : 'Unable to deactivate daily activity: ${error.message}';
+    } catch (error) {
+      _errorMessage = isActive
+          ? 'Unable to restore daily activity: $error'
+          : 'Unable to deactivate daily activity: $error';
     } finally {
       _isSaving = false;
       notifyListeners();

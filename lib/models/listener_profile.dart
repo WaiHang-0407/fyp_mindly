@@ -103,8 +103,9 @@ class ListenerProfile {
       gender: patient?['gender'] as String?,
       avatarUrl: patient?['avatar_url'] as String?,
       deactivatedReason: listener['deactivated_reason'] as String?,
-      deactivatedAt:
-          DateTime.tryParse(listener['deactivated_at'] as String? ?? ''),
+      deactivatedAt: DateTime.tryParse(
+        listener['deactivated_at'] as String? ?? '',
+      ),
     );
   }
 }

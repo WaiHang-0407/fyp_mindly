@@ -5,7 +5,7 @@ import '../models/community_activity.dart';
 
 class CommunityActivitiesRepository {
   CommunityActivitiesRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -14,7 +14,8 @@ class CommunityActivitiesRepository {
         .from(DatabaseTables.activities)
         .select(
           'id, title, description, location, event_date, registration_deadline, '
-          'image_url, max_participants, is_deleted, is_archived, created_at',
+          'image_url, max_participants, is_deleted, is_archived, created_at, '
+          'mood_tags',
         )
         .order('created_at', ascending: false);
 
@@ -110,10 +111,10 @@ class CommunityActivitiesRepository {
           'image_url': await _activityCoverImageUrl(null, input),
           'location': input.venue,
           'event_date': input.eventDate.toIso8601String(),
-          'registration_deadline':
-              input.registrationDeadline.toIso8601String(),
+          'registration_deadline': input.registrationDeadline.toIso8601String(),
           'max_participants': input.maxParticipants,
           'created_by': input.createdBy,
+          'mood_tags': input.moodTags,
         })
         .select('id')
         .single();
@@ -159,10 +160,13 @@ class CommunityActivitiesRepository {
     required String sponsorshipId,
     required SponsorshipDraft sponsorship,
   }) async {
-    await _client.from(DatabaseTables.sponsorships).update({
-      'sponsor_name': sponsorship.sponsorName,
-      'description': sponsorship.description,
-    }).eq('id', sponsorshipId);
+    await _client
+        .from(DatabaseTables.sponsorships)
+        .update({
+          'sponsor_name': sponsorship.sponsorName,
+          'description': sponsorship.description,
+        })
+        .eq('id', sponsorshipId);
 
     if (sponsorship.products.isEmpty) {
       return;
@@ -183,31 +187,29 @@ class CommunityActivitiesRepository {
     required String activityId,
     required List<String> sponsorshipIds,
   }) {
-    return _client.from(DatabaseTables.activitySponsorships).upsert(
-      [
-        for (final sponsorshipId in sponsorshipIds)
-          {
-            'activity_id': activityId,
-            'sponsorship_id': sponsorshipId,
-          },
-      ],
-      onConflict: 'activity_id,sponsorship_id',
-    );
+    return _client.from(DatabaseTables.activitySponsorships).upsert([
+      for (final sponsorshipId in sponsorshipIds)
+        {'activity_id': activityId, 'sponsorship_id': sponsorshipId},
+    ], onConflict: 'activity_id,sponsorship_id');
   }
 
   Future<void> updateActivity({
     required String activityId,
     required CreateCommunityActivityInput input,
   }) async {
-    await _client.from(DatabaseTables.activities).update({
-      'title': input.title,
-      'description': input.description,
-      'image_url': await _activityCoverImageUrl(activityId, input),
-      'location': input.venue,
-      'event_date': input.eventDate.toIso8601String(),
-      'registration_deadline': input.registrationDeadline.toIso8601String(),
-      'max_participants': input.maxParticipants,
-    }).eq('id', activityId);
+    await _client
+        .from(DatabaseTables.activities)
+        .update({
+          'title': input.title,
+          'description': input.description,
+          'image_url': await _activityCoverImageUrl(activityId, input),
+          'location': input.venue,
+          'event_date': input.eventDate.toIso8601String(),
+          'registration_deadline': input.registrationDeadline.toIso8601String(),
+          'max_participants': input.maxParticipants,
+          'mood_tags': input.moodTags,
+        })
+        .eq('id', activityId);
 
     await replaceActivitySponsorships(
       activityId: activityId,
@@ -316,11 +318,14 @@ class CommunityActivitiesRepository {
   }) async {
     final imageUrl = await _updatedProductImageUrl(sponsorshipId, input);
 
-    await _client.from(DatabaseTables.sponsorshipProducts).update({
-      'name': input.name,
-      'description': input.description,
-      'image_url': imageUrl,
-    }).eq('id', productId);
+    await _client
+        .from(DatabaseTables.sponsorshipProducts)
+        .update({
+          'name': input.name,
+          'description': input.description,
+          'image_url': imageUrl,
+        })
+        .eq('id', productId);
   }
 
   Future<List<String>> _sponsorshipIdsForActivity(String activityId) async {
@@ -458,12 +463,15 @@ class CommunityActivitiesRepository {
       return input.coverImageUrl;
     }
 
-    final fileName =
-        _safeFileName(input.coverImageFileName ?? 'activity-cover-image');
+    final fileName = _safeFileName(
+      input.coverImageFileName ?? 'activity-cover-image',
+    );
     final folder = activityId ?? 'new';
     final path = '$folder/${DateTime.now().microsecondsSinceEpoch}_$fileName';
 
-    await _client.storage.from(DatabaseTables.activityImagesBucket).uploadBinary(
+    await _client.storage
+        .from(DatabaseTables.activityImagesBucket)
+        .uploadBinary(
           path,
           bytes,
           fileOptions: FileOptions(

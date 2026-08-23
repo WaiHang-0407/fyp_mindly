@@ -123,6 +123,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
       userIds: recipientIds,
       title: title,
       body: body,
+      mode: switch (_targetMode) {
+        _TargetMode.user => 'user',
+        _TargetMode.role => 'role',
+        _TargetMode.activity => 'activity',
+        _TargetMode.all => 'all',
+      },
     );
 
     if (!mounted) return;

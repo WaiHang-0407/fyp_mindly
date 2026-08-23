@@ -136,8 +136,7 @@ class AdminCommunityRepository {
     };
     final activityPathIds = <String>{
       for (final row in reportRows)
-        if (row['activity_path_id'] != null)
-          row['activity_path_id'].toString(),
+        if (row['activity_path_id'] != null) row['activity_path_id'].toString(),
     };
 
     final postRows = postIds.isEmpty
@@ -360,8 +359,7 @@ class AdminCommunityRepository {
     final post = postsById[row['post_id']?.toString()];
     final comment = commentsById[row['comment_id']?.toString()];
     final activity = activitiesById[row['activity_id']?.toString()];
-    final activityPath =
-        activityPathsById[row['activity_path_id']?.toString()];
+    final activityPath = activityPathsById[row['activity_path_id']?.toString()];
     final reportedPatientId = post?.patientId ?? comment?.patientId;
 
     return AdminCommunityReport.fromJson(
@@ -371,8 +369,10 @@ class AdminCommunityRepository {
       reportedAuthorName: profilesById[reportedPatientId]?['name'],
       reportedAuthorAvatarUrl: profilesById[reportedPatientId]?['avatar_url'],
       reportedContent:
-          post?.content ?? comment?.content ?? activity?.title ??
-              activityPath?.title,
+          post?.content ??
+          comment?.content ??
+          activity?.title ??
+          activityPath?.title,
       post: post,
       comment: comment,
       activity: activity,

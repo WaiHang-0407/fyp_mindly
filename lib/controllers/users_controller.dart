@@ -1,27 +1,32 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/admin_user.dart';
 import '../services/admin_activity_logs_service.dart';
 import '../services/users_service.dart';
 
-enum JoinedDateSort {
-  newestFirst,
-  oldestFirst,
-}
+enum JoinedDateSort { newestFirst, oldestFirst }
 
 class UsersController extends ChangeNotifier {
   UsersController({
     UsersService? usersService,
     AdminActivityLogsService? adminActivityLogsService,
-  })  : _usersService = usersService ?? UsersService(),
-        _adminActivityLogsService =
-            adminActivityLogsService ?? AdminActivityLogsService();
+  }) : _usersService = usersService ?? UsersService(),
+       _adminActivityLogsService =
+           adminActivityLogsService ?? AdminActivityLogsService();
 
   final UsersService _usersService;
   final AdminActivityLogsService _adminActivityLogsService;
 
+  /// Roles an admin can assign, either when creating a new account or when
+  /// switching an existing user's role.
+  static const assignableRoles = ['patient', 'listener', 'admin'];
+
   bool _isLoading = false;
   bool _isUpdatingStatus = false;
+  bool _isUpdatingRole = false;
+  bool _isCreatingUser = false;
+  bool _isTruncated = false;
   String? _errorMessage;
   List<AdminUser> _users = const [];
   String _searchQuery = '';
@@ -32,6 +37,9 @@ class UsersController extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   bool get isUpdatingStatus => _isUpdatingStatus;
+  bool get isUpdatingRole => _isUpdatingRole;
+  bool get isCreatingUser => _isCreatingUser;
+  bool get isTruncated => _isTruncated;
   String? get errorMessage => _errorMessage;
   List<AdminUser> get users => _users;
   String get searchQuery => _searchQuery;
@@ -82,7 +90,8 @@ class UsersController extends ChangeNotifier {
         return false;
       }
 
-      if (_joinedYearFilter != null && user.createdAt?.year != _joinedYearFilter) {
+      if (_joinedYearFilter != null &&
+          user.createdAt?.year != _joinedYearFilter) {
         return false;
       }
 
@@ -163,9 +172,13 @@ class UsersController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _users = await _usersService.fetchUsers();
-    } catch (_) {
-      _errorMessage = 'Unable to load users.';
+      final result = await _usersService.fetchUsers();
+      _users = result.users;
+      _isTruncated = result.isTruncated;
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load users: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load users: $error';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -191,12 +204,88 @@ class UsersController extends ChangeNotifier {
         targetId: user.id,
       );
       await loadUsers();
-    } catch (_) {
-      _errorMessage = 'Unable to update user status.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update user status: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to update user status: $error';
     } finally {
       _isUpdatingStatus = false;
       notifyListeners();
     }
+  }
+
+  Future<void> updateUserRole({
+    required AdminUser user,
+    required String role,
+  }) async {
+    _isUpdatingRole = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _usersService.updateUserRole(userId: user.id, role: role);
+      await _adminActivityLogsService.log(
+        action: 'user_role_changed_to_$role',
+        targetType: 'user',
+        targetId: user.id,
+      );
+      await loadUsers();
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update user role: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to update user role: $error';
+    } finally {
+      _isUpdatingRole = false;
+      notifyListeners();
+    }
+  }
+
+  /// Returns null on success, or an error message to show the caller.
+  Future<String?> createUser({
+    required String email,
+    required String password,
+    required String name,
+    required String role,
+    String? gender,
+    String? phoneNo,
+    DateTime? dob,
+  }) async {
+    _isCreatingUser = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    String? failureMessage;
+    try {
+      final newUserId = await _usersService.createUser(
+        email: email,
+        password: password,
+        name: name,
+        role: role,
+        gender: gender,
+        phoneNo: phoneNo,
+        dob: dob,
+      );
+      await _adminActivityLogsService.log(
+        action: 'user_created',
+        targetType: 'user',
+        targetId: newUserId,
+      );
+      await loadUsers();
+    } on FunctionException catch (error) {
+      final details = error.details;
+      failureMessage = details is Map && details['error'] is String
+          ? details['error'] as String
+          : 'Unable to create user (${error.status}).';
+    } on PostgrestException catch (error) {
+      failureMessage = 'Unable to create user: ${error.message}';
+    } catch (error) {
+      failureMessage = 'Unable to create user: $error';
+    } finally {
+      _isCreatingUser = false;
+      notifyListeners();
+    }
+
+    return failureMessage;
   }
 
   String _searchableTextFor(AdminUser user) {

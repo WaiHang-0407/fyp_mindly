@@ -14,6 +14,7 @@ class CommunityActivity {
     this.isDeleted = false,
     this.isArchived = false,
     this.sponsorships = const [],
+    this.moodTags = const [],
   });
 
   final String id;
@@ -28,6 +29,7 @@ class CommunityActivity {
   final bool isDeleted;
   final bool isArchived;
   final List<ActivitySponsorship> sponsorships;
+  final List<String> moodTags;
 
   String get status {
     if (isDeleted) {
@@ -98,6 +100,11 @@ class CommunityActivity {
         for (final row in (json['sponsorships'] as List<dynamic>? ?? const []))
           ActivitySponsorship.fromJson(row as Map<String, dynamic>),
       ],
+      moodTags:
+          (json['mood_tags'] as List<dynamic>?)
+              ?.map((tag) => tag.toString())
+              .toList() ??
+          const [],
     );
   }
 
@@ -349,6 +356,7 @@ class CreateCommunityActivityInput {
     this.coverImageBytes,
     this.coverImageFileName,
     this.coverImageMimeType,
+    this.moodTags = const [],
   });
 
   final String title;
@@ -363,4 +371,5 @@ class CreateCommunityActivityInput {
   final Uint8List? coverImageBytes;
   final String? coverImageFileName;
   final String? coverImageMimeType;
+  final List<String> moodTags;
 }

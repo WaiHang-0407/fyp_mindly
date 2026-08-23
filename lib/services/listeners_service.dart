@@ -5,7 +5,7 @@ import '../repositories/listeners_repository.dart';
 
 class ListenersService {
   ListenersService({ListenersRepository? listenersRepository})
-      : _listenersRepository = listenersRepository ?? ListenersRepository();
+    : _listenersRepository = listenersRepository ?? ListenersRepository();
 
   final ListenersRepository _listenersRepository;
 

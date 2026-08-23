@@ -58,7 +58,10 @@ class _ReportsPageState extends State<ReportsPage> {
                       SizedBox(height: 6),
                       Text(
                         'Review reported posts and comments from the patient community.',
-                        style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
+                        style: TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),

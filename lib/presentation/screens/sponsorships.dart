@@ -5,17 +5,11 @@ import 'package:flutter/services.dart';
 import '../../controllers/community_activities_controller.dart';
 import '../../models/community_activity.dart';
 
-enum SponsorshipStatusFilter {
-  active,
-  archived,
-  deleted,
-}
+enum SponsorshipStatusFilter { active, archived, deleted }
 
 class SponsorshipsPage extends StatefulWidget {
-  SponsorshipsPage({
-    super.key,
-    CommunityActivitiesController? controller,
-  }) : controller = controller ?? CommunityActivitiesController();
+  SponsorshipsPage({super.key, CommunityActivitiesController? controller})
+    : controller = controller ?? CommunityActivitiesController();
 
   final CommunityActivitiesController controller;
 
@@ -114,13 +108,18 @@ class _SponsorshipsPageState extends State<SponsorshipsPage> {
                       SizedBox(height: 6),
                       Text(
                         'Review sponsorship and product history across activities.',
-                        style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
+                        style: TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 IconButton.filled(
-                  onPressed: controller.isLoading ? null : controller.loadActivities,
+                  onPressed: controller.isLoading
+                      ? null
+                      : controller.loadActivities,
                   tooltip: 'Refresh',
                   icon: const Icon(Icons.refresh),
                 ),
@@ -180,88 +179,78 @@ class _SponsorshipsPageState extends State<SponsorshipsPage> {
               child: controller.isLoading && sponsorships.isEmpty
                   ? const Center(child: CircularProgressIndicator())
                   : sponsorships.isEmpty
-                      ? Card(
-                          elevation: 0,
-                          color: Colors.white,
-                          child: Center(child: Text(_emptyMessage)),
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: _SponsorshipsTable(
-                                items: sponsorships,
-                                selectedSponsorshipId: _selectedSponsorshipId,
-                                onSelected: (item) {
-                                  setState(() {
-                                    _selectedSponsorshipId =
-                                        item.sponsorship.id;
-                                  });
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 22),
-                            Expanded(
-                              flex: 2,
-                              child: selectedItem == null
-                                  ? const Card(
-                                      elevation: 0,
-                                      color: Colors.white,
-                                      child: Center(
-                                        child: Text('Select a sponsorship.'),
-                                      ),
-                                    )
-                                  : _SponsorshipHistoryCard(
-                                      item: selectedItem,
-                                      onEdit: selectedItem.sponsorship.isDeleted
-                                          ? null
-                                          : () => _showEditSponsorshipDialog(
-                                                selectedItem.sponsorship,
-                                              ),
-                                      archiveLabel:
-                                          selectedItem.sponsorship.isArchived
-                                              ? 'Unarchive'
-                                              : 'Archive',
-                                      onArchive:
-                                          selectedItem.sponsorship.isDeleted
-                                              ? null
-                                              : selectedItem
-                                                      .sponsorship.isArchived
-                                                  ? () => controller
-                                                      .unarchiveSponsorship(
-                                                        selectedItem
-                                                            .sponsorship.id,
-                                                      )
-                                                  : () => controller
-                                                      .archiveSponsorship(
-                                                        selectedItem
-                                                            .sponsorship.id,
-                                                      ),
-                                      onDelete:
-                                          selectedItem.sponsorship.isDeleted
-                                              ? null
-                                              : () => controller
-                                                  .deleteSponsorship(
-                                                    selectedItem.sponsorship.id,
-                                                  ),
-                                      onArchiveProduct:
-                                          controller.archiveProduct,
-                                      onUnarchiveProduct:
-                                          controller.unarchiveProduct,
-                                      onDeleteProduct: controller.deleteProduct,
-                                      onEditProduct: ({
+                  ? Card(
+                      elevation: 0,
+                      color: Colors.white,
+                      child: Center(child: Text(_emptyMessage)),
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: _SponsorshipsTable(
+                            items: sponsorships,
+                            selectedSponsorshipId: _selectedSponsorshipId,
+                            onSelected: (item) {
+                              setState(() {
+                                _selectedSponsorshipId = item.sponsorship.id;
+                              });
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 22),
+                        Expanded(
+                          flex: 2,
+                          child: selectedItem == null
+                              ? const Card(
+                                  elevation: 0,
+                                  color: Colors.white,
+                                  child: Center(
+                                    child: Text('Select a sponsorship.'),
+                                  ),
+                                )
+                              : _SponsorshipHistoryCard(
+                                  item: selectedItem,
+                                  onEdit: selectedItem.sponsorship.isDeleted
+                                      ? null
+                                      : () => _showEditSponsorshipDialog(
+                                          selectedItem.sponsorship,
+                                        ),
+                                  archiveLabel:
+                                      selectedItem.sponsorship.isArchived
+                                      ? 'Unarchive'
+                                      : 'Archive',
+                                  onArchive: selectedItem.sponsorship.isDeleted
+                                      ? null
+                                      : selectedItem.sponsorship.isArchived
+                                      ? () => controller.unarchiveSponsorship(
+                                          selectedItem.sponsorship.id,
+                                        )
+                                      : () => controller.archiveSponsorship(
+                                          selectedItem.sponsorship.id,
+                                        ),
+                                  onDelete: selectedItem.sponsorship.isDeleted
+                                      ? null
+                                      : () => controller.deleteSponsorship(
+                                          selectedItem.sponsorship.id,
+                                        ),
+                                  onArchiveProduct: controller.archiveProduct,
+                                  onUnarchiveProduct:
+                                      controller.unarchiveProduct,
+                                  onDeleteProduct: controller.deleteProduct,
+                                  onEditProduct:
+                                      ({
                                         required sponsorship,
                                         required product,
-                                      }) =>
-                                          _showEditProductDialog(
+                                      }) => _showEditProductDialog(
                                         sponsorship: sponsorship,
                                         product: product,
                                       ),
-                                    ),
-                            ),
-                          ],
+                                ),
                         ),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -336,9 +325,10 @@ class _SponsorshipsPageState extends State<SponsorshipsPage> {
       if (query.isEmpty) {
         return true;
       }
-      return _sponsorshipSearchValues(item, _searchField).any(
-        (value) => value.toLowerCase().contains(query),
-      );
+      return _sponsorshipSearchValues(
+        item,
+        _searchField,
+      ).any((value) => value.toLowerCase().contains(query));
     }).toList();
 
     filtered.sort((left, right) {
@@ -346,25 +336,29 @@ class _SponsorshipsPageState extends State<SponsorshipsPage> {
       final rightSponsorship = right.sponsorship;
       return switch (_sortOption) {
         _SponsorshipSortOption.newest => _compareDateDesc(
-            leftSponsorship.createdAt,
-            rightSponsorship.createdAt,
-          ),
+          leftSponsorship.createdAt,
+          rightSponsorship.createdAt,
+        ),
         _SponsorshipSortOption.oldest => _compareDateAsc(
-            leftSponsorship.createdAt,
-            rightSponsorship.createdAt,
+          leftSponsorship.createdAt,
+          rightSponsorship.createdAt,
+        ),
+        _SponsorshipSortOption.sponsorAsc =>
+          leftSponsorship.sponsorName.toLowerCase().compareTo(
+            rightSponsorship.sponsorName.toLowerCase(),
           ),
-        _SponsorshipSortOption.sponsorAsc => leftSponsorship.sponsorName
-            .toLowerCase()
-            .compareTo(rightSponsorship.sponsorName.toLowerCase()),
-        _SponsorshipSortOption.sponsorDesc => rightSponsorship.sponsorName
-            .toLowerCase()
-            .compareTo(leftSponsorship.sponsorName.toLowerCase()),
-        _SponsorshipSortOption.activityAsc => (left.activityTitle ?? '')
-            .toLowerCase()
-            .compareTo((right.activityTitle ?? '').toLowerCase()),
-        _SponsorshipSortOption.productCountDesc => rightSponsorship
-            .activeProductCount
-            .compareTo(leftSponsorship.activeProductCount),
+        _SponsorshipSortOption.sponsorDesc =>
+          rightSponsorship.sponsorName.toLowerCase().compareTo(
+            leftSponsorship.sponsorName.toLowerCase(),
+          ),
+        _SponsorshipSortOption.activityAsc =>
+          (left.activityTitle ?? '').toLowerCase().compareTo(
+            (right.activityTitle ?? '').toLowerCase(),
+          ),
+        _SponsorshipSortOption.productCountDesc =>
+          rightSponsorship.activeProductCount.compareTo(
+            leftSponsorship.activeProductCount,
+          ),
       };
     });
 
@@ -422,12 +416,12 @@ class _SponsorshipsPageState extends State<SponsorshipsPage> {
 
     return switch (field) {
       _SponsorshipSearchField.all => [
-          sponsorship.sponsorName,
-          sponsorship.description ?? '',
-          item.activityTitle ?? '',
-          sponsorship.status,
-          ...productValues,
-        ],
+        sponsorship.sponsorName,
+        sponsorship.description ?? '',
+        item.activityTitle ?? '',
+        sponsorship.status,
+        ...productValues,
+      ],
       _SponsorshipSearchField.sponsor => [sponsorship.sponsorName],
       _SponsorshipSearchField.description => [sponsorship.description ?? ''],
       _SponsorshipSearchField.activity => [item.activityTitle ?? ''],
@@ -654,7 +648,8 @@ class _SponsorshipsTableState extends State<_SponsorshipsTable> {
                     rows: [
                       for (final item in widget.items)
                         DataRow(
-                          selected: item.sponsorship.id ==
+                          selected:
+                              item.sponsorship.id ==
                               widget.selectedSponsorshipId,
                           onSelectChanged: (_) => widget.onSelected(item),
                           cells: [
@@ -733,7 +728,8 @@ class _SponsorshipHistoryCard extends StatelessWidget {
   final void Function({
     required ActivitySponsorship sponsorship,
     required SponsorshipProduct product,
-  }) onEditProduct;
+  })
+  onEditProduct;
 
   @override
   Widget build(BuildContext context) {
@@ -757,87 +753,80 @@ class _SponsorshipHistoryCard extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-            _SponsorshipSummaryPanel(
-              sponsorship: sponsorship,
-              activityTitle: item.activityTitle,
-            ),
-            const SizedBox(height: 12),
+          _SponsorshipSummaryPanel(
+            sponsorship: sponsorship,
+            activityTitle: item.activityTitle,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              TextButton.icon(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit'),
+              ),
+              TextButton.icon(
+                onPressed: onArchive,
+                icon: Icon(
+                  sponsorship.isArchived
+                      ? Icons.unarchive_outlined
+                      : Icons.archive_outlined,
+                ),
+                label: Text(archiveLabel),
+              ),
+              TextButton.icon(
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Delete'),
+              ),
+            ],
+          ),
+          const Divider(height: 24),
+          _ProductsSectionHeader(
+            title: 'Active products',
+            count: activeProducts.length,
+            icon: Icons.inventory_2_outlined,
+          ),
+          const SizedBox(height: 10),
+          if (activeProducts.isEmpty)
+            const Text(
+              'No active products.',
+              style: TextStyle(
+                color: Color(0xFF66736F),
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else
             Wrap(
-              spacing: 8,
-              runSpacing: 6,
+              spacing: 12,
+              runSpacing: 12,
               children: [
-                TextButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit'),
-                ),
-                TextButton.icon(
-                  onPressed: onArchive,
-                  icon: Icon(
-                    sponsorship.isArchived
-                        ? Icons.unarchive_outlined
-                        : Icons.archive_outlined,
-                  ),
-                  label: Text(archiveLabel),
-                ),
-                TextButton.icon(
-                  onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Delete'),
-                ),
+                for (final product in activeProducts)
+                  _buildProductTile(sponsorship: sponsorship, product: product),
               ],
             ),
-            const Divider(height: 24),
-            _ProductsSectionHeader(
-              title: 'Active products',
-              count: activeProducts.length,
-              icon: Icons.inventory_2_outlined,
+          if (archivedProducts.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _ProductHistorySection(
+              title: 'Archived products',
+              icon: Icons.archive_outlined,
+              products: archivedProducts,
+              tileFor: (product) =>
+                  _buildProductTile(sponsorship: sponsorship, product: product),
             ),
-            const SizedBox(height: 10),
-            if (activeProducts.isEmpty)
-              const Text(
-                'No active products.',
-                style: TextStyle(
-                  color: Color(0xFF66736F),
-                  fontWeight: FontWeight.w700,
-                ),
-              )
-            else
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final product in activeProducts)
-                    _buildProductTile(
-                      sponsorship: sponsorship,
-                      product: product,
-                    ),
-                ],
-              ),
-            if (archivedProducts.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _ProductHistorySection(
-                title: 'Archived products',
-                icon: Icons.archive_outlined,
-                products: archivedProducts,
-                tileFor: (product) => _buildProductTile(
-                  sponsorship: sponsorship,
-                  product: product,
-                ),
-              ),
-            ],
-            if (deletedProducts.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _ProductHistorySection(
-                title: 'Deleted products',
-                icon: Icons.delete_outline,
-                products: deletedProducts,
-                tileFor: (product) => _buildProductTile(
-                  sponsorship: sponsorship,
-                  product: product,
-                ),
-              ),
-            ],
+          ],
+          if (deletedProducts.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _ProductHistorySection(
+              title: 'Deleted products',
+              icon: Icons.delete_outline,
+              products: deletedProducts,
+              tileFor: (product) =>
+                  _buildProductTile(sponsorship: sponsorship, product: product),
+            ),
+          ],
         ],
       ),
     );
@@ -851,18 +840,18 @@ class _SponsorshipHistoryCard extends StatelessWidget {
       product: product,
       onEdit: product.isDeleted
           ? null
-          : () => onEditProduct(
-                sponsorship: sponsorship,
-                product: product,
-              ),
-      archiveTooltip: product.isArchived ? 'Unarchive product' : 'Archive product',
-      archiveIcon:
-          product.isArchived ? Icons.unarchive_outlined : Icons.archive_outlined,
+          : () => onEditProduct(sponsorship: sponsorship, product: product),
+      archiveTooltip: product.isArchived
+          ? 'Unarchive product'
+          : 'Archive product',
+      archiveIcon: product.isArchived
+          ? Icons.unarchive_outlined
+          : Icons.archive_outlined,
       onArchive: product.isDeleted
           ? null
           : product.isArchived
-              ? () => onUnarchiveProduct(product.id)
-              : () => onArchiveProduct(product.id),
+          ? () => onUnarchiveProduct(product.id)
+          : () => onArchiveProduct(product.id),
       onDelete: product.isDeleted ? null : () => onDeleteProduct(product.id),
     );
   }
@@ -906,9 +895,7 @@ class _ProductHistorySection extends StatelessWidget {
             child: Wrap(
               spacing: 12,
               runSpacing: 12,
-              children: [
-                for (final product in products) tileFor(product),
-              ],
+              children: [for (final product in products) tileFor(product)],
             ),
           ),
         ],
@@ -996,10 +983,7 @@ class _SponsorshipSummaryPanel extends StatelessWidget {
 }
 
 class _SponsorshipDetailRow extends StatelessWidget {
-  const _SponsorshipDetailRow({
-    required this.label,
-    required this.value,
-  });
+  const _SponsorshipDetailRow({required this.label, required this.value});
 
   final String label;
   final String? value;
@@ -1025,9 +1009,7 @@ class _SponsorshipDetailRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              displayValue == null || displayValue.isEmpty
-                  ? '-'
-                  : displayValue,
+              displayValue == null || displayValue.isEmpty ? '-' : displayValue,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -1397,9 +1379,11 @@ class _SponsorshipEditDialogState extends State<_SponsorshipEditDialog> {
                       if (_newProducts.isEmpty)
                         const _EmptyPanel(text: 'No new products added.')
                       else
-                        for (var index = 0;
-                            index < _newProducts.length;
-                            index++)
+                        for (
+                          var index = 0;
+                          index < _newProducts.length;
+                          index++
+                        )
                           _ProductDraftFields(
                             index: index + 1,
                             product: _newProducts[index],
@@ -1495,10 +1479,7 @@ class _SponsorshipFormSection extends StatelessWidget {
 }
 
 class _ProductsHeader extends StatelessWidget {
-  const _ProductsHeader({
-    required this.count,
-    required this.onAdd,
-  });
+  const _ProductsHeader({required this.count, required this.onAdd});
 
   final int count;
   final VoidCallback onAdd;
@@ -1582,7 +1563,9 @@ class _ProductDraftFieldsState extends State<_ProductDraftFields> {
   }
 
   void _showPickerError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _mimeTypeFor(String? extension) {
@@ -1696,6 +1679,7 @@ class _ProductDraftFieldsState extends State<_ProductDraftFields> {
     );
   }
 }
+
 class _ProductHistoryTile extends StatelessWidget {
   const _ProductHistoryTile({
     required this.product,
@@ -1759,8 +1743,9 @@ class _ProductHistoryTile extends StatelessWidget {
                                   padding: const EdgeInsets.all(5),
                                   decoration: const BoxDecoration(
                                     color: Color(0xCC14211D),
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(6)),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(6),
+                                    ),
                                   ),
                                   child: const Icon(
                                     Icons.open_in_full,
@@ -1995,7 +1980,9 @@ class _ProductEditDialogState extends State<_ProductEditDialog> {
   }
 
   void _showPickerError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   String? _blankToNull(String value) {
@@ -2162,14 +2149,14 @@ class _ProductEditImagePanel extends StatelessWidget {
               child: replacementImage != null
                   ? Image.memory(replacementImage!, fit: BoxFit.cover)
                   : currentImageUrl == null || currentImageUrl!.isEmpty
-                      ? const ColoredBox(
-                          color: Color(0xFFF0F4F2),
-                          child: Icon(
-                            Icons.image_outlined,
-                            color: Color(0xFF66736F),
-                          ),
-                        )
-                      : Image.network(currentImageUrl!, fit: BoxFit.cover),
+                  ? const ColoredBox(
+                      color: Color(0xFFF0F4F2),
+                      child: Icon(
+                        Icons.image_outlined,
+                        color: Color(0xFF66736F),
+                      ),
+                    )
+                  : Image.network(currentImageUrl!, fit: BoxFit.cover),
             ),
           ),
           const SizedBox(height: 12),
@@ -2201,10 +2188,7 @@ class _EmptyPanel extends StatelessWidget {
         color: Color(0xFFF6F7F8),
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(color: Color(0xFF66736F)),
-      ),
+      child: Text(text, style: const TextStyle(color: Color(0xFF66736F))),
     );
   }
 }
@@ -2218,21 +2202,21 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = switch (label) {
       'Active' => (
-          background: const Color(0xFFE8F3EF),
-          foreground: const Color(0xFF1F7A64),
-        ),
+        background: const Color(0xFFE8F3EF),
+        foreground: const Color(0xFF1F7A64),
+      ),
       'Archived' => (
-          background: const Color(0xFFFFF3D6),
-          foreground: const Color(0xFF8A5A00),
-        ),
+        background: const Color(0xFFFFF3D6),
+        foreground: const Color(0xFF8A5A00),
+      ),
       'Deleted' => (
-          background: const Color(0xFFF4EDEA),
-          foreground: const Color(0xFF8A4B38),
-        ),
+        background: const Color(0xFFF4EDEA),
+        foreground: const Color(0xFF8A4B38),
+      ),
       _ => (
-          background: const Color(0xFFF0F4F2),
-          foreground: const Color(0xFF66736F),
-        ),
+        background: const Color(0xFFF0F4F2),
+        foreground: const Color(0xFF66736F),
+      ),
     };
 
     return DecoratedBox(

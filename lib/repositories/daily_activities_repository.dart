@@ -5,7 +5,7 @@ import '../models/daily_activity.dart';
 
 class DailyActivitiesRepository {
   DailyActivitiesRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -39,10 +39,7 @@ class DailyActivitiesRepository {
         .eq('id', activityId);
   }
 
-  Future<void> setActive({
-    required String activityId,
-    required bool isActive,
-  }) {
+  Future<void> setActive({required String activityId, required bool isActive}) {
     return _client
         .from(DatabaseTables.dailyActivities)
         .update({

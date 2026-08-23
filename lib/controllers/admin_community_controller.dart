@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/admin_community_post.dart';
 import '../services/admin_activity_logs_service.dart';
@@ -46,8 +47,10 @@ class AdminCommunityController extends ChangeNotifier {
 
     try {
       _posts = await _communityService.fetchPosts();
-    } catch (_) {
-      _errorMessage = 'Unable to load community posts.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load community posts: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load community posts: $error';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -65,8 +68,10 @@ class AdminCommunityController extends ChangeNotifier {
 
     try {
       _reports = await _communityService.fetchReports();
-    } catch (_) {
-      _reportsErrorMessage = 'Unable to load reports.';
+    } on PostgrestException catch (error) {
+      _reportsErrorMessage = 'Unable to load reports: ${error.message}';
+    } catch (error) {
+      _reportsErrorMessage = 'Unable to load reports: $error';
     } finally {
       _isLoadingReports = false;
       notifyListeners();
@@ -226,7 +231,8 @@ class AdminCommunityController extends ChangeNotifier {
           reportId: report.id,
           status: 'reviewed',
           resolutionAction: 'content_archived',
-          resolutionNote: 'Reported ${report.targetType.toLowerCase()} archived.',
+          resolutionNote:
+              'Reported ${report.targetType.toLowerCase()} archived.',
         );
       },
       action: 'community_report_content_archived',
@@ -245,9 +251,7 @@ class AdminCommunityController extends ChangeNotifier {
         } else if (report.activityId != null) {
           await _communityService.unarchiveActivity(report.activityId!);
         } else if (report.activityPathId != null) {
-          await _communityService.unarchiveActivityPath(
-            report.activityPathId!,
-          );
+          await _communityService.unarchiveActivityPath(report.activityPathId!);
         }
         await _communityService.resolveReport(
           reportId: report.id,
@@ -314,8 +318,11 @@ class AdminCommunityController extends ChangeNotifier {
       );
       await loadCommunity();
       return true;
-    } catch (_) {
-      _errorMessage = 'Unable to complete moderation action.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to complete moderation action: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to complete moderation action: $error';
       return false;
     } finally {
       _isModerating = false;

@@ -6,12 +6,12 @@ import '../repositories/admin_activity_logs_repository.dart';
 
 class AdminActivityLogsService {
   AdminActivityLogsService({AdminActivityLogsRepository? logsRepository})
-      : _logsRepository = logsRepository ?? AdminActivityLogsRepository();
+    : _logsRepository = logsRepository ?? AdminActivityLogsRepository();
 
   final AdminActivityLogsRepository _logsRepository;
 
-  Future<List<AdminActivityLog>> fetchLogs({int limit = 100}) {
-    return _logsRepository.fetchLogs(limit: limit);
+  Future<List<AdminActivityLog>> fetchLogs({int limit = 50, int offset = 0}) {
+    return _logsRepository.fetchLogs(limit: limit, offset: offset);
   }
 
   Future<AdminActivityLogTargetDetails?> fetchTargetDetails(

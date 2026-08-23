@@ -5,7 +5,7 @@ import '../models/admin_profile.dart';
 
 class AdminAuthRepository {
   AdminAuthRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -63,10 +63,7 @@ class AdminAuthRepository {
       return null;
     }
 
-    return AdminProfile.fromJson({
-      ...data,
-      'email': user.email ?? '',
-    });
+    return AdminProfile.fromJson({...data, 'email': user.email ?? ''});
   }
 
   Future<void> _recordLogin(AdminProfile profile) async {

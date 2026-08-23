@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/dashboard_controller.dart';
 import '../../models/admin_profile.dart';
+import '../../services/dashboard_service.dart';
 import 'admin_activity_logs.dart';
 import 'activities.dart';
 import 'activity_paths.dart';
@@ -29,11 +31,7 @@ enum AdminSection {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({
-    super.key,
-    this.adminProfile,
-    this.onSignOut,
-  });
+  const HomePage({super.key, this.adminProfile, this.onSignOut});
 
   final AdminProfile? adminProfile;
   final VoidCallback? onSignOut;
@@ -62,14 +60,15 @@ class _HomePageState extends State<HomePage> {
 
   Widget _contentForSection() {
     return switch (_selectedSection) {
-      AdminSection.home =>
-        _HomeContent(onOpenListenerApplications: _openListenerApplications),
+      AdminSection.home => _HomeContent(
+        onOpenListenerApplications: _openListenerApplications,
+      ),
       AdminSection.users => UsersPage(),
       AdminSection.listeners => ListenersPage(
-          initialTab: _openListenerApplicationsOnNav
-              ? ListenersPageTab.applications
-              : ListenersPageTab.listeners,
-        ),
+        initialTab: _openListenerApplicationsOnNav
+            ? ListenersPageTab.applications
+            : ListenersPageTab.listeners,
+      ),
       AdminSection.reports => ReportsPage(),
       AdminSection.activityPaths => ActivityPathsPage(),
       AdminSection.community => CommunityPage(),
@@ -237,7 +236,11 @@ class _BrandMark extends StatelessWidget {
       child: SizedBox(
         width: 38,
         height: 38,
-        child: Icon(Icons.psychology_alt_outlined, color: Color(0xFF14211D), size: 24),
+        child: Icon(
+          Icons.psychology_alt_outlined,
+          color: Color(0xFF14211D),
+          size: 24,
+        ),
       ),
     );
   }
@@ -296,10 +299,7 @@ class _NavItem extends StatelessWidget {
 }
 
 class _AdminProfile extends StatelessWidget {
-  const _AdminProfile({
-    required this.adminProfile,
-    required this.onSignOut,
-  });
+  const _AdminProfile({required this.adminProfile, required this.onSignOut});
 
   final AdminProfile? adminProfile;
   final VoidCallback? onSignOut;
@@ -313,7 +313,11 @@ class _AdminProfile extends StatelessWidget {
         const CircleAvatar(
           radius: 18,
           backgroundColor: Color(0xFFBFE8D8),
-          child: Icon(Icons.admin_panel_settings_outlined, color: Color(0xFF14211D), size: 20),
+          child: Icon(
+            Icons.admin_panel_settings_outlined,
+            color: Color(0xFF14211D),
+            size: 20,
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -347,10 +351,35 @@ class _AdminProfile extends StatelessWidget {
   }
 }
 
-class _HomeContent extends StatelessWidget {
+class _HomeContent extends StatefulWidget {
   const _HomeContent({required this.onOpenListenerApplications});
 
   final VoidCallback onOpenListenerApplications;
+
+  @override
+  State<_HomeContent> createState() => _HomeContentState();
+}
+
+class _HomeContentState extends State<_HomeContent> {
+  final _dashboardController = DashboardController();
+
+  @override
+  void initState() {
+    super.initState();
+    _dashboardController.addListener(_handleChanged);
+    _dashboardController.loadMetrics();
+  }
+
+  @override
+  void dispose() {
+    _dashboardController.removeListener(_handleChanged);
+    _dashboardController.dispose();
+    super.dispose();
+  }
+
+  void _handleChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -360,9 +389,25 @@ class _HomeContent extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Header(),
+            _Header(
+              isLoading: _dashboardController.isLoading,
+              onRefresh: _dashboardController.loadMetrics,
+            ),
             SizedBox(height: 28),
-            _MetricGrid(),
+            if (_dashboardController.errorMessage != null) ...[
+              Text(
+                _dashboardController.errorMessage!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              SizedBox(height: 14),
+            ],
+            _MetricGrid(
+              metrics: _dashboardController.metrics,
+              isLoading: _dashboardController.isLoading,
+            ),
             SizedBox(height: 22),
             Expanded(
               child: Row(
@@ -371,7 +416,8 @@ class _HomeContent extends StatelessWidget {
                   Expanded(
                     flex: 3,
                     child: _ReviewQueue(
-                      onOpenListenerApplications: onOpenListenerApplications,
+                      onOpenListenerApplications:
+                          widget.onOpenListenerApplications,
                     ),
                   ),
                   SizedBox(width: 22),
@@ -387,7 +433,10 @@ class _HomeContent extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.isLoading, required this.onRefresh});
+
+  final bool isLoading;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -420,7 +469,7 @@ class _Header extends StatelessWidget {
         ),
         SizedBox(width: 10),
         IconButton.filled(
-          onPressed: null,
+          onPressed: isLoading ? null : onRefresh,
           tooltip: 'Refresh',
           icon: Icon(Icons.refresh),
         ),
@@ -430,10 +479,15 @@ class _Header extends StatelessWidget {
 }
 
 class _MetricGrid extends StatelessWidget {
-  const _MetricGrid();
+  const _MetricGrid({required this.metrics, required this.isLoading});
+
+  final DashboardMetrics? metrics;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
+    final displayMetrics = metrics;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth < 900 ? 2 : 4;
@@ -446,10 +500,38 @@ class _MetricGrid extends StatelessWidget {
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
           children: [
-            _MetricCard(icon: Icons.people_alt_outlined, label: 'Total users', value: '-'),
-            _MetricCard(icon: Icons.flag_outlined, label: 'Pending reports', value: '-'),
-            _MetricCard(icon: Icons.event_available_outlined, label: 'Activities', value: '-'),
-            _MetricCard(icon: Icons.chat_bubble_outline, label: 'Chat sessions', value: '-'),
+            _MetricCard(
+              icon: Icons.people_alt_outlined,
+              label: 'Total users',
+              value: displayMetrics == null
+                  ? '-'
+                  : '${displayMetrics.totalUsers}',
+              isLoading: isLoading,
+            ),
+            _MetricCard(
+              icon: Icons.flag_outlined,
+              label: 'Pending reports',
+              value: displayMetrics == null
+                  ? '-'
+                  : '${displayMetrics.pendingReports}',
+              isLoading: isLoading,
+            ),
+            _MetricCard(
+              icon: Icons.event_available_outlined,
+              label: 'Activities',
+              value: displayMetrics == null
+                  ? '-'
+                  : '${displayMetrics.activities}',
+              isLoading: isLoading,
+            ),
+            _MetricCard(
+              icon: Icons.chat_bubble_outline,
+              label: 'Chat sessions',
+              value: displayMetrics == null
+                  ? '-'
+                  : '${displayMetrics.chatSessions}',
+              isLoading: isLoading,
+            ),
           ],
         );
       },
@@ -462,18 +544,22 @@ class _MetricCard extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.isLoading = false,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
       color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
       child: Padding(
         padding: EdgeInsets.all(18),
         child: Column(
@@ -481,14 +567,21 @@ class _MetricCard extends StatelessWidget {
           children: [
             Icon(icon, color: Color(0xFF1F7A64), size: 25),
             Spacer(),
-            Text(
-              value,
-              style: TextStyle(
-                color: Color(0xFF17201D),
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
+            if (isLoading && value == '-')
+              SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            else
+              Text(
+                value,
+                style: TextStyle(
+                  color: Color(0xFF17201D),
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
             SizedBox(height: 4),
             Text(label, style: TextStyle(color: Color(0xFF66736F))),
           ],
@@ -508,7 +601,9 @@ class _ReviewQueue extends StatelessWidget {
     return Card(
       elevation: 0,
       color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
       child: Padding(
         padding: EdgeInsets.all(20),
         child: Column(
@@ -533,10 +628,26 @@ class _ReviewQueue extends StatelessWidget {
                     status: 'Review pending',
                     onTap: onOpenListenerApplications,
                   ),
-                  _QueueRow(icon: Icons.article_outlined, title: 'Reported posts', status: 'Pending review'),
-                  _QueueRow(icon: Icons.comment_outlined, title: 'Reported comments', status: 'Pending review'),
-                  _QueueRow(icon: Icons.visibility_off_outlined, title: 'Hidden content', status: 'Ready for audit'),
-                  _QueueRow(icon: Icons.history_outlined, title: 'User activity logs', status: 'Available soon'),
+                  _QueueRow(
+                    icon: Icons.article_outlined,
+                    title: 'Reported posts',
+                    status: 'Pending review',
+                  ),
+                  _QueueRow(
+                    icon: Icons.comment_outlined,
+                    title: 'Reported comments',
+                    status: 'Pending review',
+                  ),
+                  _QueueRow(
+                    icon: Icons.visibility_off_outlined,
+                    title: 'Hidden content',
+                    status: 'Ready for audit',
+                  ),
+                  _QueueRow(
+                    icon: Icons.history_outlined,
+                    title: 'User activity logs',
+                    status: 'Available soon',
+                  ),
                 ],
               ),
             ),
@@ -610,7 +721,9 @@ class _SystemPanel extends StatelessWidget {
     return Card(
       elevation: 0,
       color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
       child: Padding(
         padding: EdgeInsets.all(20),
         child: Column(
@@ -662,7 +775,10 @@ class _AreaChip extends StatelessWidget {
         color: Color(0xFFF0F4F2),
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
-      child: Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF243B34))),
+      child: Text(
+        label,
+        style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF243B34)),
+      ),
     );
   }
 }

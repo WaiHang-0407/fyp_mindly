@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../controllers/admin_activity_logs_controller.dart';
 import '../../models/activity_path.dart';
 import '../../models/admin_activity_log.dart';
 import '../../models/admin_community_post.dart';
 import '../../models/community_activity.dart';
+import '../widgets/detail_view.dart';
 
 class AdminActivityLogsPage extends StatefulWidget {
   AdminActivityLogsPage({super.key, AdminActivityLogsController? controller})
@@ -101,9 +101,37 @@ class _AdminActivityLogsPageState extends State<AdminActivityLogsPage> {
                     ? const Center(child: Text('No admin activity logs yet.'))
                     : ListView.separated(
                         padding: const EdgeInsets.all(20),
-                        itemCount: controller.logs.length,
+                        itemCount:
+                            controller.logs.length +
+                            (controller.hasMore ? 1 : 0),
                         separatorBuilder: (_, __) => const Divider(height: 24),
                         itemBuilder: (context, index) {
+                          if (index >= controller.logs.length) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                child: controller.isLoadingMore
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : OutlinedButton.icon(
+                                        onPressed: controller.loadMoreLogs,
+                                        icon: const Icon(
+                                          Icons.expand_more,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Load more'),
+                                      ),
+                              ),
+                            );
+                          }
+
                           return _AdminActivityLogRow(
                             log: controller.logs[index],
                             controller: controller,
@@ -198,32 +226,26 @@ class _AdminActivityLogRow extends StatelessWidget {
     return showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Activity Log Details'),
-          content: SizedBox(
-            width: 760,
-            height: 680,
-            child: FutureBuilder<AdminActivityLogTargetDetails?>(
-              future: controller.loadTargetDetails(log),
-              builder: (context, snapshot) {
-                return _ActivityLogDetailsContent(
-                  log: log,
-                  targetDetails: snapshot.data,
-                  isLoading:
-                      snapshot.connectionState == ConnectionState.waiting,
-                  hasError: snapshot.hasError,
-                  actionLabel: _actionLabel(log.action),
-                  formattedDate: _formatDate(log.createdAt),
-                );
-              },
-            ),
-          ),
+        return DetailDialogShell(
           actions: [
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('Close'),
             ),
           ],
+          child: FutureBuilder<AdminActivityLogTargetDetails?>(
+            future: controller.loadTargetDetails(log),
+            builder: (context, snapshot) {
+              return _ActivityLogDetailsContent(
+                log: log,
+                targetDetails: snapshot.data,
+                isLoading: snapshot.connectionState == ConnectionState.waiting,
+                hasError: snapshot.hasError,
+                actionLabel: _actionLabel(log.action),
+                formattedDate: _formatDate(log.createdAt),
+              );
+            },
+          ),
         );
       },
     );
@@ -285,28 +307,24 @@ class _ActivityLogDetailsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _LogHeaderCard(
-            log: log,
-            actionLabel: actionLabel,
-            formattedDate: formattedDate,
-          ),
-          const SizedBox(height: 18),
-          if (isLoading)
-            const Center(child: CircularProgressIndicator())
-          else if (hasError)
-            const _EmptyDetailsMessage('Unable to load target details.')
-          else if (targetDetails == null)
-            const _EmptyDetailsMessage(
-              'This log does not have a target record.',
-            )
-          else
-            _TargetDetailsView(details: targetDetails!),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _LogHeaderCard(
+          log: log,
+          actionLabel: actionLabel,
+          formattedDate: formattedDate,
+        ),
+        const SizedBox(height: 18),
+        if (isLoading)
+          const Center(child: CircularProgressIndicator())
+        else if (hasError)
+          const _EmptyDetailsMessage('Unable to load target details.')
+        else if (targetDetails == null)
+          const _EmptyDetailsMessage('This log does not have a target record.')
+        else
+          _TargetDetailsView(details: targetDetails!),
+      ],
     );
   }
 }
@@ -430,23 +448,23 @@ class _LogReportDetails extends StatelessWidget {
             'The reported content is no longer available.',
           ),
         const SizedBox(height: 16),
-        _DetailsSection(
+        DetailSection(
           title: 'Resolution',
           children: [
             Wrap(
               spacing: 10,
               runSpacing: 10,
               children: [
-                _MetaPill(
+                DetailPill(
                   label: 'Reviewed By',
                   value: report.reviewedBy ?? '-',
                   copyable: report.reviewedBy != null,
                 ),
-                _MetaPill(
+                DetailPill(
                   label: 'Resolution',
                   value: report.resolutionAction ?? '-',
                 ),
-                _MetaPill(
+                DetailPill(
                   label: 'Resolved At',
                   value: _formatDate(report.resolvedAt),
                 ),
@@ -611,7 +629,10 @@ class _LogReportedPostCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _ReportAvatar(name: post.displayAuthor, imageUrl: post.authorAvatarUrl),
+              _ReportAvatar(
+                name: post.displayAuthor,
+                imageUrl: post.authorAvatarUrl,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -767,7 +788,7 @@ class _LogPostDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _DetailsSection(
+        DetailSection(
           title: 'Post Details',
           children: [
             _DetailRow(label: 'Post ID', value: post.id),
@@ -793,7 +814,7 @@ class _LogPostDetails extends StatelessWidget {
           _ImageGrid(imageUrls: post.imageUrls),
         ],
         const SizedBox(height: 18),
-        _DetailsSection(
+        DetailSection(
           title: 'Liked by',
           children: details.likes.isEmpty
               ? const [_EmptyDetailsMessage('No likes.')]
@@ -812,7 +833,7 @@ class _LogPostDetails extends StatelessWidget {
                 ],
         ),
         const SizedBox(height: 18),
-        _DetailsSection(
+        DetailSection(
           title: 'Comments',
           children: details.comments.isEmpty
               ? const [_EmptyDetailsMessage('No comments.')]
@@ -839,7 +860,7 @@ class _LogCommentDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _DetailsSection(
+        DetailSection(
           title: 'Comment Details',
           children: [
             for (final entry in fields.entries)
@@ -850,7 +871,7 @@ class _LogCommentDetails extends StatelessWidget {
         _CommentCard(comment: comment),
         if (relatedPost != null) ...[
           const SizedBox(height: 18),
-          _DetailsSection(
+          DetailSection(
             title: 'Related Post',
             children: [
               _DetailRow(label: 'Post ID', value: relatedPost!.id),
@@ -928,106 +949,23 @@ class _LogHeaderCard extends StatelessWidget {
             runSpacing: 10,
             children: [
               if (log.targetType?.trim().isNotEmpty == true)
-                _MetaPill(
+                DetailPill(
                   label: 'Target type',
                   value: log.targetType!.replaceAll('_', ' '),
                 ),
               if (log.targetId?.trim().isNotEmpty == true)
-                _MetaPill(
+                DetailPill(
                   label: 'Target ID',
                   value: log.targetId!,
                   copyable: true,
                 ),
-              _MetaPill(label: 'Admin ID', value: log.adminId, copyable: true),
+              DetailPill(label: 'Admin ID', value: log.adminId, copyable: true),
             ],
           ),
         ],
       ),
     );
   }
-}
-
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({
-    required this.label,
-    required this.value,
-    this.copyable = false,
-  });
-
-  final String label;
-  final String value;
-  final bool copyable;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FBF9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE7ECE9)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xFF66736F),
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 220),
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF17201D),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (copyable) ...[
-                const SizedBox(width: 6),
-                InkWell(
-                  onTap: () => _copyToClipboard(context, value),
-                  borderRadius: BorderRadius.circular(4),
-                  child: const Padding(
-                    padding: EdgeInsets.all(2),
-                    child: Icon(
-                      Icons.copy_outlined,
-                      size: 14,
-                      color: Color(0xFF66736F),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-void _copyToClipboard(BuildContext context, String value) {
-  Clipboard.setData(ClipboardData(text: value));
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Copied to clipboard.'),
-      duration: Duration(seconds: 1),
-    ),
-  );
 }
 
 class _GenericFieldsView extends StatelessWidget {
@@ -1220,7 +1158,7 @@ class _GenericFieldsView extends StatelessWidget {
               runSpacing: 10,
               children: [
                 for (final entry in compactEntries)
-                  _MetaPill(
+                  DetailPill(
                     label: entry.key,
                     value: entry.value.isEmpty ? '-' : entry.value,
                     copyable: _looksLikeId(entry.key),
@@ -1265,41 +1203,6 @@ class _GenericStatusBadge extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
-      ),
-    );
-  }
-}
-
-class _DetailsSection extends StatelessWidget {
-  const _DetailsSection({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE7ECE9)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Color(0xFF17201D),
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...children,
-        ],
       ),
     );
   }

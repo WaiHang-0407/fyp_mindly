@@ -10,6 +10,10 @@ class AdminUser {
     this.avatarUrl,
     this.isSubscribed = false,
     this.subscriptionExpiresAt,
+    this.dob,
+    this.condition,
+    this.favAnimal,
+    this.favActivity,
   });
 
   final String id;
@@ -22,6 +26,10 @@ class AdminUser {
   final String? avatarUrl;
   final bool isSubscribed;
   final DateTime? subscriptionExpiresAt;
+  final DateTime? dob;
+  final String? condition;
+  final String? favAnimal;
+  final String? favActivity;
 
   String get displayName {
     final value = name?.trim();
@@ -29,6 +37,19 @@ class AdminUser {
   }
 
   String get shortId => id.length <= 8 ? id : id.substring(0, 8);
+
+  int? get age {
+    final birthDate = dob;
+    if (birthDate == null) return null;
+
+    final today = DateTime.now();
+    var computedAge = today.year - birthDate.year;
+    final hasHadBirthdayThisYear =
+        today.month > birthDate.month ||
+        (today.month == birthDate.month && today.day >= birthDate.day);
+    if (!hasHadBirthdayThisYear) computedAge--;
+    return computedAge;
+  }
 
   factory AdminUser.fromRows({
     required Map<String, dynamic> user,
@@ -44,11 +65,16 @@ class AdminUser {
       gender: patient?['gender'] as String?,
       phoneNo: patient?['phoneno'] as String?,
       avatarUrl: patient?['avatar_url'] as String?,
-      isSubscribed:
-          subscription == null ? false : _parseBool(subscription['is_active']),
+      isSubscribed: subscription == null
+          ? false
+          : _parseBool(subscription['is_active']),
       subscriptionExpiresAt: DateTime.tryParse(
         subscription?['expires_at'] as String? ?? '',
       ),
+      dob: DateTime.tryParse(patient?['dob'] as String? ?? ''),
+      condition: patient?['condition'] as String?,
+      favAnimal: patient?['fav_animal'] as String?,
+      favActivity: patient?['fav_activity'] as String?,
     );
   }
 

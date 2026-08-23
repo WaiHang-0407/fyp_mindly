@@ -6,6 +6,7 @@ import '../../models/activity_path.dart';
 import '../../models/admin_community_post.dart';
 import '../../models/admin_user.dart';
 import '../../models/community_activity.dart';
+import '../widgets/detail_view.dart';
 
 class CommunityPage extends StatefulWidget {
   CommunityPage({
@@ -545,10 +546,7 @@ class _SmallDropdown<T> extends StatelessWidget {
 }
 
 class _SearchFilterBox extends StatelessWidget {
-  const _SearchFilterBox({
-    required this.child,
-    this.width = 360,
-  });
+  const _SearchFilterBox({required this.child, this.width = 360});
 
   final Widget child;
   final double width;
@@ -944,7 +942,10 @@ class _CommunityReportsBodyState extends State<CommunityReportsBody> {
               _ReportCountPill(label: 'Pending', value: pendingCount),
               _ReportCountPill(label: 'Reviewed', value: reviewedCount),
               _ReportCountPill(label: 'Dismissed', value: dismissedCount),
-              _ReportCountPill(label: 'Total', value: controller.reports.length),
+              _ReportCountPill(
+                label: 'Total',
+                value: controller.reports.length,
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -1757,132 +1758,118 @@ Future<void> _showReportDetails(
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return AlertDialog(
-        backgroundColor: const Color(0xFFF8FBF9),
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: 760,
-          height: 700,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      return DetailDialogShell(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Report Details',
-                        style: TextStyle(
-                          color: Color(0xFF17201D),
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                const Expanded(
+                  child: Text(
+                    'Report Details',
+                    style: TextStyle(
+                      color: Color(0xFF17201D),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                     ),
-                    Text(
-                      _formatDate(report.createdAt),
-                      style: const TextStyle(
-                        color: Color(0xFF66736F),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _TargetChip(targetType: report.targetType),
-                    const SizedBox(width: 8),
-                    _ReportStatusChip(status: report.status),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                _ReportPartiesSection(report: report),
-                const SizedBox(height: 18),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE7ECE9)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Report reason',
-                        style: TextStyle(
-                          color: Color(0xFF66736F),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        report.reason,
-                        style: const TextStyle(
-                          color: Color(0xFF17201D),
-                          fontSize: 15,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
-                const SizedBox(height: 18),
-                const _SectionTitle(title: 'Reported Content'),
-                const SizedBox(height: 10),
-                if (report.post != null)
-                  _ReportedPostCard(post: report.post!, controller: controller)
-                else if (report.comment != null)
-                  _ReportedCommentCard(comment: report.comment!)
-                else if (report.activity != null)
-                  _ReportedActivityCard(activity: report.activity!)
-                else if (report.activityPath != null)
-                  _ReportedActivityPathCard(activityPath: report.activityPath!)
-                else
-                  const _EmptyText(
-                    'The reported content is no longer available.',
+                Text(
+                  _formatDate(report.createdAt),
+                  style: const TextStyle(
+                    color: Color(0xFF66736F),
+                    fontSize: 12,
                   ),
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    _ProfileInfoPill(label: 'Report ID', value: report.id),
-                    _ProfileInfoPill(
-                      label: 'Reviewed by',
-                      value: report.reviewedBy ?? '-',
-                    ),
-                    _ProfileInfoPill(
-                      label: 'Resolution',
-                      value: report.resolutionAction ?? '-',
-                    ),
-                    _ProfileInfoPill(
-                      label: 'Resolved at',
-                      value: report.resolvedAt == null
-                          ? '-'
-                          : _formatDate(report.resolvedAt!),
-                    ),
-                  ],
                 ),
-                if (report.resolutionNote?.trim().isNotEmpty == true) ...[
-                  const SizedBox(height: 14),
-                  const _SectionTitle(title: 'Resolution Note'),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                _TargetChip(targetType: report.targetType),
+                const SizedBox(width: 8),
+                _ReportStatusChip(status: report.status),
+              ],
+            ),
+            const SizedBox(height: 18),
+            _ReportPartiesSection(report: report),
+            const SizedBox(height: 18),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE7ECE9)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Report reason',
+                    style: TextStyle(
+                      color: Color(0xFF66736F),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(
-                    report.resolutionNote!,
+                    report.reason,
                     style: const TextStyle(
-                      color: Color(0xFF33413D),
+                      color: Color(0xFF17201D),
+                      fontSize: 15,
                       height: 1.4,
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            const _SectionTitle(title: 'Reported Content'),
+            const SizedBox(height: 10),
+            if (report.post != null)
+              _ReportedPostCard(post: report.post!, controller: controller)
+            else if (report.comment != null)
+              _ReportedCommentCard(comment: report.comment!)
+            else if (report.activity != null)
+              _ReportedActivityCard(activity: report.activity!)
+            else if (report.activityPath != null)
+              _ReportedActivityPathCard(activityPath: report.activityPath!)
+            else
+              const _EmptyText('The reported content is no longer available.'),
+            const SizedBox(height: 18),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                DetailPill(label: 'Report ID', value: report.id),
+                DetailPill(
+                  label: 'Reviewed by',
+                  value: report.reviewedBy ?? '-',
+                ),
+                DetailPill(
+                  label: 'Resolution',
+                  value: report.resolutionAction ?? '-',
+                ),
+                DetailPill(
+                  label: 'Resolved at',
+                  value: report.resolvedAt == null
+                      ? '-'
+                      : _formatDate(report.resolvedAt!),
+                ),
               ],
             ),
-          ),
+            if (report.resolutionNote?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 14),
+              const _SectionTitle(title: 'Resolution Note'),
+              const SizedBox(height: 8),
+              Text(
+                report.resolutionNote!,
+                style: const TextStyle(color: Color(0xFF33413D), height: 1.4),
+              ),
+            ],
+          ],
         ),
         actions: [
           TextButton.icon(
@@ -1904,7 +1891,9 @@ Future<void> _showReportDetails(
                     if (!context.mounted) return;
                     _showModerationSnack(
                       context,
-                      success ? 'Report dismissed.' : 'Unable to dismiss report.',
+                      success
+                          ? 'Report dismissed.'
+                          : 'Unable to dismiss report.',
                     );
                   },
             icon: const Icon(Icons.close_outlined),
@@ -1941,25 +1930,27 @@ Future<void> _showReportDetails(
             TextButton.icon(
               onPressed: controller.isModerating
                   ? null
-                  : () => _showWarningDialog(
-                      context,
-                      controller: controller,
-                      userId: report.reportedUserId!,
-                      targetType: report.targetType.toLowerCase(),
-                      targetId: report.targetId!,
-                      submitLabel: 'Warn and resolve',
-                      successMessage: 'Warning sent and report reviewed.',
-                      failureMessage: 'Unable to warn user.',
-                      onSubmit: (warning) => controller.warnAndResolveReport(
-                        report,
-                        warning,
-                        archiveContent: false,
-                      ),
-                    ).then((submitted) {
-                      if (submitted == true && dialogContext.mounted) {
-                        Navigator.of(dialogContext).pop();
-                      }
-                    }),
+                  : () =>
+                        _showWarningDialog(
+                          context,
+                          controller: controller,
+                          userId: report.reportedUserId!,
+                          targetType: report.targetType.toLowerCase(),
+                          targetId: report.targetId!,
+                          submitLabel: 'Warn and resolve',
+                          successMessage: 'Warning sent and report reviewed.',
+                          failureMessage: 'Unable to warn user.',
+                          onSubmit: (warning) =>
+                              controller.warnAndResolveReport(
+                                report,
+                                warning,
+                                archiveContent: false,
+                              ),
+                        ).then((submitted) {
+                          if (submitted == true && dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                        }),
               icon: const Icon(Icons.warning_amber_outlined),
               label: const Text('Warn'),
             ),
@@ -2024,26 +2015,28 @@ Future<void> _showReportDetails(
             FilledButton.icon(
               onPressed: controller.isModerating
                   ? null
-                  : () => _showWarningDialog(
-                      context,
-                      controller: controller,
-                      userId: report.reportedUserId!,
-                      targetType: report.targetType.toLowerCase(),
-                      targetId: report.targetId!,
-                      submitLabel: 'Archive + warn',
-                      successMessage:
-                          'Content archived, warning sent, and report reviewed.',
-                      failureMessage: 'Unable to archive and warn.',
-                      onSubmit: (warning) => controller.warnAndResolveReport(
-                        report,
-                        warning,
-                        archiveContent: true,
-                      ),
-                    ).then((submitted) {
-                      if (submitted == true && dialogContext.mounted) {
-                        Navigator.of(dialogContext).pop();
-                      }
-                    }),
+                  : () =>
+                        _showWarningDialog(
+                          context,
+                          controller: controller,
+                          userId: report.reportedUserId!,
+                          targetType: report.targetType.toLowerCase(),
+                          targetId: report.targetId!,
+                          submitLabel: 'Archive + warn',
+                          successMessage:
+                              'Content archived, warning sent, and report reviewed.',
+                          failureMessage: 'Unable to archive and warn.',
+                          onSubmit: (warning) =>
+                              controller.warnAndResolveReport(
+                                report,
+                                warning,
+                                archiveContent: true,
+                              ),
+                        ).then((submitted) {
+                          if (submitted == true && dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                        }),
               icon: const Icon(Icons.gpp_maybe_outlined),
               label: const Text('Archive + Warn'),
             ),
@@ -2407,99 +2400,84 @@ Future<void> _showCommunityUserProfile(
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return AlertDialog(
-        backgroundColor: const Color(0xFFF8FBF9),
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: 760,
-          height: 700,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      return DetailDialogShell(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    _UserAvatar(user: user, radius: 34),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user.displayName,
-                            style: const TextStyle(
-                              color: Color(0xFF17201D),
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            user.id,
-                            style: const TextStyle(
-                              color: Color(0xFF66736F),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _UserStatusChip(isActive: user.isActive),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE7ECE9)),
-                  ),
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
+                _UserAvatar(user: user, radius: 34),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _ProfileInfoPill(label: 'Role', value: user.role),
-                      _ProfileInfoPill(
-                        label: 'Gender',
-                        value: user.gender ?? '-',
+                      Text(
+                        user.displayName,
+                        style: const TextStyle(
+                          color: Color(0xFF17201D),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      _ProfileInfoPill(
-                        label: 'Phone',
-                        value: user.phoneNo ?? '-',
-                      ),
-                      _ProfileInfoPill(
-                        label: 'Joined',
-                        value: _formatDate(user.createdAt),
-                      ),
-                      _ProfileInfoPill(
-                        label: 'Subscription',
-                        value: user.isSubscribed ? 'Active' : 'Not active',
-                      ),
-                      _ProfileInfoPill(
-                        label: 'Public posts',
-                        value: publicPosts.length.toString(),
+                      const SizedBox(height: 4),
+                      Text(
+                        user.id,
+                        style: const TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 22),
-                const _SectionTitle(title: 'Public Posts'),
-                const SizedBox(height: 10),
-                if (publicPosts.isEmpty)
-                  const _EmptyText('This user has no active public posts.')
-                else
-                  ...publicPosts.map(
-                    (post) => _UserPublicPostCard(
-                      post: post,
-                      controller: communityController,
-                    ),
-                  ),
+                _UserStatusChip(isActive: user.isActive),
               ],
             ),
-          ),
+            const SizedBox(height: 18),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE7ECE9)),
+              ),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  DetailPill(label: 'Role', value: user.role),
+                  DetailPill(label: 'Gender', value: user.gender ?? '-'),
+                  DetailPill(label: 'Phone', value: user.phoneNo ?? '-'),
+                  DetailPill(
+                    label: 'Joined',
+                    value: _formatDate(user.createdAt),
+                  ),
+                  DetailPill(
+                    label: 'Subscription',
+                    value: user.isSubscribed ? 'Active' : 'Not active',
+                  ),
+                  DetailPill(
+                    label: 'Public posts',
+                    value: publicPosts.length.toString(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            const _SectionTitle(title: 'Public Posts'),
+            const SizedBox(height: 10),
+            if (publicPosts.isEmpty)
+              const _EmptyText('This user has no active public posts.')
+            else
+              ...publicPosts.map(
+                (post) => _UserPublicPostCard(
+                  post: post,
+                  controller: communityController,
+                ),
+              ),
+          ],
         ),
         actions: [
           TextButton(
@@ -2510,51 +2488,6 @@ Future<void> _showCommunityUserProfile(
       );
     },
   );
-}
-
-class _ProfileInfoPill extends StatelessWidget {
-  const _ProfileInfoPill({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 150),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FBF9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE7ECE9)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xFF66736F),
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF17201D),
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _UserPublicPostCard extends StatelessWidget {
@@ -3073,31 +3006,23 @@ Future<void> _showPostDetails(
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return AlertDialog(
-        backgroundColor: const Color(0xFFF8FBF9),
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: 720,
-          height: 680,
-          child: FutureBuilder<AdminCommunityPostDetails>(
-            future: controller.loadPostDetails(post),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
+      return DetailDialogShell(
+        child: FutureBuilder<AdminCommunityPostDetails>(
+          future: controller.loadPostDetails(post),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-              if (snapshot.hasError || !snapshot.hasData) {
-                return const Center(
-                  child: Text('Unable to load post details.'),
-                );
-              }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return const Center(child: Text('Unable to load post details.'));
+            }
 
-              return _PostDetailsContent(
-                details: snapshot.data!,
-                controller: controller,
-              );
-            },
-          ),
+            return _PostDetailsContent(
+              details: snapshot.data!,
+              controller: controller,
+            );
+          },
         ),
         actions: [
           TextButton(
@@ -3120,74 +3045,87 @@ class _PostDetailsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final post = details.post;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _Avatar(
-                name: post.displayAuthor,
-                imageUrl: post.authorAvatarUrl,
-                radius: 24,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.displayAuthor,
-                      style: const TextStyle(
-                        color: Color(0xFF17201D),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      _formatDate(post.createdAt),
-                      style: const TextStyle(
-                        color: Color(0xFF66736F),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _StatusBadge(status: post.status),
-            ],
-          ),
-          if (post.isSelfArchivedByPatient) ...[
-            const SizedBox(height: 10),
-            const _ArchivedByPatientNote(contentLabel: 'post'),
-          ],
-          const SizedBox(height: 18),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE7ECE9)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _Avatar(
+              name: post.displayAuthor,
+              imageUrl: post.authorAvatarUrl,
+              radius: 24,
             ),
-            child: Text(
-              post.content,
-              style: const TextStyle(
-                color: Color(0xFF17201D),
-                fontSize: 15,
-                height: 1.45,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    post.displayAuthor,
+                    style: const TextStyle(
+                      color: Color(0xFF17201D),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    _formatDate(post.createdAt),
+                    style: const TextStyle(
+                      color: Color(0xFF66736F),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          if (post.imageUrls.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _ImageGrid(imageUrls: post.imageUrls),
+            _StatusBadge(status: post.status),
           ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              OutlinedButton.icon(
+        ),
+        if (post.isSelfArchivedByPatient) ...[
+          const SizedBox(height: 10),
+          const _ArchivedByPatientNote(contentLabel: 'post'),
+        ],
+        const SizedBox(height: 18),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE7ECE9)),
+          ),
+          child: Text(
+            post.content,
+            style: const TextStyle(
+              color: Color(0xFF17201D),
+              fontSize: 15,
+              height: 1.45,
+            ),
+          ),
+        ),
+        if (post.imageUrls.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _ImageGrid(imageUrls: post.imageUrls),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              onPressed: controller.isModerating
+                  ? null
+                  : () => _showWarningDialog(
+                      context,
+                      controller: controller,
+                      userId: post.patientId,
+                      targetType: 'post',
+                      targetId: post.id,
+                    ),
+              icon: const Icon(Icons.warning_amber_outlined, size: 18),
+              label: const Text('Send warning'),
+            ),
+            const SizedBox(width: 10),
+            if (!post.isArchived && !post.isDeleted) ...[
+              FilledButton.icon(
                 onPressed: controller.isModerating
                     ? null
                     : () => _showWarningDialog(
@@ -3196,94 +3134,75 @@ class _PostDetailsContent extends StatelessWidget {
                         userId: post.patientId,
                         targetType: 'post',
                         targetId: post.id,
+                        submitLabel: 'Archive + warn',
+                        successMessage: 'Post archived and warning sent.',
+                        failureMessage: 'Unable to archive and warn.',
+                        onSubmit: controller.archivePostWithWarning,
                       ),
-                icon: const Icon(Icons.warning_amber_outlined, size: 18),
-                label: const Text('Send warning'),
+                icon: const Icon(Icons.gpp_maybe_outlined, size: 18),
+                label: const Text('Archive + Warn'),
               ),
               const SizedBox(width: 10),
-              if (!post.isArchived && !post.isDeleted) ...[
-                FilledButton.icon(
-                  onPressed: controller.isModerating
-                      ? null
-                      : () => _showWarningDialog(
-                          context,
-                          controller: controller,
-                          userId: post.patientId,
-                          targetType: 'post',
-                          targetId: post.id,
-                          submitLabel: 'Archive + warn',
-                          successMessage: 'Post archived and warning sent.',
-                          failureMessage: 'Unable to archive and warn.',
-                          onSubmit: controller.archivePostWithWarning,
-                        ),
-                  icon: const Icon(Icons.gpp_maybe_outlined, size: 18),
-                  label: const Text('Archive + Warn'),
-                ),
-                const SizedBox(width: 10),
-              ],
-              OutlinedButton.icon(
-                onPressed: controller.isModerating || post.isDeleted
-                    ? null
-                    : () =>
-                          _confirmTogglePostArchive(context, controller, post),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF8A5A00),
-                ),
-                icon: Icon(
-                  post.isArchived
-                      ? Icons.unarchive_outlined
-                      : Icons.archive_outlined,
-                  size: 18,
-                ),
-                label: Text(
-                  post.isArchived ? 'Unarchive post' : 'Archive post',
-                ),
-              ),
             ],
-          ),
-          const SizedBox(height: 18),
-          Row(
+            OutlinedButton.icon(
+              onPressed: controller.isModerating || post.isDeleted
+                  ? null
+                  : () => _confirmTogglePostArchive(context, controller, post),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF8A5A00),
+              ),
+              icon: Icon(
+                post.isArchived
+                    ? Icons.unarchive_outlined
+                    : Icons.archive_outlined,
+                size: 18,
+              ),
+              label: Text(post.isArchived ? 'Unarchive post' : 'Archive post'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            _EngagementPill(
+              icon: Icons.favorite,
+              label: '${details.likes.length} likes',
+            ),
+            const SizedBox(width: 10),
+            _EngagementPill(
+              icon: Icons.chat_bubble,
+              label: '${details.comments.length} comments',
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        _SectionTitle(title: 'Liked by'),
+        const SizedBox(height: 10),
+        if (details.likes.isEmpty)
+          const _EmptyText('No likes yet.')
+        else
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
             children: [
-              _EngagementPill(
-                icon: Icons.favorite,
-                label: '${details.likes.length} likes',
-              ),
-              const SizedBox(width: 10),
-              _EngagementPill(
-                icon: Icons.chat_bubble,
-                label: '${details.comments.length} comments',
-              ),
+              for (final like in details.likes)
+                _PersonChip(
+                  name: like.displayAuthor,
+                  imageUrl: like.authorAvatarUrl,
+                ),
             ],
           ),
-          const SizedBox(height: 22),
-          _SectionTitle(title: 'Liked by'),
-          const SizedBox(height: 10),
-          if (details.likes.isEmpty)
-            const _EmptyText('No likes yet.')
-          else
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final like in details.likes)
-                  _PersonChip(
-                    name: like.displayAuthor,
-                    imageUrl: like.authorAvatarUrl,
-                  ),
-              ],
-            ),
-          const SizedBox(height: 22),
-          _SectionTitle(title: 'Comments'),
-          const SizedBox(height: 10),
-          if (details.comments.isEmpty)
-            const _EmptyText('No comments yet.')
-          else
-            _CommentThreadList(
-              comments: details.comments,
-              controller: controller,
-            ),
-        ],
-      ),
+        const SizedBox(height: 22),
+        _SectionTitle(title: 'Comments'),
+        const SizedBox(height: 10),
+        if (details.comments.isEmpty)
+          const _EmptyText('No comments yet.')
+        else
+          _CommentThreadList(
+            comments: details.comments,
+            controller: controller,
+          ),
+      ],
     );
   }
 }
@@ -3573,8 +3492,7 @@ class _CommentTile extends StatelessWidget {
                                     ),
                                     label: const Text('Warn'),
                                   ),
-                                  if (!comment.isArchived &&
-                                      !comment.isDeleted)
+                                  if (!comment.isArchived && !comment.isDeleted)
                                     TextButton.icon(
                                       onPressed: controller.isModerating
                                           ? null

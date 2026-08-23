@@ -3,13 +3,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../controllers/daily_activities_controller.dart';
 import '../../models/daily_activity.dart';
+import '../widgets/mood_tag_selector.dart';
 
 class DailyActivitiesPage extends StatefulWidget {
   DailyActivitiesPage({
     super.key,
     DailyActivitiesController? dailyActivitiesController,
   }) : dailyActivitiesController =
-            dailyActivitiesController ?? DailyActivitiesController();
+           dailyActivitiesController ?? DailyActivitiesController();
 
   final DailyActivitiesController dailyActivitiesController;
 
@@ -22,6 +23,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
   final _descriptionController = TextEditingController();
   final _durationController = TextEditingController();
   final _videoUrlController = TextEditingController();
+  Set<String> _selectedMoodTags = {};
 
   @override
   void initState() {
@@ -53,8 +55,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
       return;
     }
 
-    final success =
-        await widget.dailyActivitiesController.createDailyActivity(
+    final success = await widget.dailyActivitiesController.createDailyActivity(
       DailyActivity(
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
@@ -63,6 +64,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
             ? null
             : _videoUrlController.text.trim(),
         createdBy: userId,
+        moodTags: _selectedMoodTags.toList(),
       ),
     );
 
@@ -71,6 +73,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
     _descriptionController.clear();
     _durationController.clear();
     _videoUrlController.clear();
+    setState(() => _selectedMoodTags = {});
   }
 
   @override
@@ -100,7 +103,10 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
                       SizedBox(height: 6),
                       Text(
                         'Create simple text suggestions like meditating for 5 minutes or walking for 10 minutes.',
-                        style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
+                        style: TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
@@ -136,6 +142,9 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
                       descriptionController: _descriptionController,
                       durationController: _durationController,
                       videoUrlController: _videoUrlController,
+                      selectedMoodTags: _selectedMoodTags,
+                      onMoodTagsChanged: (tags) =>
+                          setState(() => _selectedMoodTags = tags),
                       isSaving: controller.isSaving,
                       onSubmit: _submit,
                     ),
@@ -143,9 +152,7 @@ class _DailyActivitiesPageState extends State<DailyActivitiesPage> {
                   const SizedBox(width: 22),
                   Expanded(
                     flex: 3,
-                    child: _DailyActivitiesList(
-                      controller: controller,
-                    ),
+                    child: _DailyActivitiesList(controller: controller),
                   ),
                 ],
               ),
@@ -163,6 +170,8 @@ class _DailyActivityForm extends StatelessWidget {
     required this.descriptionController,
     required this.durationController,
     required this.videoUrlController,
+    required this.selectedMoodTags,
+    required this.onMoodTagsChanged,
     required this.isSaving,
     required this.onSubmit,
   });
@@ -171,6 +180,8 @@ class _DailyActivityForm extends StatelessWidget {
   final TextEditingController descriptionController;
   final TextEditingController durationController;
   final TextEditingController videoUrlController;
+  final Set<String> selectedMoodTags;
+  final ValueChanged<Set<String>> onMoodTagsChanged;
   final bool isSaving;
   final VoidCallback onSubmit;
 
@@ -235,6 +246,11 @@ class _DailyActivityForm extends StatelessWidget {
                 border: OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 16),
+            MoodTagSelector(
+              selectedMoods: selectedMoodTags,
+              onChanged: onMoodTagsChanged,
+            ),
             const SizedBox(height: 18),
             Align(
               alignment: Alignment.centerRight,
@@ -267,28 +283,26 @@ class _DailyActivitiesList extends StatelessWidget {
       child: controller.isLoading && controller.dailyActivities.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : controller.dailyActivities.isEmpty
-              ? const Center(child: Text('No daily activities added.'))
-              : ListView.separated(
-                  padding: const EdgeInsets.all(20),
-                  itemCount: controller.dailyActivities.length,
-                  separatorBuilder: (_, __) => const Divider(height: 24),
-                  itemBuilder: (context, index) {
-                    final activity = controller.dailyActivities[index];
-                    return _DailyActivityRow(
-                      activity: activity,
-                      isSaving: controller.isSaving,
-                      onEdit: () => _showEditDialog(
-                        context: context,
-                        controller: controller,
-                        activity: activity,
-                      ),
-                      onToggleActive: () => controller.setActive(
-                        activity,
-                        !activity.isActive,
-                      ),
-                    );
-                  },
-                ),
+          ? const Center(child: Text('No daily activities added.'))
+          : ListView.separated(
+              padding: const EdgeInsets.all(20),
+              itemCount: controller.dailyActivities.length,
+              separatorBuilder: (_, __) => const Divider(height: 24),
+              itemBuilder: (context, index) {
+                final activity = controller.dailyActivities[index];
+                return _DailyActivityRow(
+                  activity: activity,
+                  isSaving: controller.isSaving,
+                  onEdit: () => _showEditDialog(
+                    context: context,
+                    controller: controller,
+                    activity: activity,
+                  ),
+                  onToggleActive: () =>
+                      controller.setActive(activity, !activity.isActive),
+                );
+              },
+            ),
     );
   }
 
@@ -298,19 +312,23 @@ class _DailyActivitiesList extends StatelessWidget {
     required DailyActivity activity,
   }) async {
     final titleController = TextEditingController(text: activity.title);
-    final descriptionController =
-        TextEditingController(text: activity.description);
+    final descriptionController = TextEditingController(
+      text: activity.description,
+    );
     final durationController = TextEditingController(
       text: activity.durationMinutes?.toString() ?? '',
     );
     final videoUrlController = TextEditingController(
       text: activity.videoUrl ?? '',
     );
+    var selectedMoodTags = Set<String>.of(activity.moodTags);
 
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
               title: const Text('Edit Daily Activity'),
               content: SizedBox(
                 width: 620,
@@ -355,6 +373,12 @@ class _DailyActivitiesList extends StatelessWidget {
                           border: OutlineInputBorder(),
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      MoodTagSelector(
+                        selectedMoods: selectedMoodTags,
+                        onChanged: (tags) =>
+                            setDialogState(() => selectedMoodTags = tags),
+                      ),
                     ],
                   ),
                 ),
@@ -368,8 +392,7 @@ class _DailyActivitiesList extends StatelessWidget {
                   onPressed: controller.isSaving
                       ? null
                       : () async {
-                          final success =
-                              await controller.updateDailyActivity(
+                          final success = await controller.updateDailyActivity(
                             DailyActivity(
                               id: activity.id,
                               title: titleController.text.trim(),
@@ -383,6 +406,7 @@ class _DailyActivitiesList extends StatelessWidget {
                               isActive: activity.isActive,
                               createdBy: activity.createdBy,
                               createdAt: activity.createdAt,
+                              moodTags: selectedMoodTags.toList(),
                             ),
                           );
                           if (success && dialogContext.mounted) {
@@ -393,6 +417,8 @@ class _DailyActivitiesList extends StatelessWidget {
                   label: const Text('Save'),
                 ),
               ],
+            );
+          },
         );
       },
     );
@@ -473,6 +499,10 @@ class _DailyActivityRow extends StatelessWidget {
                     const _InfoChip('Has video'),
                 ],
               ),
+              if (activity.moodTags.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                MoodTagChips(moodTags: activity.moodTags),
+              ],
             ],
           ),
         ),

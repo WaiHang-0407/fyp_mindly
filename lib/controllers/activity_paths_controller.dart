@@ -1,22 +1,19 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/activity_path.dart';
 import '../services/admin_activity_logs_service.dart';
 import '../services/activity_paths_service.dart';
 
-enum ActivityPathStatusFilter {
-  active,
-  archived,
-  deleted,
-}
+enum ActivityPathStatusFilter { active, archived, deleted }
 
 class ActivityPathsController extends ChangeNotifier {
   ActivityPathsController({
     ActivityPathsService? activityPathsService,
     AdminActivityLogsService? adminActivityLogsService,
-  })  : _activityPathsService = activityPathsService ?? ActivityPathsService(),
-        _adminActivityLogsService =
-            adminActivityLogsService ?? AdminActivityLogsService();
+  }) : _activityPathsService = activityPathsService ?? ActivityPathsService(),
+       _adminActivityLogsService =
+           adminActivityLogsService ?? AdminActivityLogsService();
 
   final ActivityPathsService _activityPathsService;
   final AdminActivityLogsService _adminActivityLogsService;
@@ -70,11 +67,14 @@ class ActivityPathsController extends ChangeNotifier {
       _activityPaths = await _activityPathsService.fetchActivityPaths();
       if (_selectedPathId == null && _activityPaths.isNotEmpty) {
         final activePaths = pathsFor(ActivityPathStatusFilter.active);
-        _selectedPathId =
-            activePaths.isNotEmpty ? activePaths.first.id : _activityPaths.first.id;
+        _selectedPathId = activePaths.isNotEmpty
+            ? activePaths.first.id
+            : _activityPaths.first.id;
       }
-    } catch (_) {
-      _errorMessage = 'Unable to load activity paths.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load activity paths: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load activity paths: $error';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -194,8 +194,11 @@ class ActivityPathsController extends ChangeNotifier {
         targetId: targetId,
       );
       await loadActivityPaths();
-    } catch (_) {
-      _errorMessage = 'Unable to update the selected activity path.';
+    } on PostgrestException catch (error) {
+      _errorMessage =
+          'Unable to update the selected activity path: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to update the selected activity path: $error';
     } finally {
       _isSaving = false;
       notifyListeners();

@@ -5,7 +5,7 @@ import '../services/admin_auth_service.dart';
 
 class AdminAuthController {
   AdminAuthController({AdminAuthService? adminAuthService})
-      : _adminAuthService = adminAuthService ?? AdminAuthService();
+    : _adminAuthService = adminAuthService ?? AdminAuthService();
 
   final AdminAuthService _adminAuthService;
 

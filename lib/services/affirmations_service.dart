@@ -3,8 +3,8 @@ import '../repositories/affirmations_repository.dart';
 
 class AffirmationsService {
   AffirmationsService({AffirmationsRepository? affirmationsRepository})
-      : _affirmationsRepository =
-            affirmationsRepository ?? AffirmationsRepository();
+    : _affirmationsRepository =
+          affirmationsRepository ?? AffirmationsRepository();
 
   final AffirmationsRepository _affirmationsRepository;
 

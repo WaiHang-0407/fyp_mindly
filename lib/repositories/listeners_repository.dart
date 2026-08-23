@@ -7,20 +7,21 @@ import '../models/listener_session.dart';
 
 class ListenersRepository {
   ListenersRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
   Future<List<ListenerProfile>> fetchListeners() async {
-    final listenerRows = (await _client
-            .from(DatabaseTables.listener)
-            .select(
-              'id, user_id, name, bio, introduction_message, rating, '
-              'total_sessions, total_reviews, status, profile_url, created_at, '
-              'deactivated_reason, deactivated_at',
-            )
-            .order('created_at', ascending: false))
-        .cast<Map<String, dynamic>>();
+    final listenerRows =
+        (await _client
+                .from(DatabaseTables.listener)
+                .select(
+                  'id, user_id, name, bio, introduction_message, rating, '
+                  'total_sessions, total_reviews, status, profile_url, created_at, '
+                  'deactivated_reason, deactivated_at',
+                )
+                .order('created_at', ascending: false))
+            .cast<Map<String, dynamic>>();
 
     if (listenerRows.isEmpty) {
       return const [];
@@ -32,9 +33,7 @@ class ListenersRepository {
     };
     final patientsById = await _fetchPatients(userIds);
 
-    final listenerIds = [
-      for (final row in listenerRows) row['id'] as String,
-    ];
+    final listenerIds = [for (final row in listenerRows) row['id'] as String];
     final statsById = await _fetchListenerStats(listenerIds);
 
     return [
@@ -58,11 +57,12 @@ class ListenersRepository {
       return {};
     }
 
-    final rows = (await _client
-            .from(DatabaseTables.listenerConversation)
-            .select('listener_id, patient_rating')
-            .inFilter('listener_id', listenerIds))
-        .cast<Map<String, dynamic>>();
+    final rows =
+        (await _client
+                .from(DatabaseTables.listenerConversation)
+                .select('listener_id, patient_rating')
+                .inFilter('listener_id', listenerIds))
+            .cast<Map<String, dynamic>>();
 
     final statsById = <String, ListenerStats>{};
     for (final row in rows) {
@@ -81,19 +81,18 @@ class ListenersRepository {
     return statsById;
   }
 
-  Future<List<ListenerSession>> fetchListenerSessions(
-    String listenerId,
-  ) async {
-    final sessionRows = (await _client
-            .from(DatabaseTables.listenerConversation)
-            .select(
-              'id, patient_id, listener_id, status, started_at, ended_at, '
-              'request_status, accepted_at, patient_rating, patient_remark, '
-              'rated_at',
-            )
-            .eq('listener_id', listenerId)
-            .order('started_at', ascending: false))
-        .cast<Map<String, dynamic>>();
+  Future<List<ListenerSession>> fetchListenerSessions(String listenerId) async {
+    final sessionRows =
+        (await _client
+                .from(DatabaseTables.listenerConversation)
+                .select(
+                  'id, patient_id, listener_id, status, started_at, ended_at, '
+                  'request_status, accepted_at, patient_rating, patient_remark, '
+                  'rated_at',
+                )
+                .eq('listener_id', listenerId)
+                .order('started_at', ascending: false))
+            .cast<Map<String, dynamic>>();
 
     if (sessionRows.isEmpty) {
       return const [];
@@ -116,11 +115,12 @@ class ListenersRepository {
   }
 
   Future<List<ListenerApplication>> fetchApplications() async {
-    final applicationRows = (await _client
-            .from(DatabaseTables.listenerApplications)
-            .select()
-            .order('submitted_at', ascending: false))
-        .cast<Map<String, dynamic>>();
+    final applicationRows =
+        (await _client
+                .from(DatabaseTables.listenerApplications)
+                .select()
+                .order('submitted_at', ascending: false))
+            .cast<Map<String, dynamic>>();
 
     if (applicationRows.isEmpty) {
       return const [];
@@ -138,8 +138,9 @@ class ListenersRepository {
           row,
           phoneNo:
               patientsById[row['user_id']?.toString()]?['phoneno'] as String?,
-          avatarUrl: patientsById[row['user_id']?.toString()]?['avatar_url']
-              as String?,
+          avatarUrl:
+              patientsById[row['user_id']?.toString()]?['avatar_url']
+                  as String?,
         ),
     ];
   }
@@ -185,11 +186,12 @@ class ListenersRepository {
       return {};
     }
 
-    final rows = (await _client
-            .from(DatabaseTables.patients)
-            .select('id, name, gender, phoneno, avatar_url')
-            .inFilter('id', userIds.toList()))
-        .cast<Map<String, dynamic>>();
+    final rows =
+        (await _client
+                .from(DatabaseTables.patients)
+                .select('id, name, gender, phoneno, avatar_url')
+                .inFilter('id', userIds.toList()))
+            .cast<Map<String, dynamic>>();
 
     return {
       for (final row in rows)

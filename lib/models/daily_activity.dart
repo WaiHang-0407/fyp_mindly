@@ -9,6 +9,7 @@ class DailyActivity {
     this.createdBy,
     this.createdAt,
     this.updatedAt,
+    this.moodTags = const [],
   });
 
   final String? id;
@@ -20,6 +21,7 @@ class DailyActivity {
   final String? createdBy;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final List<String> moodTags;
 
   factory DailyActivity.fromJson(Map<String, dynamic> json) {
     return DailyActivity(
@@ -32,6 +34,11 @@ class DailyActivity {
       createdBy: json['created_by'] as String?,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+      moodTags:
+          (json['mood_tags'] as List<dynamic>?)
+              ?.map((tag) => tag.toString())
+              .toList() ??
+          const [],
     );
   }
 
@@ -42,6 +49,7 @@ class DailyActivity {
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
       if (videoUrl != null && videoUrl!.isNotEmpty) 'video_url': videoUrl,
       if (createdBy != null) 'created_by': createdBy,
+      'mood_tags': moodTags,
     };
   }
 
@@ -51,6 +59,7 @@ class DailyActivity {
       'description': description,
       'duration_minutes': durationMinutes,
       'video_url': videoUrl != null && videoUrl!.isNotEmpty ? videoUrl : null,
+      'mood_tags': moodTags,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
   }

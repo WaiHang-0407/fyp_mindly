@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/affirmation.dart';
 import '../services/admin_activity_logs_service.dart';
@@ -8,9 +9,9 @@ class AffirmationsController extends ChangeNotifier {
   AffirmationsController({
     AffirmationsService? affirmationsService,
     AdminActivityLogsService? adminActivityLogsService,
-  })  : _affirmationsService = affirmationsService ?? AffirmationsService(),
-        _adminActivityLogsService =
-            adminActivityLogsService ?? AdminActivityLogsService();
+  }) : _affirmationsService = affirmationsService ?? AffirmationsService(),
+       _adminActivityLogsService =
+           adminActivityLogsService ?? AdminActivityLogsService();
 
   final AffirmationsService _affirmationsService;
   final AdminActivityLogsService _adminActivityLogsService;
@@ -32,8 +33,10 @@ class AffirmationsController extends ChangeNotifier {
 
     try {
       _affirmations = await _affirmationsService.fetchAffirmations();
-    } catch (_) {
-      _errorMessage = 'Unable to load affirmations.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to load affirmations: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to load affirmations: $error';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -62,8 +65,11 @@ class AffirmationsController extends ChangeNotifier {
     } on ArgumentError catch (error) {
       _errorMessage = error.message as String;
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to add affirmation.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to add affirmation: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to add affirmation: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -94,8 +100,11 @@ class AffirmationsController extends ChangeNotifier {
     } on ArgumentError catch (error) {
       _errorMessage = error.message as String;
       return false;
-    } catch (_) {
-      _errorMessage = 'Unable to update affirmation.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to update affirmation: ${error.message}';
+      return false;
+    } catch (error) {
+      _errorMessage = 'Unable to update affirmation: $error';
       return false;
     } finally {
       _isSaving = false;
@@ -116,8 +125,10 @@ class AffirmationsController extends ChangeNotifier {
         targetId: affirmation.id,
       );
       await loadAffirmations();
-    } catch (_) {
-      _errorMessage = 'Unable to remove affirmation.';
+    } on PostgrestException catch (error) {
+      _errorMessage = 'Unable to remove affirmation: ${error.message}';
+    } catch (error) {
+      _errorMessage = 'Unable to remove affirmation: $error';
     } finally {
       _isSaving = false;
       notifyListeners();

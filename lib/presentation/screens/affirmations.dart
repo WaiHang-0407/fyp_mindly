@@ -5,11 +5,9 @@ import '../../controllers/affirmations_controller.dart';
 import '../../models/affirmation.dart';
 
 class AffirmationsPage extends StatefulWidget {
-  AffirmationsPage({
-    super.key,
-    AffirmationsController? affirmationsController,
-  }) : affirmationsController =
-            affirmationsController ?? AffirmationsController();
+  AffirmationsPage({super.key, AffirmationsController? affirmationsController})
+    : affirmationsController =
+          affirmationsController ?? AffirmationsController();
 
   final AffirmationsController affirmationsController;
 
@@ -44,7 +42,9 @@ class _AffirmationsPageState extends State<AffirmationsPage> {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sign in again before adding affirmation.')),
+        const SnackBar(
+          content: Text('Sign in again before adding affirmation.'),
+        ),
       );
       return;
     }
@@ -86,7 +86,10 @@ class _AffirmationsPageState extends State<AffirmationsPage> {
                       SizedBox(height: 6),
                       Text(
                         'Add affirmation text for the user experience and Gemini prompt flow.',
-                        style: TextStyle(color: Color(0xFF66736F), fontSize: 15),
+                        style: TextStyle(
+                          color: Color(0xFF66736F),
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
@@ -191,26 +194,26 @@ class _AffirmationsList extends StatelessWidget {
         child: controller.isLoading && controller.affirmations.isEmpty
             ? const Center(child: CircularProgressIndicator())
             : controller.affirmations.isEmpty
-                ? const Center(child: Text('No affirmations added.'))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(20),
-                    itemCount: controller.affirmations.length,
-                    separatorBuilder: (_, __) => const Divider(height: 24),
-                    itemBuilder: (context, index) {
-                      return _AffirmationRow(
-                        affirmation: controller.affirmations[index],
-                        isSaving: controller.isSaving,
-                        onEdit: () => _showEditDialog(
-                          context: context,
-                          controller: controller,
-                          affirmation: controller.affirmations[index],
-                        ),
-                        onRemove: () => controller.removeAffirmation(
-                          controller.affirmations[index],
-                        ),
-                      );
-                    },
-                  ),
+            ? const Center(child: Text('No affirmations added.'))
+            : ListView.separated(
+                padding: const EdgeInsets.all(20),
+                itemCount: controller.affirmations.length,
+                separatorBuilder: (_, __) => const Divider(height: 24),
+                itemBuilder: (context, index) {
+                  return _AffirmationRow(
+                    affirmation: controller.affirmations[index],
+                    isSaving: controller.isSaving,
+                    onEdit: () => _showEditDialog(
+                      context: context,
+                      controller: controller,
+                      affirmation: controller.affirmations[index],
+                    ),
+                    onRemove: () => controller.removeAffirmation(
+                      controller.affirmations[index],
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }

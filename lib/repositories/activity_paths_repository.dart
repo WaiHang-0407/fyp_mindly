@@ -5,7 +5,7 @@ import '../models/activity_path.dart';
 
 class ActivityPathsRepository {
   ActivityPathsRepository({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -53,12 +53,15 @@ class ActivityPathsRepository {
     required String activityPathId,
     required ActivityPathDraft input,
   }) async {
-    await _client.from(DatabaseTables.activityPaths).update({
-      'title': input.title,
-      'description': input.description,
-      'cover_image_url': await _coverImageUrl(activityPathId, input),
-      'updated_at': DateTime.now().toIso8601String(),
-    }).eq('id', activityPathId);
+    await _client
+        .from(DatabaseTables.activityPaths)
+        .update({
+          'title': input.title,
+          'description': input.description,
+          'cover_image_url': await _coverImageUrl(activityPathId, input),
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', activityPathId);
 
     await _client
         .from(DatabaseTables.activityPathPages)
@@ -138,7 +141,11 @@ class ActivityPathsRepository {
 
       final pageId = pageRow['id'] as String;
       final imageRows = <Map<String, dynamic>>[];
-      for (var imageIndex = 0; imageIndex < page.images.length; imageIndex += 1) {
+      for (
+        var imageIndex = 0;
+        imageIndex < page.images.length;
+        imageIndex += 1
+      ) {
         final imageUrl = await _imageUrl(
           activityPathId: activityPathId,
           pageId: pageId,
@@ -172,7 +179,9 @@ class ActivityPathsRepository {
       return image.imageUrl;
     }
 
-    final fileName = _safeFileName(image.imageFileName ?? 'activity-path-image');
+    final fileName = _safeFileName(
+      image.imageFileName ?? 'activity-path-image',
+    );
     final path =
         '$activityPathId/$pageId/${DateTime.now().microsecondsSinceEpoch}_$fileName';
 
@@ -201,10 +210,12 @@ class ActivityPathsRepository {
       return input.coverImageUrl;
     }
 
-    final fileName =
-        _safeFileName(input.coverImageFileName ?? 'activity-path-cover');
+    final fileName = _safeFileName(
+      input.coverImageFileName ?? 'activity-path-cover',
+    );
     final folder = activityPathId ?? 'new';
-    final path = '$folder/cover/${DateTime.now().microsecondsSinceEpoch}_$fileName';
+    final path =
+        '$folder/cover/${DateTime.now().microsecondsSinceEpoch}_$fileName';
 
     await _client.storage
         .from(DatabaseTables.activityPathImagesBucket)

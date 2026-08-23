@@ -3,8 +3,8 @@ import '../repositories/activity_paths_repository.dart';
 
 class ActivityPathsService {
   ActivityPathsService({ActivityPathsRepository? activityPathsRepository})
-      : _activityPathsRepository =
-            activityPathsRepository ?? ActivityPathsRepository();
+    : _activityPathsRepository =
+          activityPathsRepository ?? ActivityPathsRepository();
 
   final ActivityPathsRepository _activityPathsRepository;
 

@@ -3,8 +3,8 @@ import '../repositories/daily_activities_repository.dart';
 
 class DailyActivitiesService {
   DailyActivitiesService({DailyActivitiesRepository? dailyActivitiesRepository})
-      : _dailyActivitiesRepository =
-            dailyActivitiesRepository ?? DailyActivitiesRepository();
+    : _dailyActivitiesRepository =
+          dailyActivitiesRepository ?? DailyActivitiesRepository();
 
   final DailyActivitiesRepository _dailyActivitiesRepository;
 
@@ -22,10 +22,7 @@ class DailyActivitiesService {
     return _dailyActivitiesRepository.updateDailyActivity(activity);
   }
 
-  Future<void> setActive({
-    required String activityId,
-    required bool isActive,
-  }) {
+  Future<void> setActive({required String activityId, required bool isActive}) {
     return _dailyActivitiesRepository.setActive(
       activityId: activityId,
       isActive: isActive,

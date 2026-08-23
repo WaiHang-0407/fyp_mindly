@@ -9,7 +9,7 @@ import 'login.dart';
 
 class AuthGate extends StatefulWidget {
   AuthGate({super.key, AdminAuthController? authController})
-      : authController = authController ?? AdminAuthController();
+    : authController = authController ?? AdminAuthController();
 
   final AdminAuthController authController;
 
@@ -67,9 +67,7 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) {
     if (_isCheckingSession) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     final profile = _adminProfile;

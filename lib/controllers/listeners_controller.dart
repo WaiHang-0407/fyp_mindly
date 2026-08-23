@@ -16,10 +16,10 @@ class ListenersController extends ChangeNotifier {
     ListenersService? listenersService,
     AdminActivityLogsService? adminActivityLogsService,
     NotificationsService? notificationsService,
-  })  : _listenersService = listenersService ?? ListenersService(),
-        _adminActivityLogsService =
-            adminActivityLogsService ?? AdminActivityLogsService(),
-        _notificationsService = notificationsService ?? NotificationsService();
+  }) : _listenersService = listenersService ?? ListenersService(),
+       _adminActivityLogsService =
+           adminActivityLogsService ?? AdminActivityLogsService(),
+       _notificationsService = notificationsService ?? NotificationsService();
 
   final ListenersService _listenersService;
   final AdminActivityLogsService _adminActivityLogsService;
@@ -80,8 +80,8 @@ class ListenersController extends ChangeNotifier {
       switch (_listenerSort) {
         case ListenerSortOption.alphabetical:
           return a.displayName.toLowerCase().compareTo(
-                b.displayName.toLowerCase(),
-              );
+            b.displayName.toLowerCase(),
+          );
         case ListenerSortOption.reviews:
           final ratingA = a.rating;
           final ratingB = b.rating;
@@ -146,8 +146,10 @@ class ListenersController extends ChangeNotifier {
 
     try {
       _applications = await _listenersService.fetchApplications();
-    } catch (_) {
-      _applicationsErrorMessage = 'Unable to load listener applications.';
+    } catch (error) {
+      debugPrint('Load listener applications error: $error');
+      _applicationsErrorMessage =
+          'Unable to load listener applications. ($error)';
     } finally {
       _isLoadingApplications = false;
       notifyListeners();
@@ -161,8 +163,9 @@ class ListenersController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final sessions =
-          await _listenersService.fetchListenerSessions(listenerId);
+      final sessions = await _listenersService.fetchListenerSessions(
+        listenerId,
+      );
       if (requestId != _sessionsRequestId) {
         // A newer request (e.g. the admin selected a different listener
         // while this one was in flight) has already superseded this call.
@@ -174,7 +177,8 @@ class ListenersController extends ChangeNotifier {
       if (requestId != _sessionsRequestId) {
         return;
       }
-      _sessionsErrorMessage = 'Unable to load session history.';
+      debugPrint('Load listener sessions error: $error');
+      _sessionsErrorMessage = 'Unable to load session history. ($error)';
       _selectedSessions = const [];
     } finally {
       if (requestId == _sessionsRequestId) {
@@ -207,7 +211,8 @@ class ListenersController extends ChangeNotifier {
       return true;
     } catch (error) {
       debugPrint('Approve listener application error: $error');
-      _applicationsErrorMessage = 'Unable to approve this application. ($error)';
+      _applicationsErrorMessage =
+          'Unable to approve this application. ($error)';
       return false;
     } finally {
       _isReviewing = false;
@@ -306,9 +311,7 @@ class ListenersController extends ChangeNotifier {
     try {
       await _listenersService.reactivateListener(listener.id);
 
-      _patchListenerLocally(
-        listener.copyWithStatus(status: 'available'),
-      );
+      _patchListenerLocally(listener.copyWithStatus(status: 'available'));
 
       await Future.wait([
         _adminActivityLogsService.log(
@@ -319,7 +322,8 @@ class ListenersController extends ChangeNotifier {
         _notificationsService.sendToUsers(
           userIds: [listener.userId],
           title: 'Your listener status has changed',
-          body: 'Your listener privileges have been restored. You can resume '
+          body:
+              'Your listener privileges have been restored. You can resume '
               'accepting sessions.',
         ),
       ]);
