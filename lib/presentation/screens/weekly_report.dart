@@ -151,23 +151,10 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
     return months[month];
   }
 
-  Color _barColor(int score) {
-    if (score > 50) return const Color(0xFF9EF6B0);
-    if (score == 50) return const Color(0xFFFFC56D);
-    return const Color(0xFFE55151);
-  }
-
-  String _scoreLabel(DailyMoodData day) {
-    if (!day.hasData) return 'No entry';
-    if (day.score > 50) return '${day.score}% positive';
-    if (day.score == 50) return '${day.score}% neutral';
-    return '${day.score}% negative';
-  }
-
   Color _scoreLabelColor(int score) {
-    if (score > 50) return const Color(0xFF64F58D);
+    if (score > 50) return context.colors.success;
     if (score == 50) return const Color(0xFFFFC56D);
-    return const Color(0xFFFF6B6B);
+    return context.colors.danger;
   }
 
   String _moodEmoji(int score) {
@@ -177,9 +164,9 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
   }
 
   Color _moodBoxColor(int score) {
-    if (score >= 70) return const Color(0xFF9EF6B0);
+    if (score >= 70) return context.colors.success;
     if (score >= 40) return const Color(0xFFFFC56D);
-    return const Color(0xFFFF6B6B);
+    return context.colors.danger;
   }
 
   String _trendSummary() {
@@ -212,6 +199,17 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
     }
 
     return 'Average mood over the last $_trendDays days: $average%. Trend is $direction.';
+  }
+
+  String _weekSummary(List<DailyMoodData> data, String label) {
+    final withData = data.where((d) => d.hasData).toList();
+    if (withData.isEmpty) return 'No mood data yet for $label.';
+
+    final average =
+        withData.map((d) => d.score).reduce((a, b) => a + b) ~/
+        withData.length;
+
+    return 'Average mood $label: $average%.';
   }
 
   String _trendTooltip(DailyMoodData day) {
@@ -255,50 +253,31 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
 
                     const SizedBox(height: 28),
 
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
- Expanded(
-                          child: Text(
-                            "This week's report!",
-                            style: TextStyle(
-                              color: context.colors.ink,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        if (_comparison != null)
-                          SizedBox(
-                            width: 125,
-                            child: Text(
-                              _comparison!.message,
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                color: _comparison!.color,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    _MoodBarChart(
-                      title: _rangeText(_thisWeekData),
+                    _MoodLineChartCard(
+                      title: "This week's report — ${_rangeText(_thisWeekData)}",
                       data: _thisWeekData,
                       selectedDay: _selectedThisWeekDay,
-                      onDayTap: (day) {
-                        setState(() {
-                          _selectedThisWeekDay = day;
-                        });
+                      onDaySelected: (day) {
+                        setState(() => _selectedThisWeekDay = day);
                       },
-                      barColor: _barColor,
-                      scoreLabel: _scoreLabel,
+                      summary: _weekSummary(_thisWeekData, 'this week'),
+                      tooltipBuilder: _trendTooltip,
                       scoreLabelColor: _scoreLabelColor,
+                      trailing: _comparison == null
+                          ? null
+                          : SizedBox(
+                              width: 110,
+                              child: Text(
+                                _comparison!.message,
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  color: _comparison!.color,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ),
                     ),
 
                     const SizedBox(height: 28),
@@ -314,18 +293,69 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
 
                     const SizedBox(height: 12),
 
-                    _MoodBarChart(
+                    _MoodLineChartCard(
                       title: 'Compared week',
                       data: _compareWeekData,
                       selectedDay: _selectedCompareDay,
-                      onDayTap: (day) {
-                        setState(() {
-                          _selectedCompareDay = day;
-                        });
+                      onDaySelected: (day) {
+                        setState(() => _selectedCompareDay = day);
                       },
-                      barColor: _barColor,
-                      scoreLabel: _scoreLabel,
+                      summary: _weekSummary(_compareWeekData, 'that week'),
+                      tooltipBuilder: _trendTooltip,
                       scoreLabelColor: _scoreLabelColor,
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    _MoodLineChartCard(
+                      title: 'Mood trend',
+                      data: _trendData,
+                      selectedDay: _selectedTrendDay,
+                      onDaySelected: (day) {
+                        setState(() => _selectedTrendDay = day);
+                      },
+                      summary: _trendSummary(),
+                      tooltipBuilder: _trendTooltip,
+                      scoreLabelColor: _scoreLabelColor,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_isUpdating)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: context.colors.ink.withValues(
+                                    alpha: 0.54,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          _TrendRangeButton(
+                            text: '7d',
+                            selected: _trendDays == 7,
+                            enabled: !_isUpdating,
+                            onTap: () => _changeTrendDays(7),
+                          ),
+                          const SizedBox(width: 6),
+                          _TrendRangeButton(
+                            text: '14d',
+                            selected: _trendDays == 14,
+                            enabled: !_isUpdating,
+                            onTap: () => _changeTrendDays(14),
+                          ),
+                          const SizedBox(width: 6),
+                          _TrendRangeButton(
+                            text: '28d',
+                            selected: _trendDays == 28,
+                            enabled: !_isUpdating,
+                            onTap: () => _changeTrendDays(28),
+                          ),
+                        ],
+                      ),
                     ),
 
                     const SizedBox(height: 28),
@@ -342,6 +372,13 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
                               color: context.colors.ink,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            _rangeText(_thisWeekData),
+                            style: TextStyle(
+                              color: context.colors.ink.withValues(alpha: 0.60),
+                              fontSize: 12,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -390,167 +427,6 @@ class _WeeklyReportPageState extends State<WeeklyReportPage> {
                                 ),
                               );
                             }).toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: AppCard.decoration(context, ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
- Expanded(
-                                child: Text(
-                                  'Mood trend',
-                                  style: TextStyle(
-                                    color: context.colors.ink,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ),
-                              if (_isUpdating)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: context.colors.ink.withValues(
-                                        alpha: 0.54,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              _TrendRangeButton(
-                                text: '7d',
-                                selected: _trendDays == 7,
-                                enabled: !_isUpdating,
-                                onTap: () => _changeTrendDays(7),
-                              ),
-                              const SizedBox(width: 6),
-                              _TrendRangeButton(
-                                text: '14d',
-                                selected: _trendDays == 14,
-                                enabled: !_isUpdating,
-                                onTap: () => _changeTrendDays(14),
-                              ),
-                              const SizedBox(width: 6),
-                              _TrendRangeButton(
-                                text: '28d',
-                                selected: _trendDays == 28,
-                                enabled: !_isUpdating,
-                                onTap: () => _changeTrendDays(28),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          Text(
-                            _trendSummary(),
-                            style: TextStyle(
-                              color: context.colors.ink.withValues(alpha: 0.72),
-                              fontSize: 12.5,
-                              height: 1.4,
-                            ),
-                          ),
-
-                          const SizedBox(height: 14),
-
-                          Semantics(
-                            label: _trendSummary(),
-                            child: SizedBox(
-                            height: 220,
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: GestureDetector(
-                                    onTapDown: (details) {
-                                      final box = context.findRenderObject();
-                                      if (box == null) return;
-
-                                      final localX = details.localPosition.dx
-                                          .clamp(0, double.infinity);
-
-                                      if (_trendData.isEmpty) return;
-
-                                      final width =
-                                          MediaQuery.of(context).size.width -
-                                          56 -
-                                          28;
-
-                                      final index =
-                                          ((localX / width) *
-                                                  (_trendData.length - 1))
-                                              .round()
-                                              .clamp(0, _trendData.length - 1);
-
-                                      setState(() {
-                                        _selectedTrendDay = _trendData[index];
-                                      });
-                                    },
-                                    child: CustomPaint(
-                                      painter: _MoodTrendPainter(
-                                        data: _trendData,
-                                        selectedDay: _selectedTrendDay,
-                                        colors: context.colors,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                                if (_selectedTrendDay != null)
-                                  Positioned(
-                                    top: 10,
-                                    right: 20,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xDD1A2340),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: context.colors.ink.withValues(alpha: 0.24),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        _trendTooltip(_selectedTrendDay!),
-                                        style: TextStyle(
-                                          color: _selectedTrendDay!.hasData
-                                              ? _scoreLabelColor(
-                                                  _selectedTrendDay!.score,
-                                                )
-                                              : context.colors.ink.withValues(
-                                                  alpha: 0.54,
-                                                ),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          Center(
-                            child: Text(
-                              'Tap on the line to view date and mood',
-                              style: TextStyle(
-                                color: context.colors.ink.withValues(alpha: 0.72),
-                                fontSize: 12,
-                              ),
-                            ),
                           ),
                         ],
                       ),
@@ -669,6 +545,154 @@ class _WeeklyActivitySummaryCard extends StatelessWidget {
   }
 }
 
+class _MoodLineChartCard extends StatelessWidget {
+  final String title;
+  final List<DailyMoodData> data;
+  final DailyMoodData? selectedDay;
+  final ValueChanged<DailyMoodData> onDaySelected;
+  final String summary;
+  final String Function(DailyMoodData day) tooltipBuilder;
+  final Color Function(int score) scoreLabelColor;
+  final Widget? trailing;
+
+  const _MoodLineChartCard({
+    required this.title,
+    required this.data,
+    required this.selectedDay,
+    required this.onDaySelected,
+    required this.summary,
+    required this.tooltipBuilder,
+    required this.scoreLabelColor,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: AppCard.decoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: context.colors.ink,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              if (trailing != null) trailing!,
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          Text(
+            summary,
+            style: TextStyle(
+              color: context.colors.ink.withValues(alpha: 0.72),
+              fontSize: 12.5,
+              height: 1.4,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          Semantics(
+            label: summary,
+            child: SizedBox(
+              height: 220,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      onTapDown: (details) {
+                        if (data.isEmpty) return;
+
+                        final localX = details.localPosition.dx.clamp(
+                          0,
+                          double.infinity,
+                        );
+
+                        final width =
+                            MediaQuery.of(context).size.width - 56 - 28;
+
+                        final index = ((localX / width) * (data.length - 1))
+                            .round()
+                            .clamp(0, data.length - 1);
+
+                        onDaySelected(data[index]);
+                      },
+                      child: CustomPaint(
+                        painter: _MoodTrendPainter(
+                          data: data,
+                          selectedDay: selectedDay,
+                          colors: context.colors,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (selectedDay != null)
+                    Positioned(
+                      top: 10,
+                      right: 20,
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: context.colors.dialogSurface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: context.colors.ink.withValues(alpha: 0.24),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          tooltipBuilder(selectedDay!),
+                          style: TextStyle(
+                            color: selectedDay!.hasData
+                                ? scoreLabelColor(selectedDay!.score)
+                                : context.colors.ink.withValues(alpha: 0.72),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Center(
+            child: Text(
+              'Tap on the line to view date and mood',
+              style: TextStyle(
+                color: context.colors.ink.withValues(alpha: 0.72),
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CompareHeader extends StatelessWidget {
   final String rangeText;
   final VoidCallback onPrevious;
@@ -688,7 +712,7 @@ class _CompareHeader extends StatelessWidget {
 
     return Row(
       children: [
- Expanded(
+        Expanded(
           child: Text(
             'Compare with another week',
             style: TextStyle(
@@ -721,7 +745,7 @@ class _CompareHeader extends StatelessWidget {
         ),
         Text(
           rangeText,
- style: TextStyle(
+          style: TextStyle(
             color: context.colors.ink,
             fontSize: 12,
             fontWeight: FontWeight.bold,
@@ -737,138 +761,6 @@ class _CompareHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _MoodBarChart extends StatelessWidget {
-  final String title;
-  final List<DailyMoodData> data;
-  final DailyMoodData? selectedDay;
-  final Function(DailyMoodData day) onDayTap;
-  final Color Function(int score) barColor;
-  final String Function(DailyMoodData day) scoreLabel;
-  final Color Function(int score) scoreLabelColor;
-
-  const _MoodBarChart({
-    required this.title,
-    required this.data,
-    required this.selectedDay,
-    required this.onDayTap,
-    required this.barColor,
-    required this.scoreLabel,
-    required this.scoreLabelColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 240,
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
-      decoration: AppCard.decoration(context, ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: context.colors.ink.withValues(alpha: 0.85),
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: data.map((day) {
-                final height = 35 + (day.score * 1.15);
-                final isSelected = selectedDay?.date == day.date;
-                final fillColor = day.hasData
-                    ? barColor(day.score)
-                    : context.colors.ink.withValues(alpha: 0.16);
-
-                return GestureDetector(
-                  onTap: () => onDayTap(day),
-                  child: SizedBox(
-                    width: 36,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.bottomCenter,
-                      children: [
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Container(
-                              width: isSelected ? 18 : 14,
-                              height: 145,
-                              decoration: BoxDecoration(
-                                color: context.colors.ink.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(20),
-                                border: isSelected
-                                    ? Border.all(color: context.colors.ink, width: 2)
-                                    : null,
-                              ),
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                width: isSelected ? 18 : 14,
-                                height: height.clamp(20, 145),
-                                decoration: BoxDecoration(
-                                  color: fillColor,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${day.dayLabel}\n${day.date.day}',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: context.colors.ink.withValues(alpha: 0.72),
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (isSelected)
-                          Positioned(
-                            top: 8,
-                            right: -26,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xDD1A2340),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: context.colors.ink.withValues(alpha: 0.24)),
-                              ),
-                              child: Text(
-                                scoreLabel(day),
-                                style: TextStyle(
-                                  color: day.hasData
-                                      ? scoreLabelColor(day.score)
-                                      : context.colors.ink.withValues(
-                                          alpha: 0.54,
-                                        ),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -975,14 +867,13 @@ class _MoodTrendPainter extends CustomPainter {
     }
 
     for (int i = 0; i < points.length - 1; i++) {
-      if (!data[i].hasData || !data[i + 1].hasData) continue;
-
+      final bothHaveData = data[i].hasData && data[i + 1].hasData;
       final avgScore = ((data[i].score + data[i + 1].score) / 2).round();
 
       final paint = Paint()
-        ..color = avgScore >= 50
-            ? const Color(0xFF9EF6B0)
-            : const Color(0xFFFF6B6B)
+        ..color = bothHaveData
+            ? (avgScore >= 50 ? colors.success : colors.danger)
+            : colors.ink.withValues(alpha: 0.24)
         ..strokeWidth = 3
         ..style = PaintingStyle.stroke;
 
@@ -1000,9 +891,7 @@ class _MoodTrendPainter extends CustomPainter {
         canvas.drawCircle(points[i], 3, noDataPaint);
       } else {
         final dotPaint = Paint()
-          ..color = data[i].score >= 50
-              ? const Color(0xFF9EF6B0)
-              : const Color(0xFFFF6B6B)
+          ..color = data[i].score >= 50 ? colors.success : colors.danger
           ..style = PaintingStyle.fill;
         canvas.drawCircle(points[i], 4, dotPaint);
       }
@@ -1027,8 +916,8 @@ class _MoodTrendPainter extends CustomPainter {
         ..color = !data[i].hasData
             ? colors.ink.withValues(alpha: 0.4)
             : data[i].score >= 50
-            ? const Color(0xFF9EF6B0)
-            : const Color(0xFFFF6B6B)
+            ? colors.success
+            : colors.danger
         ..style = PaintingStyle.fill;
 
       canvas.drawCircle(points[i], 6, pointPaint);

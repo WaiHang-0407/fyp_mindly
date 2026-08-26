@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../controllers/community_activity_controller.dart';
+import '../../controllers/weekly_report_controller.dart';
 import '../../models/community_activity.dart';
 import '../../models/daily_mood.dart';
 import '../../models/user_daily_activity.dart';
@@ -566,10 +567,24 @@ class _DailyMoodBox extends StatelessWidget {
   }
 }
 
-class _WeeklyReportLinkCard extends StatelessWidget {
+class _WeeklyReportLinkCard extends StatefulWidget {
   final VoidCallback onTap;
 
   const _WeeklyReportLinkCard({required this.onTap});
+
+  @override
+  State<_WeeklyReportLinkCard> createState() => _WeeklyReportLinkCardState();
+}
+
+class _WeeklyReportLinkCardState extends State<_WeeklyReportLinkCard> {
+  final WeeklyReportController _controller = WeeklyReportController();
+  late final Future<WeeklyReportData> _future = _controller.getWeeklyReportData();
+
+  String _emoji(int score) {
+    if (score >= 70) return '😊';
+    if (score >= 40) return '😐';
+    return '☹️';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -582,27 +597,117 @@ class _WeeklyReportLinkCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: BorderRadius.circular(AppCard.radius),
-          onTap: onTap,
+          onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.all(20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Weekly Report',
-                  style: TextStyle(
-                    color: context.colors.ink,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Weekly Report',
+                      style: TextStyle(
+                        color: context.colors.ink,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          'See all',
+                          style: TextStyle(
+                            color: context.colors.ink.withValues(alpha: 0.72),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: context.colors.ink.withValues(alpha: 0.54),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                Text(
-                  'See all',
-                  style: TextStyle(
-                    color: context.colors.ink.withValues(alpha: 0.72),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+                const SizedBox(height: 16),
+                FutureBuilder<WeeklyReportData>(
+                  future: _future,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return SizedBox(
+                        height: 44,
+                        child: Center(
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: context.colors.ink.withValues(alpha: 0.4),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    final data = snapshot.data?.thisWeekData ?? const <DailyMoodData>[];
+                    final withData = data.where((d) => d.hasData).toList();
+
+                    if (withData.isEmpty) {
+                      return Text(
+                        'No mood data logged this week yet — check in or write a journal entry to see your trend.',
+                        style: TextStyle(
+                          color: context.colors.ink.withValues(alpha: 0.60),
+                          fontSize: 12.5,
+                          height: 1.4,
+                        ),
+                      );
+                    }
+
+                    final average =
+                        withData.map((d) => d.score).reduce((a, b) => a + b) ~/
+                        withData.length;
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(_emoji(average), style: const TextStyle(fontSize: 26)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Average mood: $average%',
+                                style: TextStyle(
+                                  color: context.colors.ink,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${withData.length}/${data.length} days logged this week',
+                                style: TextStyle(
+                                  color: context.colors.ink.withValues(alpha: 0.60),
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          width: 100,
+                          height: 40,
+                          child: _MiniMoodSparkline(data: data),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -610,6 +715,73 @@ class _WeeklyReportLinkCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _MiniMoodSparkline extends StatelessWidget {
+  final List<DailyMoodData> data;
+
+  const _MiniMoodSparkline({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _MiniMoodSparklinePainter(data: data, colors: context.colors),
+      size: Size.infinite,
+    );
+  }
+}
+
+class _MiniMoodSparklinePainter extends CustomPainter {
+  final List<DailyMoodData> data;
+  final AppColors colors;
+
+  _MiniMoodSparklinePainter({required this.data, required this.colors});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (data.length < 2) return;
+
+    const verticalInset = 5.0;
+    final points = <Offset>[];
+
+    for (int i = 0; i < data.length; i++) {
+      final x = (size.width / (data.length - 1)) * i;
+      final y = (size.height - verticalInset * 2) -
+              ((data[i].score / 100) * (size.height - verticalInset * 2)) +
+          verticalInset;
+      points.add(Offset(x, y));
+    }
+
+    for (int i = 0; i < points.length - 1; i++) {
+      final bothHaveData = data[i].hasData && data[i + 1].hasData;
+      final avgScore = ((data[i].score + data[i + 1].score) / 2).round();
+
+      final paint = Paint()
+        ..color = bothHaveData
+            ? (avgScore >= 50 ? colors.success : colors.danger)
+            : colors.ink.withValues(alpha: 0.2)
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke;
+
+      canvas.drawLine(points[i], points[i + 1], paint);
+    }
+
+    for (int i = 0; i < points.length; i++) {
+      final paint = Paint()
+        ..color = !data[i].hasData
+            ? colors.ink.withValues(alpha: 0.3)
+            : (data[i].score >= 50 ? colors.success : colors.danger)
+        ..style = PaintingStyle.fill;
+
+      canvas.drawCircle(points[i], data[i].hasData ? 3 : 2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniMoodSparklinePainter oldDelegate) {
+    return oldDelegate.data != data;
   }
 }
 

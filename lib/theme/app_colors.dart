@@ -50,15 +50,15 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const light = AppColors(
     gradientCenter: Colors.white,
-    gradientEdge: Color(0xFFC3D2F5),
-    ink: Color(0xFF14172A),
+    gradientEdge: Color(0xFFA8E6B4),
+    ink: Color(0xFF1B2B20),
     inkInverse: Colors.white,
-    accent: Color(0xFF159C7B),
-    accentSecondary: Color(0xFF6C7FE0),
+    accent: Color(0xFF1FBD73),
+    accentSecondary: Color(0xFF7EE8A8),
     success: Color(0xFF2FAE5B),
     danger: Color(0xFFD2394A),
     warning: Color(0xFFB4791F),
-    dialogSurface: Colors.white,
+    dialogSurface: Color(0xFFDCF3E1),
   );
 
   @override
