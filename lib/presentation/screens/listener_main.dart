@@ -209,6 +209,13 @@ class _ListenerMainPageState extends State<ListenerMainPage> {
   }
 
   Widget _ratingStars(double rating, {int? totalReviews}) {
+    if (totalReviews == 0) {
+      return Text(
+        'New listener — no reviews yet',
+        style: TextStyle(color: context.colors.ink.withValues(alpha: 0.54), fontSize: 12),
+      );
+    }
+
     final fullStars = rating.floor().clamp(0, 5);
 
     return Row(

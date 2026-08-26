@@ -30,30 +30,6 @@ class _ProfilePageState extends State<ProfilePage> {
     'Non-binary',
     'Prefer not to say',
   ];
-  static const _conditionOptions = [
-    'Depression',
-    'Stress',
-    'Anxiety',
-    'Confidence',
-    'Relationships',
-    'Trauma',
-  ];
-  static const _animalOptions = [
-    'Dog',
-    'Cat',
-    'Rabbit',
-    'Duck',
-    'Parrot',
-    'Guinea Pig',
-  ];
-  static const _activityOptions = [
-    'Reading',
-    'Music',
-    'Exercise',
-    'Gaming',
-    'Cooking',
-    'Art',
-  ];
   @override
   void initState() {
     super.initState();
@@ -296,7 +272,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   _infoTile(Icons.phone_outlined, 'Phone', patient?.phoneno),
                   const SizedBox(height: 18),
 
-                  _sectionHeader('Preferences', onEdit: _showPreferencesEditor),
+                  _sectionHeader('Preferences'),
 
                   _infoTile(
                     Icons.health_and_safety_outlined,
@@ -389,7 +365,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _sectionHeader(String text, {required VoidCallback onEdit}) {
+  Widget _sectionHeader(String text, {VoidCallback? onEdit}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -404,15 +380,16 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           ),
-          TextButton.icon(
-            onPressed: onEdit,
-            style: TextButton.styleFrom(
-              foregroundColor: context.colors.accent,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+          if (onEdit != null)
+            TextButton.icon(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.accent,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
+              icon: const Icon(Icons.edit_outlined, size: 16),
+              label: const Text('Edit'),
             ),
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            label: const Text('Edit'),
-          ),
         ],
       ),
     );
@@ -600,149 +577,6 @@ class _ProfilePageState extends State<ProfilePage> {
       });
       if (mounted) _showSnack('Profile information updated.');
     }
-  }
-
-  Future<void> _showPreferencesEditor() async {
-    final patient = _controller.patient;
-    final selectedConditions = (patient?.condition ?? '')
-        .split(',')
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty)
-        .toSet();
-    final currentAnimalLabel = _labelFromStoredValue(patient?.favAnimal);
-    final currentActivityLabel = _labelFromStoredValue(patient?.favActivity);
-    String favAnimal = _animalOptions.contains(currentAnimalLabel)
-        ? currentAnimalLabel
-        : _animalOptions.first;
-    String favActivity = _activityOptions.contains(currentActivityLabel)
-        ? currentActivityLabel
-        : _activityOptions.first;
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              backgroundColor: context.colors.dialogSurface,
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(color: context.colors.ink.withValues(alpha: 0.12)),
-              ),
- title: Text(
-                'Edit preferences',
-                style: TextStyle(
-                  color: context.colors.ink,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
- Text(
-                      'Condition',
-                      style: TextStyle(
-                        color: context.colors.ink.withValues(alpha: 0.70),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final condition in _conditionOptions)
-                          FilterChip(
-                            label: Text(condition),
-                            selected: selectedConditions.contains(condition),
-                            onSelected: (selected) {
-                              setDialogState(() {
-                                if (selected) {
-                                  selectedConditions.add(condition);
-                                } else {
-                                  selectedConditions.remove(condition);
-                                }
-                              });
-                            },
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<String>(
-                      initialValue: favAnimal,
-                      dropdownColor: context.colors.dialogSurface,
- style: TextStyle(color: context.colors.ink),
-                      decoration: _dialogInputDecoration('Favorite companion'),
-                      items: [
-                        for (final option in _animalOptions)
-                          DropdownMenuItem(value: option, child: Text(option)),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setDialogState(() => favAnimal = value);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: favActivity,
-                      dropdownColor: context.colors.dialogSurface,
- style: TextStyle(color: context.colors.ink),
-                      decoration: _dialogInputDecoration('Favorite activity'),
-                      items: [
-                        for (final option in _activityOptions)
-                          DropdownMenuItem(value: option, child: Text(option)),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setDialogState(() => favActivity = value);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    if (saved == true) {
-      await _controller.updateProfileFields({
-        'condition': selectedConditions.join(','),
-        'fav_animal': _animalKey(favAnimal),
-        'fav_activity': favActivity.toLowerCase(),
-      });
-      if (mounted) _showSnack('Preferences updated.');
-    }
-  }
-
-  String _animalKey(String value) {
-    return value.trim().toLowerCase().replaceAll(' ', '-');
-  }
-
-  String _labelFromStoredValue(String? value) {
-    final normalized = (value ?? '').trim().toLowerCase().replaceAll('-', ' ');
-    if (normalized.isEmpty) return '';
-    return normalized
-        .split(' ')
-        .where((word) => word.isNotEmpty)
-        .map((word) => word[0].toUpperCase() + word.substring(1))
-        .join(' ');
   }
 
   InputDecoration _dialogInputDecoration(String label) {

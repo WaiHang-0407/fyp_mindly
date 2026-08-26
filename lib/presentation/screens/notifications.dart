@@ -195,7 +195,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
           conversationId: conversationId,
           isListenerSide: isListenerSide,
           readOnly: !isListenerSide && !hasActiveSubscription,
-          readOnlyMessage: _subscriptionExpiredChatMessage,
+          readOnlyMessage: (!isListenerSide && !hasActiveSubscription)
+              ? _subscriptionExpiredChatMessage
+              : null,
         ),
       ),
     );

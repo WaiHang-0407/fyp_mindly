@@ -4,12 +4,20 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../controllers/notification_controller.dart';
 import '../firebase_options.dart';
 import '../presentation/screens/notifications.dart';
 import '../repositories/device_token_repository.dart';
+
+const _foregroundChannel = AndroidNotificationChannel(
+  'foreground_messages',
+  'Messages & updates',
+  description: 'Chat messages, activity reminders, and other alerts.',
+  importance: Importance.high,
+);
 
 /// Runs in a separate isolate when a push arrives while the app is fully
 /// backgrounded/terminated. Must be a top-level function.
@@ -30,6 +38,8 @@ class PushNotificationService {
       PushNotificationService._internal();
 
   final DeviceTokenRepository _deviceTokenRepo = DeviceTokenRepository();
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
   bool _firebaseAvailable = false;
@@ -52,6 +62,8 @@ class PushNotificationService {
       return;
     }
 
+    await _initLocalNotifications();
+
     final messaging = FirebaseMessaging.instance;
     await messaging.requestPermission(alert: true, badge: true, sound: true);
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
@@ -68,6 +80,21 @@ class PushNotificationService {
     if (initialMessage != null) {
       _openNotificationsPage();
     }
+  }
+
+  Future<void> _initLocalNotifications() async {
+    await _localNotifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(_foregroundChannel);
+
+    await _localNotifications.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+      ),
+      onDidReceiveNotificationResponse: (_) => _openNotificationsPage(),
+    );
   }
 
   /// Safe to call any time (e.g. right after login) — no-ops if Firebase
@@ -93,10 +120,26 @@ class PushNotificationService {
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
-    // TODO: re-add a visible foreground banner via flutter_local_notifications
-    // once Android's core library desugaring is enabled; for now this just
-    // refreshes the in-app notification center/badge.
     NotificationController.instance.load();
+
+    final notification = message.notification;
+    if (notification == null) return;
+
+    _localNotifications.show(
+      notification.hashCode,
+      notification.title,
+      notification.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _foregroundChannel.id,
+          _foregroundChannel.name,
+          channelDescription: _foregroundChannel.description,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
   }
 
   void _openNotificationsPage() {

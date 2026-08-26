@@ -479,7 +479,6 @@ class ListenerRepository {
       'conversation_id': conversationId,
       'sender_type': senderType,
       'message': message,
-      'created_at': DateTime.now().toIso8601String(),
     });
   }
 
@@ -558,37 +557,10 @@ class ListenerRepository {
       );
     }
 
-    await _updateListenerAverageRating(listenerId);
-  }
-
-  Future<void> _updateListenerAverageRating(String listenerId) async {
-    try {
-      final ratedSessions = await supabase
-          .from('listener_conversation')
-          .select('patient_rating')
-          .eq('listener_id', listenerId)
-          .eq('status', 'closed')
-          .not('patient_rating', 'is', null);
-
-      final ratings = (ratedSessions as List)
-          .map((e) => (e['patient_rating'] as num).toDouble())
-          .toList();
-
-      if (ratings.isEmpty) return;
-
-      final average =
-          ratings.reduce((value, element) => value + element) / ratings.length;
-
-      await supabase
-          .from('listener')
-          .update({
-            'rating': double.parse(average.toStringAsFixed(1)),
-            'total_reviews': ratings.length,
-          })
-          .eq('id', listenerId);
-    } catch (e) {
-      debugPrint('Update listener average rating error: $e');
-    }
+    // `listener.rating`/`total_reviews` are recalculated by a SECURITY
+    // DEFINER DB trigger (trg_update_listener_rating) — patients don't have
+    // UPDATE rights on another user's `listener` row, so this can't be done
+    // client-side.
   }
 
   Future<void> reportMessage(String messageId, String reason) async {

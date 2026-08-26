@@ -182,8 +182,12 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
     );
 
     if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
     await _showRatingPopup();
 
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
     if (mounted) {
       Navigator.pop(context, true);
     }
@@ -325,15 +329,14 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
       await _showRatingPopup();
     }
 
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
     if (mounted) {
       setState(() {
         _isClosed = true;
         _reviewPrompted = true;
       });
-
-      if (mounted) {
-        Navigator.pop(context, true);
-      }
+      Navigator.pop(context, true);
     }
   }
 

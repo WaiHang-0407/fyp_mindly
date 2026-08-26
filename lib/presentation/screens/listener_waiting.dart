@@ -75,7 +75,9 @@ class _ListenerWaitingPageState extends State<ListenerWaitingPage> {
             listener: widget.listener,
             conversationId: widget.conversationId,
             readOnly: !hasActiveSubscription,
-            readOnlyMessage: _subscriptionExpiredChatMessage,
+            readOnlyMessage: !hasActiveSubscription
+                ? _subscriptionExpiredChatMessage
+                : null,
           ),
         ),
       );

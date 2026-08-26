@@ -812,7 +812,9 @@ class _ChatMainPageState extends State<ChatMainPage> {
                     ),
                     conversationId: conversationId,
                     readOnly: !_hasActiveSubscription,
-                    readOnlyMessage: _subscriptionExpiredChatMessage,
+                    readOnlyMessage: !_hasActiveSubscription
+                        ? _subscriptionExpiredChatMessage
+                        : null,
                   ),
                 ),
               );
