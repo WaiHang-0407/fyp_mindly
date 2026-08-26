@@ -3,9 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/listener.dart';
 import '../models/listener_message.dart';
+import 'reports_table_repository.dart';
 
 class ListenerRepository {
   final supabase = Supabase.instance.client;
+  final ReportsTableRepository _reportsTable = ReportsTableRepository();
 
   Future<List<ListenerModel>> getAvailableListeners() async {
     try {
@@ -133,6 +135,7 @@ class ListenerRepository {
         request['listener_profile_url'] =
             listenerData['profile_url']?.toString();
         request['listener_bio'] = listenerData['bio']?.toString();
+        request['listener_user_id'] = listenerData['user_id']?.toString();
       }
 
       requests.add(request);
@@ -586,5 +589,34 @@ class ListenerRepository {
     } catch (e) {
       debugPrint('Update listener average rating error: $e');
     }
+  }
+
+  Future<void> reportMessage(String messageId, String reason) async {
+    final currentUserId = supabase.auth.currentUser?.id;
+    if (currentUserId == null) {
+      throw Exception('User is not logged in.');
+    }
+
+    await _reportsTable.insertMessageReport(
+      reporterId: currentUserId,
+      messageId: messageId,
+      reason: reason,
+    );
+  }
+
+  Future<void> reportListener(String listenerUserId, String reason) async {
+    final currentUserId = supabase.auth.currentUser?.id;
+    if (currentUserId == null) {
+      throw Exception('User is not logged in.');
+    }
+    if (listenerUserId == currentUserId) {
+      throw StateError('Users cannot report themselves.');
+    }
+
+    await _reportsTable.insertUserReport(
+      reporterId: currentUserId,
+      reportedUserId: listenerUserId,
+      reason: reason,
+    );
   }
 }

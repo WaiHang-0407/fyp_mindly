@@ -29,6 +29,22 @@ class DailyMoodRepository {
     }
   }
 
+  /// Most recent check-in within the trailing window — the signal used to
+  /// tailor daily activity / community activity suggestions to how the
+  /// patient has actually been feeling lately.
+  Future<DailyMood?> getMostRecentMood({
+    required String patientId,
+    int withinDays = 7,
+  }) async {
+    final now = DateTime.now();
+    final moods = await getMoodsBetween(
+      patientId: patientId,
+      startDate: now.subtract(Duration(days: withinDays)),
+      endDate: now,
+    );
+    return moods.isEmpty ? null : moods.last;
+  }
+
   Future<void> upsertMood(DailyMood dailyMood) async {
     await supabase
         .from('daily_moods')

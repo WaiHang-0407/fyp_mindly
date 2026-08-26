@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/user_daily_activity.dart';
+import 'daily_mood_repository.dart';
 
 class DailyActivityRepository {
   static const int _dailyActivityCount = 3;
@@ -12,10 +13,15 @@ class DailyActivityRepository {
 
   final SupabaseClient supabase;
   final Random _random;
+  final DailyMoodRepository _dailyMoodRepository;
 
-  DailyActivityRepository({SupabaseClient? supabase, Random? random})
-    : supabase = supabase ?? Supabase.instance.client,
-      _random = random ?? Random();
+  DailyActivityRepository({
+    SupabaseClient? supabase,
+    Random? random,
+    DailyMoodRepository? dailyMoodRepository,
+  }) : supabase = supabase ?? Supabase.instance.client,
+       _random = random ?? Random(),
+       _dailyMoodRepository = dailyMoodRepository ?? DailyMoodRepository();
 
   Future<List<UserDailyActivity>> getTodaysActivities({
     required String patientId,
@@ -64,14 +70,16 @@ class DailyActivityRepository {
   }) async {
     final activePool = await supabase
         .from('daily_activities')
-        .select('id')
+        .select('id, mood_tags')
         .eq('is_active', true);
 
     final pool = List<Map<String, dynamic>>.from(activePool as List);
     if (pool.isEmpty) return [];
 
-    pool.shuffle(_random);
-    final chosen = pool.take(_dailyActivityCount);
+    final recentMood = await _dailyMoodRepository.getMostRecentMood(
+      patientId: patientId,
+    );
+    final chosen = _pickActivities(pool: pool, recentMood: recentMood?.mood);
 
     final inserted = await supabase
         .from('user_daily_activities')
@@ -87,6 +95,42 @@ class DailyActivityRepository {
 
     final rows = List<Map<String, dynamic>>.from(inserted as List);
     return rows.map(UserDailyActivity.fromMap).toList();
+  }
+
+  /// Prioritizes activities tagged for the patient's most recent mood, then
+  /// fills any remaining slots from the rest of the pool — so a section
+  /// that's always shown never goes empty just because little content has
+  /// been mood-tagged yet, while still surfacing tailored picks first.
+  List<Map<String, dynamic>> _pickActivities({
+    required List<Map<String, dynamic>> pool,
+    required String? recentMood,
+  }) {
+    if (recentMood == null) {
+      final shuffled = [...pool]..shuffle(_random);
+      return shuffled.take(_dailyActivityCount).toList();
+    }
+
+    final matched = <Map<String, dynamic>>[];
+    final others = <Map<String, dynamic>>[];
+    for (final activity in pool) {
+      final tags = (activity['mood_tags'] as List<dynamic>? ?? const []).map(
+        (tag) => tag.toString(),
+      );
+      if (tags.contains(recentMood)) {
+        matched.add(activity);
+      } else {
+        others.add(activity);
+      }
+    }
+
+    matched.shuffle(_random);
+    others.shuffle(_random);
+
+    final chosen = matched.take(_dailyActivityCount).toList();
+    if (chosen.length < _dailyActivityCount) {
+      chosen.addAll(others.take(_dailyActivityCount - chosen.length));
+    }
+    return chosen;
   }
 
   String _dateKey(DateTime value) {

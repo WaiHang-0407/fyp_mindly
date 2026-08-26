@@ -9,6 +9,7 @@ import '../../../controllers/listener_controller.dart';
 import '../../../models/listener.dart';
 import '../../../models/listener_message.dart';
 import '../../../widgets/gradient_background.dart';
+import '../../../widgets/report_dialog.dart';
 
 class ListenerChatPage extends StatefulWidget {
   final ListenerModel listener;
@@ -336,6 +337,94 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
     }
   }
 
+  Future<void> _reportMessage(ListenerMessageModel msg) async {
+    final reason = await showReportReasonDialog(
+      context,
+      title: 'Report this message',
+      reasons: const [
+        'Harassment',
+        'Inappropriate content',
+        'Spam',
+        'Other',
+      ],
+    );
+    if (reason == null) return;
+
+    final reported = await _controller.reportMessage(msg.id, reason);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(reported ? 'Report submitted' : 'Unable to submit report'),
+      ),
+    );
+  }
+
+  Future<void> _reportListener() async {
+    final listenerUserId = widget.listener.userId;
+    if (listenerUserId == null) return;
+
+    final reason = await showReportReasonDialog(
+      context,
+      title: 'Report ${widget.listener.name}',
+      reasons: const [
+        'Harassment',
+        'Inappropriate content',
+        'Unprofessional conduct',
+        'Other',
+      ],
+    );
+    if (reason == null) return;
+
+    final reported = await _controller.reportListener(listenerUserId, reason);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(reported ? 'Report submitted' : 'Unable to submit report'),
+      ),
+    );
+  }
+
+  Future<void> _showChatMenu() async {
+    final action = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      backgroundColor: context.colors.dialogSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!_isClosed && !widget.readOnly)
+              ListTile(
+                leading: Icon(Icons.call_end, color: context.colors.danger),
+                title: Text(
+                  'End Session',
+                  style: TextStyle(color: context.colors.danger),
+                ),
+                onTap: () => Navigator.pop(context, _confirmEndSession),
+              ),
+            if (!widget.isListenerSide && widget.listener.userId != null)
+              ListTile(
+                leading: Icon(
+                  Icons.flag_outlined,
+                  color: context.colors.ink.withValues(alpha: 0.70),
+                ),
+                title: Text(
+                  'Report Listener',
+                  style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
+                ),
+                onTap: () => Navigator.pop(context, _reportListener),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    action?.call();
+  }
+
   Future<void> _loadConversationStatus() async {
     final status = await _controller.getConversationStatus(
       widget.conversationId,
@@ -383,30 +472,35 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
             const SizedBox(width: 8),
           ],
           Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isMine
-                    ? context.colors.ink.withValues(alpha: 0.25)
-                    : context.colors.ink.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(16),
-                  topRight: const Radius.circular(16),
-                  bottomLeft: Radius.circular(isMine ? 16 : 4),
-                  bottomRight: Radius.circular(isMine ? 4 : 16),
-                ),
-                border: Border.all(
+            child: GestureDetector(
+              onLongPress: (!isMine && !widget.isListenerSide)
+                  ? () => _reportMessage(msg)
+                  : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
                   color: isMine
-                      ? context.colors.ink.withValues(alpha: 0.3)
+                      ? context.colors.ink.withValues(alpha: 0.25)
                       : context.colors.ink.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(16),
+                    topRight: const Radius.circular(16),
+                    bottomLeft: Radius.circular(isMine ? 16 : 4),
+                    bottomRight: Radius.circular(isMine ? 4 : 16),
+                  ),
+                  border: Border.all(
+                    color: isMine
+                        ? context.colors.ink.withValues(alpha: 0.3)
+                        : context.colors.ink.withValues(alpha: 0.1),
+                  ),
                 ),
-              ),
-              child: Text(
-                msg.message,
+                child: Text(
+                  msg.message,
  style: TextStyle(
-                  color: context.colors.ink,
-                  fontSize: 14,
-                  height: 1.35,
+                    color: context.colors.ink,
+                    fontSize: 14,
+                    height: 1.35,
+                  ),
                 ),
               ),
             ),
@@ -510,36 +604,11 @@ class _ListenerChatPageState extends State<ListenerChatPage> {
               ],
             ),
             actions: [
-              if (!_isClosed && !widget.readOnly)
+              if ((!_isClosed && !widget.readOnly) ||
+                  (!widget.isListenerSide && widget.listener.userId != null))
                 IconButton(
  icon: Icon(Icons.more_vert, color: context.colors.ink),
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: context,
-                      backgroundColor: context.colors.dialogSurface,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(16),
-                        ),
-                      ),
-                      builder: (_) => SafeArea(
-                        child: ListTile(
- leading: Icon(
-                            Icons.call_end,
-                            color: context.colors.danger,
-                          ),
- title: Text(
-                            'End Session',
-                            style: TextStyle(color: context.colors.danger),
-                          ),
-                          onTap: () {
-                            Navigator.pop(context);
-                            _confirmEndSession();
-                          },
-                        ),
-                      ),
-                    );
-                  },
+                  onPressed: _showChatMenu,
                 ),
             ],
           ),

@@ -802,6 +802,7 @@ class _ChatMainPageState extends State<ChatMainPage> {
                   builder: (_) => ListenerChatPage(
                     listener: ListenerModel(
                       id: session['listener_id']?.toString() ?? '',
+                      userId: session['listener_user_id']?.toString(),
                       name: listenerName,
                       bio: listenerBio,
                       profileUrl: listenerProfileUrl,

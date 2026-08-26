@@ -256,4 +256,24 @@ class ListenerController {
       return 'Failed to submit rating.';
     }
   }
+
+  Future<bool> reportMessage(String messageId, String reason) async {
+    try {
+      await _listenerRepo.reportMessage(messageId, reason);
+      return true;
+    } catch (e) {
+      debugPrint('reportMessage error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> reportListener(String listenerUserId, String reason) async {
+    try {
+      await _listenerRepo.reportListener(listenerUserId, reason);
+      return true;
+    } catch (e) {
+      debugPrint('reportListener error: $e');
+      return false;
+    }
+  }
 }

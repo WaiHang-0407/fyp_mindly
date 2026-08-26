@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/community_activity.dart';
 import 'activities_table_repository.dart';
 import 'activity_registrations_table_repository.dart';
+import 'daily_mood_repository.dart';
 import 'reports_table_repository.dart';
 import 'user_activity_logs_table_repository.dart';
 
@@ -13,6 +14,7 @@ class CommunityActivityRepository {
   final _activityRegistrationsTable = ActivityRegistrationsTableRepository();
   final _activityLogsTable = UserActivityLogsTableRepository();
   final _reportsTable = ReportsTableRepository();
+  final _dailyMoodRepository = DailyMoodRepository();
 
   String get _uid => supabase.auth.currentUser!.id;
 
@@ -47,7 +49,8 @@ class CommunityActivityRepository {
     for (final row in allRegistrations) {
       final activityId = row['activity_id'] as String?;
       if (activityId == null) continue;
-      registrationCounts[activityId] = (registrationCounts[activityId] ?? 0) + 1;
+      registrationCounts[activityId] =
+          (registrationCounts[activityId] ?? 0) + 1;
     }
 
     return data.map((a) {
@@ -66,12 +69,15 @@ class CommunityActivityRepository {
   }
 
   /// One upcoming activity that's still open to register for (not full,
-  /// registration deadline not passed, not already joined by this user) —
-  /// the soonest such activity, for a single home-page suggestion.
+  /// registration deadline not passed, not already joined by this user),
+  /// tagged for how the patient has been feeling lately — for a single
+  /// home-page suggestion. Returns null when nothing matches; this slot is
+  /// not meant to always be filled.
   Future<CommunityActivity?> getSuggestedOpenActivity() async {
     final activities = await getActivities();
     final now = DateTime.now();
 
+    final open = <CommunityActivity>[];
     for (final activity in activities) {
       if (activity.isRegistered) continue;
       if (activity.eventDate == null || !activity.eventDate!.isAfter(now)) {
@@ -81,11 +87,25 @@ class CommunityActivityRepository {
           !activity.registrationDeadline!.isAfter(now)) {
         continue;
       }
-      final isFull = activity.maxParticipants != null &&
+      final isFull =
+          activity.maxParticipants != null &&
           activity.registeredCount >= activity.maxParticipants!;
       if (isFull) continue;
 
-      return activity;
+      open.add(activity);
+    }
+
+    if (open.isEmpty) return null;
+
+    final recentMood = await _dailyMoodRepository.getMostRecentMood(
+      patientId: _uid,
+    );
+    if (recentMood == null) return null;
+
+    for (final activity in open) {
+      if (activity.moodTags.contains(recentMood.mood)) {
+        return activity;
+      }
     }
 
     return null;

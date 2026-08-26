@@ -7,9 +7,11 @@ import '../presentation/screens/listener_dashboard.dart';
 import '../presentation/screens/login.dart';
 import '../presentation/screens/profile.dart';
 import '../presentation/screens/profile_post_list.dart';
+import '../repositories/feedback_repository.dart';
 import '../repositories/user_role_repository.dart';
 import '../services/auth_service.dart';
 import '../theme/theme_mode_controller.dart';
+import 'rating_dialog.dart';
 
 /// Avatar button shown in every main tab's app bar (top right, next to the
 /// notification bell). Tapping it opens the shared profile bottom sheet
@@ -25,6 +27,7 @@ class ProfileMenuButton extends StatefulWidget {
 
 class _ProfileMenuButtonState extends State<ProfileMenuButton> {
   final UserRoleRepository _roleRepo = UserRoleRepository();
+  final FeedbackRepository _feedbackRepo = FeedbackRepository();
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +67,8 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
     );
   }
 
-  void _showProfileMenu() {
-    showModalBottomSheet(
+  Future<void> _showProfileMenu() async {
+    final action = await showModalBottomSheet<VoidCallback>(
       context: context,
       backgroundColor: context.colors.dialogSurface,
       shape: const RoundedRectangleBorder(
@@ -102,7 +105,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                       'Switch to Listener Mode',
                       style: TextStyle(color: Colors.lightBlueAccent),
                     ),
-                    onTap: () => _openMenuPage(const ListenerDashboardPage()),
+                    onTap: () => Navigator.pop(
+                      context,
+                      () => _openMenuPage(const ListenerDashboardPage()),
+                    ),
                   ),
 
                 ListTile(
@@ -114,8 +120,11 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                     'View My Profile',
                     style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
-                  onTap: () => _openMenuPage(
-                    ProfilePage(useListenerBottomNav: widget.useListenerBottomNav),
+                  onTap: () => Navigator.pop(
+                    context,
+                    () => _openMenuPage(
+                      ProfilePage(useListenerBottomNav: widget.useListenerBottomNav),
+                    ),
                   ),
                 ),
 
@@ -125,7 +134,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                     'Activity History',
                     style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
-                  onTap: () => _openMenuPage(const ActivityHistoryPage()),
+                  onTap: () => Navigator.pop(
+                    context,
+                    () => _openMenuPage(const ActivityHistoryPage()),
+                  ),
                 ),
 
                 ListTile(
@@ -137,7 +149,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                     'Saved Posts',
                     style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
-                  onTap: () => _openMenuPage(const SavedPostsPage()),
+                  onTap: () => Navigator.pop(
+                    context,
+                    () => _openMenuPage(const SavedPostsPage()),
+                  ),
                 ),
 
                 ListTile(
@@ -149,7 +164,25 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                     'Archived Posts',
                     style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
                   ),
-                  onTap: () => _openMenuPage(const ArchivedPostsPage()),
+                  onTap: () => Navigator.pop(
+                    context,
+                    () => _openMenuPage(const ArchivedPostsPage()),
+                  ),
+                ),
+
+                ListTile(
+                  leading: Icon(
+                    Icons.chat_bubble_outline,
+                    color: context.colors.ink.withValues(alpha: 0.70),
+                  ),
+                  title: Text(
+                    'Send Feedback',
+                    style: TextStyle(color: context.colors.ink.withValues(alpha: 0.70)),
+                  ),
+                  onTap: () => Navigator.pop(
+                    context,
+                    () => _openFeedbackDialog(role),
+                  ),
                 ),
 
                 ListenableBuilder(
@@ -182,7 +215,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                     'Logout',
                     style: TextStyle(color: context.colors.danger),
                   ),
-                  onTap: _logout,
+                  onTap: () => Navigator.pop(context, _logout),
                 ),
               ],
             ),
@@ -190,15 +223,44 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         },
       ),
     );
+
+    if (!mounted) return;
+    action?.call();
+  }
+
+  Future<void> _openFeedbackDialog(String? role) async {
+    final result = await showRatingDialog(
+      context,
+      title: 'Send Feedback',
+      subtitle: 'How has your experience with Mindly been so far?',
+      submitLabel: 'Submit',
+    );
+
+    if (result == null) return;
+
+    try {
+      await _feedbackRepo.submitFeedback(
+        rating: result.rating,
+        message: result.remark,
+        role: role,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Thanks for your feedback!')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to submit feedback right now.')),
+      );
+    }
   }
 
   void _openMenuPage(Widget page) {
-    Navigator.pop(context);
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   Future<void> _logout() async {
-    Navigator.pop(context);
     await AuthService().signOut();
     if (!mounted) return;
     Navigator.pushReplacement(

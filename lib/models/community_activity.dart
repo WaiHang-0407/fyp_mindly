@@ -16,6 +16,7 @@ class CommunityActivity {
   final String? userRemark;
   final String? createdBy;
   final DateTime createdAt;
+  final List<String> moodTags;
 
   CommunityActivity({
     required this.id,
@@ -34,6 +35,7 @@ class CommunityActivity {
     this.userRemark,
     this.createdBy,
     required this.createdAt,
+    this.moodTags = const [],
   });
 
   factory CommunityActivity.fromMap(
@@ -72,6 +74,11 @@ class CommunityActivity {
       userRemark: userRemark,
       createdBy: map['created_by'],
       createdAt: DateTime.parse(map['created_at']),
+      moodTags:
+          (map['mood_tags'] as List<dynamic>?)
+              ?.map((tag) => tag.toString())
+              .toList() ??
+          const [],
     );
   }
 

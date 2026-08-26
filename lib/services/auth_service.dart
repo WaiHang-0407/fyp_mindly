@@ -19,6 +19,20 @@ class AuthService {
     );
   }
 
+  Future<AuthResponse> signInWithEmail({
+    required String email,
+    required String password,
+  }) {
+    return supabase.auth.signInWithPassword(email: email, password: password);
+  }
+
+  Future<AuthResponse> signUpWithEmail({
+    required String email,
+    required String password,
+  }) {
+    return supabase.auth.signUp(email: email, password: password);
+  }
+
   Future<User?> getCurrentUser() async {
     return supabase.auth.currentUser;
   }

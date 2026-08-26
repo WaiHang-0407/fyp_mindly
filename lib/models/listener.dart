@@ -1,5 +1,6 @@
 class ListenerModel {
   final String id;
+  final String? userId;
   final String name;
   final String? bio;
   final String? profileUrl;
@@ -12,6 +13,7 @@ class ListenerModel {
 
   ListenerModel({
     required this.id,
+    this.userId,
     required this.name,
     this.bio,
     this.profileUrl,
@@ -26,6 +28,7 @@ class ListenerModel {
   factory ListenerModel.fromMap(Map<String, dynamic> map) {
     return ListenerModel(
       id: map['id'],
+      userId: map['user_id'],
       name: map['name'],
       bio: map['bio'],
       profileUrl: map['profile_url'],

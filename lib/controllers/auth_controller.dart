@@ -10,6 +10,13 @@ import '../presentation/screens/profile_query.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../main.dart';
 
+class EmailAuthResult {
+  final bool success;
+  final String? message;
+
+  const EmailAuthResult({required this.success, this.message});
+}
+
 class AuthController {
   final AuthService _authService = AuthService();
   final UsersTableRepository _usersTable = UsersTableRepository();
@@ -89,6 +96,50 @@ class AuthController {
   Future<void> loginWithGoogle() async => await _authService.signInWithGoogle();
   Future<void> loginWithFacebook() async =>
       await _authService.signInWithFacebook();
+
+  Future<EmailAuthResult> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      await _authService.signInWithEmail(email: email, password: password);
+      return const EmailAuthResult(success: true);
+    } on AuthException catch (e) {
+      return EmailAuthResult(success: false, message: e.message);
+    } catch (_) {
+      return const EmailAuthResult(
+        success: false,
+        message: 'Unable to log in. Please try again.',
+      );
+    }
+  }
+
+  Future<EmailAuthResult> signUpWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _authService.signUpWithEmail(
+        email: email,
+        password: password,
+      );
+      if (response.session == null) {
+        return const EmailAuthResult(
+          success: true,
+          message:
+              'Check your email to confirm your account, then log in.',
+        );
+      }
+      return const EmailAuthResult(success: true);
+    } on AuthException catch (e) {
+      return EmailAuthResult(success: false, message: e.message);
+    } catch (_) {
+      return const EmailAuthResult(
+        success: false,
+        message: 'Unable to create your account. Please try again.',
+      );
+    }
+  }
 
   Future<void> _rejectLogin(String message) async {
     await _authService.signOut();
