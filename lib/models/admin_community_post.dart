@@ -219,6 +219,8 @@ class AdminCommunityReport {
     this.commentId,
     this.activityId,
     this.activityPathId,
+    this.messageId,
+    this.directReportedUserId,
     this.reviewedBy,
     this.resolutionAction,
     this.resolutionNote,
@@ -240,6 +242,11 @@ class AdminCommunityReport {
   final String? commentId;
   final String? activityId;
   final String? activityPathId;
+  final String? messageId;
+
+  /// Raw `reports.reported_user_id` column — populated when a patient
+  /// reports a listener directly (not tied to a specific post/comment).
+  final String? directReportedUserId;
   final String reason;
   final String status;
   final String? reviewedBy;
@@ -262,15 +269,23 @@ class AdminCommunityReport {
   bool get isActivityReport => activityId != null && activityId!.isNotEmpty;
   bool get isActivityPathReport =>
       activityPathId != null && activityPathId!.isNotEmpty;
+  bool get isMessageReport => messageId != null && messageId!.isNotEmpty;
+  bool get isUserReport =>
+      directReportedUserId != null && directReportedUserId!.isNotEmpty;
 
   String get targetType {
     if (isPostReport) return 'Post';
     if (isCommentReport) return 'Comment';
     if (isActivityReport) return 'Activity';
     if (isActivityPathReport) return 'Activity Path';
+    if (isMessageReport) return 'Chat Message';
+    if (isUserReport) return 'User';
     return 'Unknown';
   }
 
+  /// Warnable user id — only populated for post/comment reports, since the
+  /// warn/archive actions key off `targetId` (post/comment/activity/path),
+  /// which chat-message and direct user reports don't have.
   String? get reportedUserId => post?.patientId ?? comment?.patientId;
   String? get targetId => postId ?? commentId ?? activityId ?? activityPathId;
 
@@ -309,6 +324,8 @@ class AdminCommunityReport {
       commentId: json['comment_id'] as String?,
       activityId: json['activity_id'] as String?,
       activityPathId: json['activity_path_id'] as String?,
+      messageId: json['message_id'] as String?,
+      directReportedUserId: json['reported_user_id'] as String?,
       reason: json['reason'] as String? ?? '',
       status: json['status'] as String? ?? 'pending',
       reviewedBy: json['reviewed_by'] as String?,

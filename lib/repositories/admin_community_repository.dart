@@ -113,7 +113,7 @@ class AdminCommunityRepository {
                 .from(DatabaseTables.reports)
                 .select(
                   'id, reporter_id, post_id, comment_id, activity_id, '
-                  'activity_path_id, reason, status, '
+                  'activity_path_id, message_id, reported_user_id, reason, status, '
                   'reviewed_by, resolution_action, resolution_note, '
                   'resolved_at, created_at',
                 )
@@ -137,6 +137,15 @@ class AdminCommunityRepository {
     final activityPathIds = <String>{
       for (final row in reportRows)
         if (row['activity_path_id'] != null) row['activity_path_id'].toString(),
+    };
+    final messageIds = <String>{
+      for (final row in reportRows)
+        if (row['message_id'] != null) row['message_id'].toString(),
+    };
+    final directReportedUserIds = <String>{
+      for (final row in reportRows)
+        if (row['reported_user_id'] != null)
+          row['reported_user_id'].toString(),
     };
 
     final postRows = postIds.isEmpty
@@ -183,6 +192,83 @@ class AdminCommunityRepository {
                   )
                   .inFilter('id', activityPathIds.toList()))
               .cast<Map<String, dynamic>>();
+
+    final messageRows = messageIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : (await _client
+                  .from(DatabaseTables.listenerMessage)
+                  .select('id, conversation_id, message, sender_type')
+                  .inFilter('id', messageIds.toList()))
+              .cast<Map<String, dynamic>>();
+
+    final conversationIds = <String>{
+      for (final row in messageRows)
+        if (row['conversation_id'] != null)
+          row['conversation_id'].toString(),
+    };
+
+    final conversationRows = conversationIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : (await _client
+                  .from(DatabaseTables.listenerConversation)
+                  .select('id, listener_id')
+                  .inFilter('id', conversationIds.toList()))
+              .cast<Map<String, dynamic>>();
+
+    final listenerIdByConversationId = {
+      for (final row in conversationRows)
+        if (row['id'] != null)
+          row['id'].toString(): row['listener_id']?.toString(),
+    };
+
+    final listenerTableIds = <String>{
+      for (final row in conversationRows)
+        if (row['listener_id'] != null) row['listener_id'].toString(),
+    };
+
+    final listenerRowsById = listenerTableIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : (await _client
+                  .from(DatabaseTables.listener)
+                  .select('id, user_id, name, profile_url')
+                  .inFilter('id', listenerTableIds.toList()))
+              .cast<Map<String, dynamic>>();
+
+    final listenerRowsByUserId = directReportedUserIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : (await _client
+                  .from(DatabaseTables.listener)
+                  .select('id, user_id, name, profile_url')
+                  .inFilter('user_id', directReportedUserIds.toList()))
+              .cast<Map<String, dynamic>>();
+
+    final listenerProfileById = {
+      for (final row in [...listenerRowsById, ...listenerRowsByUserId])
+        if (row['id'] != null)
+          row['id'].toString(): {
+            'name': row['name']?.toString(),
+            'avatar_url': row['profile_url']?.toString(),
+          },
+    };
+    final listenerProfileByUserId = {
+      for (final row in [...listenerRowsById, ...listenerRowsByUserId])
+        if (row['user_id'] != null)
+          row['user_id'].toString(): {
+            'name': row['name']?.toString(),
+            'avatar_url': row['profile_url']?.toString(),
+          },
+    };
+
+    final messagesById = {
+      for (final row in messageRows)
+        if (row['id'] != null)
+          row['id'].toString(): {
+            'message': row['message']?.toString(),
+            'listener_id':
+                listenerIdByConversationId[row['conversation_id']
+                    ?.toString()],
+          },
+    };
 
     final patientIds = <String>{
       for (final row in reportRows)
@@ -233,6 +319,9 @@ class AdminCommunityRepository {
           commentsById: commentsById,
           activitiesById: activitiesById,
           activityPathsById: activityPathsById,
+          messagesById: messagesById,
+          listenerProfileById: listenerProfileById,
+          listenerProfileByUserId: listenerProfileByUserId,
         ),
     ];
   }
@@ -354,6 +443,9 @@ class AdminCommunityRepository {
     required Map<String, AdminCommunityComment> commentsById,
     required Map<String, CommunityActivity> activitiesById,
     required Map<String, ActivityPath> activityPathsById,
+    required Map<String, Map<String, String?>> messagesById,
+    required Map<String, Map<String, String?>> listenerProfileById,
+    required Map<String, Map<String, String?>> listenerProfileByUserId,
   }) {
     final reporterId = row['reporter_id']?.toString();
     final post = postsById[row['post_id']?.toString()];
@@ -362,17 +454,31 @@ class AdminCommunityRepository {
     final activityPath = activityPathsById[row['activity_path_id']?.toString()];
     final reportedPatientId = post?.patientId ?? comment?.patientId;
 
+    final messageInfo = messagesById[row['message_id']?.toString()];
+    final messageListenerProfile = messageInfo?['listener_id'] != null
+        ? listenerProfileById[messageInfo!['listener_id']]
+        : null;
+    final directListenerProfile =
+        listenerProfileByUserId[row['reported_user_id']?.toString()];
+
     return AdminCommunityReport.fromJson(
       row,
       reporterName: profilesById[reporterId]?['name'],
       reporterAvatarUrl: profilesById[reporterId]?['avatar_url'],
-      reportedAuthorName: profilesById[reportedPatientId]?['name'],
-      reportedAuthorAvatarUrl: profilesById[reportedPatientId]?['avatar_url'],
+      reportedAuthorName:
+          profilesById[reportedPatientId]?['name'] ??
+          messageListenerProfile?['name'] ??
+          directListenerProfile?['name'],
+      reportedAuthorAvatarUrl:
+          profilesById[reportedPatientId]?['avatar_url'] ??
+          messageListenerProfile?['avatar_url'] ??
+          directListenerProfile?['avatar_url'],
       reportedContent:
           post?.content ??
           comment?.content ??
           activity?.title ??
-          activityPath?.title,
+          activityPath?.title ??
+          messageInfo?['message'],
       post: post,
       comment: comment,
       activity: activity,

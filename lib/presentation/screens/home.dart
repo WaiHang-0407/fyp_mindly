@@ -9,6 +9,7 @@ import 'activity_paths.dart';
 import 'affirmations.dart';
 import 'community.dart';
 import 'daily_activities.dart';
+import 'feedback.dart';
 import 'listeners.dart';
 import 'notifications.dart';
 import 'reports.dart';
@@ -28,6 +29,7 @@ enum AdminSection {
   dailyActivities,
   notifications,
   activityLogs,
+  feedback,
 }
 
 class HomePage extends StatefulWidget {
@@ -62,6 +64,7 @@ class _HomePageState extends State<HomePage> {
     return switch (_selectedSection) {
       AdminSection.home => _HomeContent(
         onOpenListenerApplications: _openListenerApplications,
+        onSelectSection: _selectSection,
       ),
       AdminSection.users => UsersPage(),
       AdminSection.listeners => ListenersPage(
@@ -78,6 +81,7 @@ class _HomePageState extends State<HomePage> {
       AdminSection.dailyActivities => DailyActivitiesPage(),
       AdminSection.notifications => NotificationsPage(),
       AdminSection.activityLogs => AdminActivityLogsPage(),
+      AdminSection.feedback => FeedbackPage(),
     };
   }
 
@@ -211,6 +215,12 @@ class _Sidebar extends StatelessWidget {
                   label: 'Activity Logs',
                   selected: selectedSection == AdminSection.activityLogs,
                   onTap: () => onSelectSection(AdminSection.activityLogs),
+                ),
+                _NavItem(
+                  icon: Icons.feedback_outlined,
+                  label: 'Feedback',
+                  selected: selectedSection == AdminSection.feedback,
+                  onTap: () => onSelectSection(AdminSection.feedback),
                 ),
               ],
             ),
@@ -352,9 +362,13 @@ class _AdminProfile extends StatelessWidget {
 }
 
 class _HomeContent extends StatefulWidget {
-  const _HomeContent({required this.onOpenListenerApplications});
+  const _HomeContent({
+    required this.onOpenListenerApplications,
+    required this.onSelectSection,
+  });
 
   final VoidCallback onOpenListenerApplications;
+  final ValueChanged<AdminSection> onSelectSection;
 
   @override
   State<_HomeContent> createState() => _HomeContentState();
@@ -416,12 +430,23 @@ class _HomeContentState extends State<_HomeContent> {
                   Expanded(
                     flex: 3,
                     child: _ReviewQueue(
+                      summary: _dashboardController.queueSummary,
+                      isLoading: _dashboardController.isLoading,
                       onOpenListenerApplications:
                           widget.onOpenListenerApplications,
+                      onOpenReports: () =>
+                          widget.onSelectSection(AdminSection.reports),
+                      onOpenCommunity: () =>
+                          widget.onSelectSection(AdminSection.community),
                     ),
                   ),
                   SizedBox(width: 22),
-                  Expanded(flex: 2, child: _SystemPanel()),
+                  Expanded(
+                    flex: 2,
+                    child: _SystemPanel(
+                      onSelectSection: widget.onSelectSection,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -525,11 +550,11 @@ class _MetricGrid extends StatelessWidget {
               isLoading: isLoading,
             ),
             _MetricCard(
-              icon: Icons.chat_bubble_outline,
-              label: 'Chat sessions',
+              icon: Icons.headset_mic_outlined,
+              label: 'Active listeners',
               value: displayMetrics == null
                   ? '-'
-                  : '${displayMetrics.chatSessions}',
+                  : '${displayMetrics.activeListeners}',
               isLoading: isLoading,
             ),
           ],
@@ -592,9 +617,25 @@ class _MetricCard extends StatelessWidget {
 }
 
 class _ReviewQueue extends StatelessWidget {
-  const _ReviewQueue({required this.onOpenListenerApplications});
+  const _ReviewQueue({
+    required this.summary,
+    required this.isLoading,
+    required this.onOpenListenerApplications,
+    required this.onOpenReports,
+    required this.onOpenCommunity,
+  });
 
+  final ModerationQueueSummary? summary;
+  final bool isLoading;
   final VoidCallback onOpenListenerApplications;
+  final VoidCallback onOpenReports;
+  final VoidCallback onOpenCommunity;
+
+  String _countLabel(int? count, String noun) {
+    if (count == null) return 'Loading...';
+    if (count == 0) return 'Nothing pending';
+    return '$count $noun';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -625,28 +666,41 @@ class _ReviewQueue extends StatelessWidget {
                   _QueueRow(
                     icon: Icons.headset_mic_outlined,
                     title: 'Listener applications',
-                    status: 'Review pending',
+                    status: _countLabel(
+                      summary?.pendingListenerApplications,
+                      'awaiting review',
+                    ),
                     onTap: onOpenListenerApplications,
                   ),
                   _QueueRow(
                     icon: Icons.article_outlined,
                     title: 'Reported posts',
-                    status: 'Pending review',
+                    status: _countLabel(summary?.pendingPostReports, 'pending'),
+                    onTap: onOpenReports,
                   ),
                   _QueueRow(
                     icon: Icons.comment_outlined,
                     title: 'Reported comments',
-                    status: 'Pending review',
+                    status: _countLabel(
+                      summary?.pendingCommentReports,
+                      'pending',
+                    ),
+                    onTap: onOpenReports,
+                  ),
+                  _QueueRow(
+                    icon: Icons.person_off_outlined,
+                    title: 'Reported users',
+                    status: _countLabel(summary?.pendingUserReports, 'pending'),
+                    onTap: onOpenReports,
                   ),
                   _QueueRow(
                     icon: Icons.visibility_off_outlined,
                     title: 'Hidden content',
-                    status: 'Ready for audit',
-                  ),
-                  _QueueRow(
-                    icon: Icons.history_outlined,
-                    title: 'User activity logs',
-                    status: 'Available soon',
+                    status: _countLabel(
+                      summary?.hiddenContentCount,
+                      'archived',
+                    ),
+                    onTap: onOpenCommunity,
                   ),
                 ],
               ),
@@ -714,7 +768,9 @@ class _QueueRow extends StatelessWidget {
 }
 
 class _SystemPanel extends StatelessWidget {
-  const _SystemPanel();
+  const _SystemPanel({required this.onSelectSection});
+
+  final ValueChanged<AdminSection> onSelectSection;
 
   @override
   Widget build(BuildContext context) {
@@ -742,14 +798,34 @@ class _SystemPanel extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  _AreaChip(label: 'Users'),
-                  _AreaChip(label: 'Listeners'),
-                  _AreaChip(label: 'Patients'),
-                  _AreaChip(label: 'Posts and comments'),
-                  _AreaChip(label: 'Reports'),
-                  _AreaChip(label: 'Activities'),
-                  _AreaChip(label: 'Sponsorships'),
-                  _AreaChip(label: 'Logs'),
+                  _AreaChip(
+                    label: 'Users',
+                    onTap: () => onSelectSection(AdminSection.users),
+                  ),
+                  _AreaChip(
+                    label: 'Listeners',
+                    onTap: () => onSelectSection(AdminSection.listeners),
+                  ),
+                  _AreaChip(
+                    label: 'Posts and comments',
+                    onTap: () => onSelectSection(AdminSection.community),
+                  ),
+                  _AreaChip(
+                    label: 'Reports',
+                    onTap: () => onSelectSection(AdminSection.reports),
+                  ),
+                  _AreaChip(
+                    label: 'Activities',
+                    onTap: () => onSelectSection(AdminSection.activities),
+                  ),
+                  _AreaChip(
+                    label: 'Sponsorships',
+                    onTap: () => onSelectSection(AdminSection.sponsorships),
+                  ),
+                  _AreaChip(
+                    label: 'Logs',
+                    onTap: () => onSelectSection(AdminSection.activityLogs),
+                  ),
                 ],
               ),
             ),
@@ -761,23 +837,39 @@ class _SystemPanel extends StatelessWidget {
 }
 
 class _AreaChip extends StatelessWidget {
-  const _AreaChip({required this.label});
+  const _AreaChip({required this.label, required this.onTap});
 
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(bottom: 10),
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: EdgeInsets.only(bottom: 10),
+      child: Material(
         color: Color(0xFFF0F4F2),
         borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF243B34)),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF243B34),
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, size: 18, color: Color(0xFF66736F)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

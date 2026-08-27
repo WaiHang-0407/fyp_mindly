@@ -20,6 +20,13 @@ class UsersController extends ChangeNotifier {
 
   /// Roles an admin can assign, either when creating a new account or when
   /// switching an existing user's role.
+  ///
+  /// `patient_listener` is deliberately excluded — that role means "a
+  /// patient who applied and was approved to also be a listener," and is
+  /// only ever set by the application-approval flow (Listeners tab), which
+  /// also creates the matching `listener` row. `listener` is a plain
+  /// listener-only account (no patient access) and is fine to assign here;
+  /// [updateUserRole] makes sure it gets a `listener` row too.
   static const assignableRoles = ['patient', 'listener', 'admin'];
 
   bool _isLoading = false;
@@ -223,6 +230,12 @@ class UsersController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      if (role == 'listener') {
+        await _usersService.ensureListenerProfile(
+          userId: user.id,
+          name: user.displayName,
+        );
+      }
       await _usersService.updateUserRole(userId: user.id, role: role);
       await _adminActivityLogsService.log(
         action: 'user_role_changed_to_$role',

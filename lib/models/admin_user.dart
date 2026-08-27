@@ -55,16 +55,22 @@ class AdminUser {
     required Map<String, dynamic> user,
     Map<String, dynamic>? patient,
     Map<String, dynamic>? subscription,
+    Map<String, dynamic>? listener,
   }) {
     return AdminUser(
       id: user['id'] as String,
       role: user['role'] as String? ?? 'patient',
       isActive: _parseBool(user['is_active']),
       createdAt: DateTime.tryParse(user['created_at'] as String? ?? ''),
-      name: patient?['name'] as String?,
+      // A listener-only account (role 'listener', as opposed to
+      // 'patient_listener') has no patients row by design, so fall back to
+      // the listener table for its display name/avatar.
+      name: patient?['name'] as String? ?? listener?['name'] as String?,
       gender: patient?['gender'] as String?,
       phoneNo: patient?['phoneno'] as String?,
-      avatarUrl: patient?['avatar_url'] as String?,
+      avatarUrl:
+          patient?['avatar_url'] as String? ??
+          listener?['profile_url'] as String?,
       isSubscribed: subscription == null
           ? false
           : _parseBool(subscription['is_active']),

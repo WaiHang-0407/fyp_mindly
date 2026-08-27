@@ -805,7 +805,15 @@ class CommunityReportsBody extends StatefulWidget {
   State<CommunityReportsBody> createState() => _CommunityReportsBodyState();
 }
 
-enum _ReportTargetFilter { all, posts, comments, activities, activityPaths }
+enum _ReportTargetFilter {
+  all,
+  posts,
+  comments,
+  activities,
+  activityPaths,
+  messages,
+  users,
+}
 
 enum _ReportStatusFilter { all, pending, reviewed, dismissed }
 
@@ -833,6 +841,8 @@ class _CommunityReportsBodyState extends State<CommunityReportsBody> {
         _ReportTargetFilter.comments => report.isCommentReport,
         _ReportTargetFilter.activities => report.isActivityReport,
         _ReportTargetFilter.activityPaths => report.isActivityPathReport,
+        _ReportTargetFilter.messages => report.isMessageReport,
+        _ReportTargetFilter.users => report.isUserReport,
       };
       final matchesStatus = switch (_statusFilter) {
         _ReportStatusFilter.all => true,
@@ -982,6 +992,8 @@ class _CommunityReportsBodyState extends State<CommunityReportsBody> {
                   _ReportTargetFilter.comments: 'Comments',
                   _ReportTargetFilter.activities: 'Activities',
                   _ReportTargetFilter.activityPaths: 'Activity paths',
+                  _ReportTargetFilter.messages: 'Chat messages',
+                  _ReportTargetFilter.users: 'Users',
                 },
                 onChanged: (value) => setState(() => _targetFilter = value),
               ),
@@ -1487,11 +1499,16 @@ class _ReportPartiesSection extends StatelessWidget {
           ? 'Untitled activity path'
           : report.activityPath!.title;
     }
+    if (report.isUserReport || report.isMessageReport) {
+      return report.displayReportedAuthor;
+    }
     return 'No longer available';
   }
 
   String? _targetAvatarUrl(AdminCommunityReport report) {
-    return report.post?.authorAvatarUrl ?? report.comment?.authorAvatarUrl;
+    return report.post?.authorAvatarUrl ??
+        report.comment?.authorAvatarUrl ??
+        report.reportedAuthorAvatarUrl;
   }
 
   IconData _targetIcon(AdminCommunityReport report) {
@@ -1836,6 +1853,8 @@ Future<void> _showReportDetails(
               _ReportedActivityCard(activity: report.activity!)
             else if (report.activityPath != null)
               _ReportedActivityPathCard(activityPath: report.activityPath!)
+            else if (report.isUserReport || report.isMessageReport)
+              _ReportedUserCard(report: report)
             else
               const _EmptyText('The reported content is no longer available.'),
             const SizedBox(height: 18),
@@ -2360,6 +2379,82 @@ class _ReportedActivityPathCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               activityPath.description!,
+              style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Direct reports have no post/comment/activity row to show — the report
+/// was filed against a listener account (or a specific chat message)
+/// rather than a piece of community content, so the reported user and any
+/// message text come straight off the report row instead.
+class _ReportedUserCard extends StatelessWidget {
+  const _ReportedUserCard({required this.report});
+
+  final AdminCommunityReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = report.reportedAuthorAvatarUrl?.trim().isNotEmpty == true;
+    final content = report.reportedContent?.trim();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE7ECE9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: const Color(0xFFBFE8D8),
+                backgroundImage: hasImage
+                    ? NetworkImage(report.reportedAuthorAvatarUrl!)
+                    : null,
+                child: hasImage
+                    ? null
+                    : const Icon(
+                        Icons.person_outline,
+                        color: Color(0xFF14211D),
+                        size: 18,
+                      ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  report.displayReportedAuthor,
+                  style: const TextStyle(
+                    color: Color(0xFF17201D),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            report.isMessageReport
+                ? 'Reported chat message:'
+                : 'This report was filed directly against this listener '
+                      'account, not a specific post, comment, or message.',
+            style: const TextStyle(color: Color(0xFF66736F), fontSize: 12),
+          ),
+          if (report.isMessageReport) ...[
+            const SizedBox(height: 6),
+            Text(
+              content == null || content.isEmpty
+                  ? 'No content available.'
+                  : content,
               style: const TextStyle(color: Color(0xFF17201D), height: 1.4),
             ),
           ],

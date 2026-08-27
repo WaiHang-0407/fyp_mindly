@@ -118,12 +118,17 @@ Deno.serve(async (req) => {
     return json({ error: `Unable to assign role: ${roleError.message}` }, 400);
   }
 
-  const { error: profileError } = await admin
-    .from("patients")
-    .upsert(
+  // A plain 'listener' account has no patient access, so it gets a
+  // `listener` row instead of a `patients` row — 'patient' and 'admin'
+  // accounts get a `patients` row for their contact/profile info.
+  // ('patient_listener' is never created here — see ALLOWED_ROLES.)
+  const profileError = role === "listener"
+    ? (await admin.from("listener").insert({ user_id: newUserId, name }))
+      .error
+    : (await admin.from("patients").upsert(
       { id: newUserId, name, gender, phoneno: phoneNo, dob },
       { onConflict: "id" },
-    );
+    )).error;
 
   if (profileError) {
     await admin.auth.admin.deleteUser(newUserId);

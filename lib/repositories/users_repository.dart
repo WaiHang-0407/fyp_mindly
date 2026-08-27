@@ -55,6 +55,20 @@ class UsersRepository {
         subscription['patient_id'] as String: subscription,
     };
 
+    // Listener-only accounts (role 'listener') have no patients row, so
+    // their display name/avatar comes from here instead.
+    final listeners = await _client
+        .from(DatabaseTables.listener)
+        .select('user_id, name, profile_url')
+        .inFilter('user_id', userIds);
+
+    final listenerRows = listeners.cast<Map<String, dynamic>>();
+    final listenersByUserId = {
+      for (final listener in listenerRows)
+        if (listener['user_id'] != null)
+          listener['user_id'] as String: listener,
+    };
+
     return (
       users: [
         for (final user in userRows)
@@ -62,6 +76,7 @@ class UsersRepository {
             user: user,
             patient: patientsById[user['id'] as String],
             subscription: subscriptionsByPatientId[user['id'] as String],
+            listener: listenersByUserId[user['id'] as String],
           ),
       ],
       isTruncated: isTruncated,
@@ -83,6 +98,28 @@ class UsersRepository {
         .from(DatabaseTables.users)
         .update({'role': role})
         .eq('id', userId);
+  }
+
+  /// Switching an existing account's role to 'listener' from the Users tab
+  /// (as opposed to the proper application-approval flow, which handles
+  /// this itself) needs a `listener` row created too, or the account would
+  /// have the role but none of the actual listener features would work.
+  Future<void> ensureListenerProfile({
+    required String userId,
+    required String name,
+  }) async {
+    final existing = await _client
+        .from(DatabaseTables.listener)
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+    if (existing != null) return;
+
+    await _client.from(DatabaseTables.listener).insert({
+      'user_id': userId,
+      'name': name,
+    });
   }
 
   /// Account creation needs `auth.admin.createUser`, which requires the

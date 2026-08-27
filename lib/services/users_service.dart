@@ -25,6 +25,13 @@ class UsersService {
     return _usersRepository.updateUserRole(userId: userId, role: role);
   }
 
+  Future<void> ensureListenerProfile({
+    required String userId,
+    required String name,
+  }) {
+    return _usersRepository.ensureListenerProfile(userId: userId, name: name);
+  }
+
   Future<String> createUser({
     required String email,
     required String password,

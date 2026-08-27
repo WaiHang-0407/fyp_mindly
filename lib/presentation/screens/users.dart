@@ -992,12 +992,15 @@ class _RoleChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAdmin = role == 'admin';
+    final isManageable = UsersController.assignableRoles.contains(role);
 
     return Align(
       alignment: Alignment.centerLeft,
       child: PopupMenuButton<String>(
-        enabled: !isUpdating,
-        tooltip: 'Change role',
+        enabled: !isUpdating && isManageable,
+        tooltip: isManageable
+            ? 'Change role'
+            : 'Listener status is managed from the Listeners tab, not here.',
         onSelected: onRoleSelected,
         itemBuilder: (context) => [
           for (final option in UsersController.assignableRoles)

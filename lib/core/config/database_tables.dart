@@ -33,7 +33,9 @@ class DatabaseTables {
   static const listener = 'listener';
   static const listenerApplications = 'listener_applications';
   static const listenerConversation = 'listener_conversation';
+  static const listenerMessage = 'listener_message';
   static const dailyMoods = 'daily_moods';
   static const userActivityLogs = 'user_activity_logs';
   static const userDailyActivities = 'user_daily_activities';
+  static const appFeedback = 'app_feedback';
 }

@@ -12,10 +12,12 @@ class DashboardController extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   DashboardMetrics? _metrics;
+  ModerationQueueSummary? _queueSummary;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   DashboardMetrics? get metrics => _metrics;
+  ModerationQueueSummary? get queueSummary => _queueSummary;
 
   Future<void> loadMetrics() async {
     _isLoading = true;
@@ -23,7 +25,10 @@ class DashboardController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _metrics = await _dashboardService.fetchMetrics();
+      final metricsFuture = _dashboardService.fetchMetrics();
+      final queueSummaryFuture = _dashboardService.fetchQueueSummary();
+      _metrics = await metricsFuture;
+      _queueSummary = await queueSummaryFuture;
     } on PostgrestException catch (error) {
       _errorMessage = 'Unable to load dashboard metrics: ${error.message}';
     } catch (error) {
